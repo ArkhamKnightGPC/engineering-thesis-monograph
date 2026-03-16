@@ -1,0 +1,135 @@
+\chapter{Introduction} \label{cap:introducao}
+
+%Este documento é baseado no exemplo de referência de uso da classe
+%\textsf{abntex2} e do pacote \textsf{abntex2cite}.
+%Este documento é uma referência e os manuais do \abnTeX\ \cite{abntex2classe,abntex2cite,abntex2cite-alf} e da classe \textsf{memoir} \cite{memoir} possuem informações completas.
+
+%(Observe no parágrafo anterior como são feitas as citações! As referências estão no arquivo abntex2-modelo-references.bib, seguindo um formato específico para as informações necessárias. Ah, se você quiser fazer uma citção com o nome do autor no meio do texto, por exemplo dizendo que o \citeonline{abntex2classe} fez um trabalho importante, você usa o citeonline).
+
+%Os capítulo, seções e conteúdos aqui propostos são baseados no documento \textit{Sumário para Monografia de Projeto de Formatura}.
+
+This document is a preliminary version for the Trabalho de Conclusão de Curso (TCC), developed during the academic year of 2026, as part of the Computer Engineering Degree at the Escola Politécnica da Universidade de São Paulo (EPUSP).
+
+%% CONTEXT
+\section{Context}
+
+Cryptographic systems are essential for the security of digital communications on the Internet. RFC 2828 defines cryptography as the mathematical science that deals with transforming data to render its meaning unintelligible (i.e., to hide its semantic), prevent its undetected alteration, or prevent its unauthorized use \cite{rfc2828}. The basic problem in cryptography is that of encrypting and decrypting confidential messages. Here, we can define two main branches: private-key cryptosystems, where the same secret key is used for both encryption and decryption, and public-key cryptosystems where a public key is made available for encryption or decryption.
+
+Private-key (or symmetric) cryptography is much older, one classical example is the Caesar cipher used to protect military messages in Ancient Rome. Historically, symmetric ciphers have been specifically designed to be efficiently implemented on computer hardware. For this reason, modern private-key algorithms like AES (Advanced Encryption Standard) are based on substitution-permutation networks. AES was standardized by the NIST (National Institute of Standards and Technology) in 2001 as the encryption method for data on the internet. The NIST is a federal government organization in the United States that has been involved in the creation of cryptographic standards for over 50 years.
+
+The practical problem with private-key cryptography is the key exchange procedure. In a network with a large number of users $N$ with no prior communication, $\binom{N}{2} = \frac{N(N-1)}{2}$ key pairs need to be defined to allow users to communicate privately. Distributing keys safely over a potentially insecure communication channel presents a big security problem, additionally because the number of keys scales quadratically with $N$, storing all key pairs also presents an efficiency problem.
+
+Public-key (or asymmetric) cryptography is a much newer technology, introduced by Diffie and Hellman in 1996 \cite{diffie}. Their paper also introduced the concept of digital signatures to protect digital messages against third party forgeries. Public-key algorithms depend on mathematical problems considered intractable to anyone without knowledge of the secret key, that is with no known polynomial time algorithm for key attacks in the average case. The main classical public-key algorithms standardized by the NIST are the RSA (Rivest-Shamir-Adleman) algorithm based on the integer factorization problem and ECC (eliptic-curve cryptography) algorithms ECDSA and ECDH based on the discrete logarithm problem.
+
+It is important to highlight that modern digital communication on the internet still uses symmetric AES for performance reasons. Asymetric cryptographic schemes called key-encapsulation mechanisms (KEMs) are used to exchange keys, but once both users have securely defined a private-key they still use classical AES for message exchange.
+
+Classical cryptography, based on algorithms like AES, RSA, ECDSA and ECDH, is considered safe against attacks by classical computers. However, once the access to practical quantum computers becomes available, classical public-key cryptosystems will become vulnerable. Symmetric cryptography algorithms are not really affected by quantum computer attacks. Grover's algorithm \cite{grover} can speed-up key search in a space of size $n$ from $O(n)$ to $O(\sqrt{n})$, but doubling the size of AES keys is enough to mitigate this risk.
+
+In contrast, quantum computers will break the security assumptions of RSA and ECC based public-key cryptosystems, whose foundations are based on integer factorization and the discrete logarithm problem. On classical computers, a polynomial-time algorithm to solve these problems has yet to be discovered. However, Shor's algorithm \cite{shor}, proposed in 1994, allows a quantum computer to solve these problems in expected polynomial time.
+
+Quantum computers today face significant size limitations. While the number of qubits estimated in a machine capable of breaking RSA is estimated to be around 20 million, the largest array of coherent qubits, as of march 2026, is 6100 from an experimental device at Caltech \cite{qubits}. The quantum decoherence phenomena makes qubits very unstable, and makes measurements errors in hardware propagate and grow exponentially.
+
+However, there is a reason for the urgency in the transition to quantum-safe systems. First, encrypted data today can be stored and decrypted later once a quantum computer with enough computing power is available. Second, cryptographic transition can take a long time. For example, migration from RSA to the more efficient eliptic curve algorithms proposed in 1985 is still ongoing \cite{nist_standard}.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Motivation}
+
+%\begin{itemize}
+%    \item Apresentar o estado de arte resumido do assunto que será o tema do desenvolvimento do trabalho, elaborado com base nos trabalhos consultados.
+%    \item Citar os trabalhos consultados no texto.
+%    \item Contexto em que o trabalho será desenvolvido.
+%\end{itemize}
+
+\subsection{NIST PQC Standardization Process}
+
+The field of PQC ((Post-Quantum Cryptography) studies the devolpment of cryptosystems, implemented on a classical computer infrastructure, secure against attacks by both classical and quantum computers. In response to advances in PQC research, the NIST initiated a standardization process for post-quantum cryptographic algorithms in December 2016. The standardization process is a competition, encouraging researches all over the world to submit proposals for asymetric cryptographic schemes.
+
+There are five major classes of post-quantum cryptographic algorithms used to classify the algorithms in the NIST standardization process: lattice-based algorithms (CRYSTALS-Kyber, CRYSTALS-Dilithium, HAWK), code-based algorithms (Classic McEliece, HQC, CROSS, LESS), multivariate polynomial algorithms (MAYO, QR-UOV, SNOVA), isogeny-based algorithms (SQIsign) and hash-based algorithms (SPHINCS+).
+
+Each family of algorithms offers different trade-offs in performance, key sizes, ciphertext size, side-channel resistance. There is also a simpler reason for the diversity in the types of mathematical problems used to design PQC schemes. In case an efficient algorithm is discovered to solve the base problem for a certain scheme, or a different type of attack is discovered, then systems can migrate to another algorithm using different security assumptions.
+
+The initial round of submissions finished in November 2017, but in 2022 the process reopened for submissions to diversify the candidates for digital signature schemes. It's important to note that several standards have already been announced. In August 2024, the NIST released standards for three PQC algorithms:  CRYSTALS-Kyber renamed ML-KEM, CRYSTALS-Dilithium renamed ML-DSA and SPHINCS+ renamed SLH-DSA. The algorithms FALCON and HQC are also soon to be standardized.
+
+The transition to post-quantum cryptography is a highly relevant engineering challenge, with the NIST working to deprecate standards for classical public-key cryptography by 2020 and European Union countries planning to transition all of their security systems by December 2030.
+
+The focus of this project lies in the performance aspect of these algorithms. Generally speaking, PQC schemes are based on complex mathematical constructions that are not easily implemented by the instruction sets of general-purpose processors. Typically, for performance reasons, the use of hardware accelerators is necessary to implement PQC algorithms, especially for embedded devices where the microprocessor instruction set is reduced and there are significant limitations regarding energy consumption and available computational resources.
+
+\subsection{Strategies for cryptographic hardware implementations}
+
+There are four distinct approaches in the literature for hardware cryptography implementations: purely hardware-based, loosely-coupled to the CPU, tightly-coupled to the CPU, and co-processors \cite{tryca}.
+
+\textcolor{red}{FAZER E ADICIONAR DIAGRAMAS PARA AJUDAR A EXPLICAR CADA UMA DESSAS ARQUITETURAS PRO ACELERADOR}
+
+In purely hardware-based implementations, the methodology adopted is to fully encapsulate the algorithms into hardware blocks independent of the CPU. This approach offers the greatest performance gain but consumes significant circuit area, and its flexibility is quite limited. As the standardization process for many PQC algorithms is still ongoing, it is important to propose acceleration approaches with a high level of flexibility.
+
+Furthermore, it is important to point out that the development effort for a purely hardware-based implementation is quite high. For this reason, hardware/software co-design strategies are more popular. In this approach, most tasks are executed in software, and only the tasks representing performance bottlenecks of the algorithm are implemented and executed in hardware.
+
+In the loosely-coupled accelerator approach, these bottlenecks are implemented as memory-mapped peripheral components connected to the CPU via a bus. When the CPU needs to execute one of these bottlenecks, it sends a request over the bus to the accelerator, which performs the necessary calculations and sends back the result. Flexibility is higher because the same accelerator can be used by different applications; however, there is non-trivial communication overhead due to the bus.
+
+In the tightly-coupled approach, the bottlenecks are implemented as new instructions proposed as extensions to the processor's ISA (Instruction Set Architecture). This approach requires modifications to the processor pipeline—specifically the decode and execute stages—and utilizes the CPU's general-purpose register file. It is important to note that these ISA extensions are geared toward simple operations and require compiler adaptations so that new instructions can be generated to accelerate software applications.
+
+Co-processors represent a compromise between the loosely-coupled and tightly-coupled implementations. The co-processor is implemented as a separate peripheral connected to the CPU via a dedicated interface. When the CPU needs to call the co-processor to execute a customized instruction, this call is done via the dedicated interface by a dispatcher connected directly to the CPU's ID (instruction decode) stage. The co-processor approach minimizes the implementation's impact on the CPU's pipelined and also avoids the communication latency of using the central bus.
+
+\subsection{PQC primitives}
+
+The fundamental building blocks of PQC algorithms, where bottlenecks common to different algorithms are typically found, are called PQC primitives. We can distinguish between two types of primitives: security primitives, which include hash functions and random sampling (SHA-3 functions), and computational primitives, which include specialized mathematical operations from different algorithm families.
+
+The SHA-3 (Secure Hash Algorithm-3) NIST standard defines a family of four cryptographic hash functions (SHA3-224, SHA3-256, SHA3-384 and SHA3-512) and two extendable-output functions (XOFs) used for sampling random numbers (SHAKE128 and SHAKE256). All of these functions are based on Keccak permutations, a family of mathematical permutations designed to allow for efficient hardware implementations \cite{sha3}.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Objectives}
+
+%\begin{itemize}
+%    \item Apresentar o objetivo do trabalho de forma precisa e concisa.
+%    \item O que é o trabalho?
+%\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+The primary goal of this work is to design and implement a hardware accelerator for the SHA-3 family of cryptographic primitives, specifically to improve the performance of code-based digital signature schemes CROSS and LESS.
+
+The project seeks to develop a flexible, loosely-coupled hardware accelerator for the SHA3 hash functions and SHAKE XOFs, integrated into a RISC-V SoC (System-on-Chip) using an open-source framework, ensuring full compatibility with the NIST second round submissions of the CROSS and LESS digital signature schemes.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Related works}
+
+%\begin{itemize}
+%    \item Apresentar porque o trabalho desenvolvido é importante (importância e necessidade para a sociedade, comparação com trabalhos relevantes consultados etc.).
+%    \item Citar os trabalhos consultados no texto.
+%    \item Por que o trabalho é importante?
+%\end{itemize}
+
+The algorithm submissions in the NIST competition contain software implementations for traditional general-purpose microprocessors that can be used in applications implementing these algorithms in many general-purpose systems. However, depending on the specific application, there are several reasons for implementing cryptographic algorithms in hardware. First reason is that hardware platforms are typically more energy efficient than software platforms, this is particularly important in battery powered embedded systems. Hardware implementations can also typically achieve lower latencies and higher throughput than software implementations, this higher performance can be important in specialized hardware solutions. Finally, hardware implementations are generally less vulnerable to attacks than software implementations. It is important to point out here that side-channel attacks and hardware trojans are active research areas, but in general hardware implementations are harder to tamper and modify for attacks.
+
+It is important to highlight that all hardware implementation works targeting FPGAs use a Xilinx Artix-7 device because this is the FPGA platform recommended by the NIST for metrics collection. It is also important to highlight that hardware oriented optimizations do not necessarily include custom hardware blocks coded in an HDL, but can also include software modifications targeting vector ISA extensions and other ISA specific optimizations for microcontrollers.
+
+Some of the most relevant works that accelerate CROSS on hardware are summarized below:
+
+\begin{enumerate}[label=(\alph*)]
+    \item \cite{cross_light} targets ARM Cortex-M4 microcontrollers as a representative small resource-constrained hardware platform. The authors propose several memory optimization techniques to reduce the memory footprint of the CROSS reference code targeting matrix multiplication, SHA3 hash evaluations and the Merkle Tree and GGM Tree data structures. %The implementation reduces the memory consumption of the \texttt{KeyGen}, \texttt{Sign} and \texttt{Verify} functions by 61-95\%, 48-92\%, and 71-85\%.
+    \item \cite{cross_const} also targets ARM Cortex-M4 microcontrollers and provides incremental improvements with two optimized open-source implementations in C/Assembly. The first implementation targets the minimal possible stack size while the second one increases memory consumption for arithmetic performance optimizations. This work highlights the trade-off between lowering the memory footprint of the algorithm and increasing the resulting latency.
+    \item \cite{cross_fpga} is the first hardware design of CROSS targeting a Xilinx Artix-7 FPGA. The implementation is constant time and covers the \texttt{KeyGen}, \texttt{Sign} and \texttt{Verify} functions with support for all security levels and parameter sets and full compatibility with the C reference implementation in the NIST submission. % According to the latency measurements presented, the implementation can generate a key pair in 8 to 148 µs, sign a message in 338 µs to 4.62 ms, and verify a signature in 303 µs to 3.27 ms.
+    \item \cite{cross_avx} is a vectorized implementation targeting the AVX2 ISA extension in Intel microprocessors. Because code-based cryptography relies on intensive matrix operations, vectorization is a common optimization strategy.
+\end{enumerate}
+
+And here we list the most relevant works that accelerate LESS on hardware:
+
+\begin{enumerate}[label=(\alph*)]
+    \item \cite{less_hw} presents the first high-performance FPGA implementation of the round 1 version of the LESS scheme targeting a Xilinx Artix-7 FPGA. The authors optimize the Gaussian matrix elimination procedure, named Reduced Row Echelon Form (RREF) computation in the LESS specification. The design achieves constant-time operations, which is beneficial for constant-time security.
+    \item \cite{less_hw_canonical} provides incremental improvements for the round 2 version of the LESS scheme also targeting a Xilinx Artix-7 FPGA. The authors implement the novel matrix Canonical Form (CF) procedure in hardware, introduced in the round 2 version to significantly reduce signature sizes. The contribution is a single hardware unit supporting all security levels and parameter sets.
+\end{enumerate}
+
+The goal of our work is to provide an open-source loosely-coupled accelerator implementing the SHA3-algorithm for the code-based digital signature schemes CROSS and LESS with full compatibility with the C reference implementation in the NIST submission.
+
+Implementing our solution on the LiteX framework gives us very high flexibility and allows our accelerator to be integrated into a wide variety of system-on-chip setups with different cores, buses and peripherals.
+
+In the context of the \textit{Programa de Pré-Mestrado}, it is important to mention that this project can be extended in the future to implement computational primitives for CROSS and LESS. This way, more and more operations can be progressively offloaded from software in the RISC-V core to hardware in custom specialized accelerator modules.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Organisation}
+
+%Descrever sucintamente os capítulos e as demais partes do trabalho.
+%Lembre-se de colocar rótulos nos capítulos e seções (com label{} ) e depois utilizar o ref{}
+%Por exemplo, o Capítulo \ref{cap:conceitos} apresenta conceitos....
+
+\textcolor{red}{ESCREVER QUANDO A GENTE CONHECER A ESTRUTURA COMPLETA DO TRABALHO}
