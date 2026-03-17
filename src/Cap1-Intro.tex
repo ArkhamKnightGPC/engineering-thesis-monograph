@@ -15,19 +15,19 @@ This document is a preliminary version for the Trabalho de Conclusão de Curso (
 
 Cryptographic systems are essential for the security of digital communications on the Internet. RFC 2828 defines cryptography as the mathematical science that deals with transforming data to render its meaning unintelligible (i.e., to hide its semantic), prevent its undetected alteration, or prevent its unauthorized use \cite{rfc2828}. The basic problem in cryptography is that of encrypting and decrypting confidential messages. Here, we can define two main branches: private-key cryptosystems, where the same secret key is used for both encryption and decryption, and public-key cryptosystems where a public key is made available for encryption or decryption.
 
-Private-key (or symmetric) cryptography is much older, one classical example is the Caesar cipher used to protect military messages in Ancient Rome. Historically, symmetric ciphers have been specifically designed to be efficiently implemented on computer hardware. For this reason, modern private-key algorithms like AES (Advanced Encryption Standard) are based on substitution-permutation networks. AES was standardized by the NIST (National Institute of Standards and Technology) in 2001 as the encryption method for data on the internet. The NIST is a federal government organization in the United States that has been involved in the creation of cryptographic standards for over 50 years.
+Private-key (or symmetric) cryptography is much older, one classical example is the Caesar cipher used to protect military messages in Ancient Rome. Historically, symmetric ciphers have been specifically designed to be efficiently implemented on computer hardware. For this reason, modern private-key algorithms like AES (Advanced Encryption Standard) are based on substitution-permutation networks. AES was standardized by the NIST (National Institute of Standards and Technology) in 2001 as the encryption method for data on the internet. The NIST is a federal government organization in the United States that has been involved in the creation of open cryptographic standards since 1973 when the standardization for DES (Data Encryption Standard), a precursor of the AES algorithm, began.
 
-The practical problem with private-key cryptography is the key exchange procedure. In a network with a large number of users $N$ with no prior communication, $\binom{N}{2} = \frac{N(N-1)}{2}$ key pairs need to be defined to allow users to communicate privately. Distributing keys safely over a potentially insecure communication channel presents a big security problem, additionally because the number of keys scales quadratically with $N$, storing all key pairs also presents an efficiency problem.
+The practical problem with private-key cryptography is the key exchange procedure. Distributing keys safely over a potentially insecure communication channel is a big security problem that is never trivial in a general setting. Additionally, the number of key pairs needed in the network does not scale well. In a network with a large number of users $N$ with no prior communication, $\binom{N}{2} = \frac{N(N-1)}{2}$ key pairs need to be defined to allow users to communicate privately. Because the number of keys scales quadratically with $N$, storing all key pairs also presents an efficiency problem.
 
-Public-key (or asymmetric) cryptography is a much newer technology, introduced by Diffie and Hellman in 1996 \cite{diffie}. Their paper also introduced the concept of digital signatures to protect digital messages against third party forgeries. Public-key algorithms depend on mathematical problems considered intractable to anyone without knowledge of the secret key, that is with no known polynomial time algorithm for key attacks in the average case. The main classical public-key algorithms standardized by the NIST are the RSA (Rivest-Shamir-Adleman) algorithm based on the integer factorization problem and ECC (eliptic-curve cryptography) algorithms ECDSA and ECDH based on the discrete logarithm problem.
+Public-key (or asymmetric) cryptography is a much newer technology, introduced by Whitfield Diffie and Martin Hellman in 1996 \cite{diffie}. Their paper also introduced the concept of digital signatures to protect digital messages against third party forgeries. The security of a public-key algorithm is based on some mathematical problem considered intractable to anyone without knowledge of the secret key. In other words, performing an attack to discover the system's secret key involves solving a problem for which no polynomial time algorithm is known in the average case. The main classical public-key algorithms standardized by the NIST are the RSA (Rivest-Shamir-Adleman) algorithm, based on the integer factorization problem, and ECC (eliptic-curve cryptography) algorithms ECDSA and ECDH, based on the discrete logarithm problem.
 
-It is important to highlight that modern digital communication on the internet still uses symmetric AES for performance reasons. Asymetric cryptographic schemes called key-encapsulation mechanisms (KEMs) are used to exchange keys, but once both users have securely defined a private-key they still use classical AES for message exchange.
+It is important to highlight that modern digital communication on the internet still uses symmetric AES for performance reasons. Asymetric cryptographic schemes called key-encapsulation mechanisms (KEMs) are used to exchange keys, but once both users have securely defined a share private-key they use classical AES for message exchange.
 
-Classical cryptography, based on algorithms like AES, RSA, ECDSA and ECDH, is considered safe against attacks by classical computers. However, once the access to practical quantum computers becomes available, classical public-key cryptosystems will become vulnerable. Symmetric cryptography algorithms are not really affected by quantum computer attacks. Grover's algorithm \cite{grover} can speed-up key search in a space of size $n$ from $O(n)$ to $O(\sqrt{n})$, but doubling the size of AES keys is enough to mitigate this risk.
+Classical cryptography, based on algorithms like AES, RSA, ECDSA and ECDH, is considered safe against attacks by classical computers. However, once the access to practical quantum computers becomes available, classical asymmetric cryptographic algorithms will become vulnerable. It is important to note here that symmetric cryptographic algorithms are not really affected by quantum computer attacks. Grover's algorithm \cite{grover} can speed-up key search in a space of size $n$ from $O(n)$ to $O(\sqrt{n})$, but doubling the size of AES keys is enough to mitigate this risk.
 
-In contrast, quantum computers will break the security assumptions of RSA and ECC based public-key cryptosystems, whose foundations are based on integer factorization and the discrete logarithm problem. On classical computers, a polynomial-time algorithm to solve these problems has yet to be discovered. However, Shor's algorithm \cite{shor}, proposed in 1994, allows a quantum computer to solve these problems in expected polynomial time.
+In contrast, quantum computers will break the security assumptions of RSA and ECC based public-key cryptosystems, whose foundations are based on integer factorization and the discrete logarithm problem. On classical computers, a polynomial-time algorithm to solve these problems has yet to be discovered. However, Shor's algorithm \cite{shor}, proposed in 1994, allows a quantum computer to solve these problems in expected subpolynomial time.
 
-Quantum computers today face significant size limitations. While the number of qubits estimated in a machine capable of breaking RSA is estimated to be around 20 million, the largest array of coherent qubits, as of march 2026, is 6100 from an experimental device at Caltech \cite{qubits}. The quantum decoherence phenomena makes qubits very unstable, and makes measurements errors in hardware propagate and grow exponentially.
+That being said, the advent of a sufficiently powerful quantum computer is still decades away. Quantum computers today face significant size limitations. While the number of qubits estimated in a machine capable of breaking RSA is estimated to be around 20 million, the largest array of coherent qubits, as of march 2026, is 6100 from an experimental device at Caltech \cite{qubits}. The quantum decoherence phenomena makes qubits very unstable, and makes measurements errors in hardware propagate and grow exponentially.
 
 However, there is a reason for the urgency in the transition to quantum-safe systems. First, encrypted data today can be stored and decrypted later once a quantum computer with enough computing power is available. Second, cryptographic transition can take a long time. For example, migration from RSA to the more efficient eliptic curve algorithms proposed in 1985 is still ongoing \cite{nist_standard}.
 
@@ -44,13 +44,30 @@ However, there is a reason for the urgency in the transition to quantum-safe sys
 
 The field of PQC ((Post-Quantum Cryptography) studies the devolpment of cryptosystems, implemented on a classical computer infrastructure, secure against attacks by both classical and quantum computers. In response to advances in PQC research, the NIST initiated a standardization process for post-quantum cryptographic algorithms in December 2016. The standardization process is a competition, encouraging researches all over the world to submit proposals for asymetric cryptographic schemes.
 
-There are five major classes of post-quantum cryptographic algorithms used to classify the algorithms in the NIST standardization process: lattice-based algorithms (CRYSTALS-Kyber, CRYSTALS-Dilithium, HAWK), code-based algorithms (Classic McEliece, HQC, CROSS, LESS), multivariate polynomial algorithms (MAYO, QR-UOV, SNOVA), isogeny-based algorithms (SQIsign) and hash-based algorithms (SPHINCS+).
+\begin{figure}[h!]
+    \centering
+    \resizebox{.99\textwidth}{!}{
+        \includegraphics{images/NIST_timeline.png}
+    }
+    \caption{Timeline for the NIST standardization process \cite{nist_timeline}}
+    \label{fig:nist_timeline}
+\end{figure}
 
-Each family of algorithms offers different trade-offs in performance, key sizes, ciphertext size, side-channel resistance. There is also a simpler reason for the diversity in the types of mathematical problems used to design PQC schemes. In case an efficient algorithm is discovered to solve the base problem for a certain scheme, or a different type of attack is discovered, then systems can migrate to another algorithm using different security assumptions.
+We can categorize all the algorithms in the NIST standardization process as either KEMs (Key Encapsulation Mechanisms) or digital signature schemes. It's also possible to categorize each scheme based on the type of mathematical problem used in its construction. Here, there are five major classes of post-quantum cryptographic algorithms:
 
-The initial round of submissions finished in November 2017, but in 2022 the process reopened for submissions to diversify the candidates for digital signature schemes. It's important to note that several standards have already been announced. In August 2024, the NIST released standards for three PQC algorithms:  CRYSTALS-Kyber renamed ML-KEM, CRYSTALS-Dilithium renamed ML-DSA and SPHINCS+ renamed SLH-DSA. The algorithms FALCON and HQC are also soon to be standardized.
+\begin{enumerate}[label=(\alph*)]
+    \item \textbf{Lattice-based algorithms}: based on the hardness of lattice-based computational problems. These algorithms provide very efficient hardware implementations, even on constrained devices and have relatively small key sizes. Some examples are: CRYSTALS-Kyber, CRYSTALS-Dilithium and HAWK.
+    \item \textbf{Code-based algorithms}: based on the hardness of problems based on linear error-correcting codes. The first code-based signature scheme was proposed by Robert McEliece in 1978 \cite{mceliece1978}. The main drawback for these algorithms is the typically large key sizes. Some examples are: Classic McEliece, HQC, CROSS and LESS.
+    \item \textbf{Multivariate polynomial algorithms}: based on solving systems of multivariate polynomial equations over finite fields. These algorithms provide very small signature sizes, but historically have been vulnerable to attacks. In 2022, Rainbow, a candidate on the NIST standardization process, was broken on round 3 of the competition. Some other examples are: MAYO, QR-UOV and SNOVA.
+    \item \textbf{Elliptic-curve isogeny-based algorithms}: based on the hardness of finding mappings between elliptic curves. Some examples are: SQIsign and CSIDH.
+    \item \textbf{Hash-based algorithms}: based on the security of cryptographic hash functions. Some examples are: XMSS and SPHINCS+.
+\end{enumerate}
 
-The transition to post-quantum cryptography is a highly relevant engineering challenge, with the NIST working to deprecate standards for classical public-key cryptography by 2020 and European Union countries planning to transition all of their security systems by December 2030.
+There is a reason for the diversity in the types of mathematical problems used to design PQC schemes. In case an efficient algorithm is discovered to solve the base problem for a certain scheme, or a different type of attack is discovered, then systems can migrate to another algorithm using different security assumptions. It's also important to point out that each algorithm offers different trade-offs in performance, key sizes, ciphertext size, side-channel resistance.
+
+The initial round of submissions finished in November 2017, but in 2022 the process reopened for submissions to diversify the candidates for digital signature schemes. Based on the initial submissions, several standards have already been announced. In August 2024, the NIST released standards for three PQC algorithms:  CRYSTALS-Kyber renamed ML-KEM, CRYSTALS-Dilithium renamed ML-DSA and SPHINCS+ renamed SLH-DSA. The algorithms FALCON and HQC have also been selected and their standards will be released soon.
+
+The transition to post-quantum cryptography is a highly relevant engineering challenge, with the NIST working to deprecate standards for classical public-key cryptography and European Union countries planning to transition all of their security systems by December 2030.
 
 The focus of this project lies in the performance aspect of these algorithms. Generally speaking, PQC schemes are based on complex mathematical constructions that are not easily implemented by the instruction sets of general-purpose processors. Typically, for performance reasons, the use of hardware accelerators is necessary to implement PQC algorithms, especially for embedded devices where the microprocessor instruction set is reduced and there are significant limitations regarding energy consumption and available computational resources.
 
@@ -58,7 +75,112 @@ The focus of this project lies in the performance aspect of these algorithms. Ge
 
 There are four distinct approaches in the literature for hardware cryptography implementations: purely hardware-based, loosely-coupled to the CPU, tightly-coupled to the CPU, and co-processors \cite{tryca}.
 
-\textcolor{red}{FAZER E ADICIONAR DIAGRAMAS PARA AJUDAR A EXPLICAR CADA UMA DESSAS ARQUITETURAS PRO ACELERADOR}
+\begin{figure}[h!]
+    \centering
+    % Top row
+    \begin{subfigure}{0.45\textwidth}
+        \centering
+        \begin{circuitikz}
+
+        % Nodes
+        \node[draw, rounded corners, minimum width=1cm, minimum height=1cm] (cpu) {\footnotesize\centering CPU};
+        \node[draw, rounded corners, fill=red!20, right=3cm of cpu, minimum width=1cm, minimum height=1cm] (acc) {\footnotesize\centering Accelerator};
+
+        % Bus as labeled arrow
+        \draw[<->, thick] (cpu) -- node[above] {\scriptsize System Bus} (acc);
+
+        \end{circuitikz}
+        \caption{Loosely-coupled}
+    \end{subfigure}
+    \begin{subfigure}{0.45\textwidth}
+        \centering
+        \begin{tikzpicture}[
+            >=stealth,
+            line width=0.8pt,
+            block/.style={draw, rounded corners, minimum width=1.6cm, minimum height=0.8cm, align=center},
+            reg/.style={draw, minimum width=0.3cm, minimum height=2.6cm}
+        ]
+
+        % Pipeline registers
+        \node[reg, minimum width=1.4cm, minimum height=2.5cm, text width=0.6cm] (r1) at (-3.6,0) {\footnotesize\centering ID};
+        \node[reg, minimum width=1.4cm, minimum height=2.5cm, text width=0.6cm] (r2) at (0,0) {\footnotesize\centering EXE};
+        \node[reg, minimum width=1.4cm, minimum height=2.5cm, text width=0.6cm] (r3) at (3.6,0) {\footnotesize\centering MEM};
+        % Clocks
+        \draw (-4.3,-1.0) -- (-4.3,-0.6) -- (-4,-0.8) -- cycle;
+        \draw (-0.7,-1.0) -- (-0.7,-0.6) -- (-0.4,-0.8) -- cycle;
+        \draw (2.9,-1.0) -- (2.9,-0.6) -- (3.2,-0.8) -- cycle;
+
+        % Blocks
+        \node[block, minimum width=.5cm] at (-1.8, 0.7) (decode) {\scriptsize\centering Decode};
+        \node[block, minimum width=.5cm] at (1.7, 0.7) (alu) {\scriptsize\centering ALU};
+        \node[block, minimum width=.7cm] at (-1.8,-0.3) (rf) {\scriptsize\centering RF};
+        \node[block, minimum width=.7cm, fill=red!20] at (1.8,-0.3) (acc) {\tiny\centering Accelerator};
+
+        % ID
+        \draw[->] (-2.9, 0.7) -- (decode.west);
+        \draw[->] (-2.9, -0.3) -- (rf.west);
+        \draw[->] (decode.east) -- (-0.7, 0.7);
+        \draw[->] (rf.east) -- (-0.7, -0.3);
+
+        % EXE
+        \draw[->] (0.7, 0.7) -- (alu.west);
+        \draw[->] (alu.east) -- (2.9, 0.7);
+        \draw[->, red] (0.7, -0.3) -- (acc.west);
+        \draw[->, red] (acc.east) -- (2.9, -0.3);
+
+        \end{tikzpicture}
+        \caption{Tightly-coupled}
+    \end{subfigure}
+
+    \vspace{0.6cm}
+
+    % Bottom row
+    \begin{subfigure}{0.45\textwidth}
+        \centering
+        \begin{tikzpicture}[
+            >=stealth,
+            line width=0.8pt,
+            block/.style={draw, rounded corners, minimum width=1.6cm, minimum height=0.8cm, align=center},
+            reg/.style={draw, minimum width=0.3cm, minimum height=2.6cm}
+        ]
+
+        % Pipeline registers
+        \node[reg, minimum width=1.4cm, minimum height=2.5cm, text width=0.6cm] (r1) at (-3.6,0) {\footnotesize\centering ID};
+        \node[reg, minimum width=1.4cm, minimum height=2.5cm, text width=0.6cm] (r2) at (0,0) {\footnotesize\centering EXE};
+        \node[reg, minimum width=1.4cm, minimum height=2.5cm, text width=0.6cm] (r3) at (3.6,0) {\footnotesize\centering MEM};
+
+        % Clocks
+        \draw (-4.3,-1.0) -- (-4.3,-0.6) -- (-4,-0.8) -- cycle;
+        \draw (-0.7,-1.0) -- (-0.7,-0.6) -- (-0.4,-0.8) -- cycle;
+        \draw (2.9,-1.0) -- (2.9,-0.6) -- (3.2,-0.8) -- cycle;
+
+        % Core blocks
+        \node[block, minimum width=.5cm] at (-1.8, 0.7) (decode) {\scriptsize\centering Decode};
+        \node[block, minimum width=.5cm] at (1.7, 0.7) (alu) {\scriptsize\centering ALU};
+        \node[block, minimum width=.7cm] at (-1.8,-0.3) (rf) {\scriptsize\centering RF};
+
+        % co-processor and dispatcher
+        \node[block, minimum width=.9cm, fill=red!20, above=.4cm of decode] (disp) {\tiny\centering Dispatcher};
+        \node[block, minimum width=1.2cm, fill=red!20, right=1.8cm of disp] (cop) {\tiny\centering Co-processor};
+
+        %standard connections
+        \draw[->] (-2.9, 0.7) -- (decode.west);
+        \draw[->] (-2.9, -0.3) -- (rf.west);
+        \draw[->] (decode.east) -- (-0.7, 0.7);
+        \draw[->] (rf.east) -- (-0.7, -0.3);
+
+        \draw[->] (0.7, 0.7) -- (alu.west);
+        \draw[->] (alu.east) -- (2.9, 0.7);
+
+        % co-processor connections
+        \draw[->, red] (decode.north) -- (disp.south);
+        \draw[->, red] (disp.east) -- (cop.west);
+        \end{tikzpicture}
+        \caption{Co-processor}
+    \end{subfigure}
+    \caption{Different hardware accelerator architectures on a system-on-chip}
+    \label{fig:hw_acc_arqs}
+\end{figure}
 
 In purely hardware-based implementations, the methodology adopted is to fully encapsulate the algorithms into hardware blocks independent of the CPU. This approach offers the greatest performance gain but consumes significant circuit area, and its flexibility is quite limited. As the standardization process for many PQC algorithms is still ongoing, it is important to propose acceleration approaches with a high level of flexibility.
 
@@ -102,6 +224,15 @@ The project seeks to develop a flexible, loosely-coupled hardware accelerator fo
 The algorithm submissions in the NIST competition contain software implementations for traditional general-purpose microprocessors that can be used in applications implementing these algorithms in many general-purpose systems. However, depending on the specific application, there are several reasons for implementing cryptographic algorithms in hardware. First reason is that hardware platforms are typically more energy efficient than software platforms, this is particularly important in battery powered embedded systems. Hardware implementations can also typically achieve lower latencies and higher throughput than software implementations, this higher performance can be important in specialized hardware solutions. Finally, hardware implementations are generally less vulnerable to attacks than software implementations. It is important to point out here that side-channel attacks and hardware trojans are active research areas, but in general hardware implementations are harder to tamper and modify for attacks.
 
 It is important to highlight that all hardware implementation works targeting FPGAs use a Xilinx Artix-7 device because this is the FPGA platform recommended by the NIST for metrics collection. It is also important to highlight that hardware oriented optimizations do not necessarily include custom hardware blocks coded in an HDL, but can also include software modifications targeting vector ISA extensions and other ISA specific optimizations for microcontrollers.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=.9\textwidth]{images/cryptohw_papers.png}
+    \caption{Number of publications on PQC hardware implementations (2015-2025) \cite{dolmeta_thesis}}
+    \label{fig:trend}
+\end{figure}
+
+It is also important to point out that the number of publications on hardware implementations for PQC has increased substantially during the NIST standardization process. This shows the rising interest in the field of cryptographic hardware, a trend likely to continue as the transition to PQC advances.
 
 Some of the most relevant works that accelerate CROSS on hardware are summarized below:
 

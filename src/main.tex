@@ -34,7 +34,22 @@
 \usepackage{tikz}
 \usepackage{enumitem}
 \usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{circuitikz}
 \usetikzlibrary{chains,positioning,shadows}
+\tikzset{
+    block/.style={
+        rectangle,
+        rounded corners,
+        draw=black, thick,
+        text width=4.5em,
+        minimum height=3em,
+        align=center
+    },
+    arrow/.style={->, thick}
+}
 
 \usepackage[table]{xcolor}
 % ---

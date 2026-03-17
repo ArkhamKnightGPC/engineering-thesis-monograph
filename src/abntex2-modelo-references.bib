@@ -39,6 +39,14 @@ and Masera, Guido},
   title={TYRCA: A RISC-V Tightly-coupled accelerator for Code-based Cryptography}
 }
 
+@misc{dolmeta_thesis,
+  author = {Dolmeta, Alessandra},
+  howpublished = {Politecnico di Torino},
+  title = {A Post-Quantum Secure RISC-V application core for IoT: from hardware design to applications},
+  year = {2025},
+  url = {https://tesidottorato.depositolegale.it/bitstream/20.500.14242/353220/1/final_thesis_noack_converted.pdf}
+}
+
 @misc{sha3,
   author = {Morris J. Dworkin},
   title = {SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions:},
@@ -46,7 +54,7 @@ and Masera, Guido},
   month = {2015-07-01 04:07:00},
   publisher = {, National Institute of Standards and Technology, Gaithersburg, MD},
   doi = {https://doi.org/10.6028/NIST.FIPS.202},
-  language = {en},
+  language = {en}
 }
 
 @article{nist_standard,
@@ -64,6 +72,15 @@ and Masera, Guido},
   abstract = {Quantum computers are expected to break modern public key cryptography owing to Shor’s algorithm. As a result, these cryptosystems need to be replaced by quantum-resistant algorithms, also known as post-quantum cryptography (PQC) algorithms. The PQC research field has flourished over the past two decades, leading to the creation of a large variety of algorithms that are expected to be resistant to quantum attacks. These PQC algorithms are being selected and standardized by several standardization bodies. However, even with the guidance from these important efforts, the danger is not gone: there are billions of old and new devices that need to transition to the PQC suite of algorithms, leading to a multidecade transition process that has to account for aspects such as security, algorithm performance, ease of secure implementation, compliance and more. Here we present an organizational perspective of the PQC transition. We discuss transition timelines, leading strategies to protect systems against quantum attacks, and approaches for combining pre-quantum cryptography with PQC to minimize transition risks. We suggest standards to start experimenting with now and provide a series of other recommendations to allow organizations to achieve a smooth and timely PQC transition.}
 }
 
+@inproceedings{mceliece1978,
+  author    = {Robert J. McEliece},
+  title     = {A Public-Key Cryptosystem Based on Algebraic Coding Theory},
+  booktitle = {Proceedings of the 6th Joint Swedish-Russian International Workshop on Information Theory},
+  year      = {1978},
+  pages     = {40--44},
+  address   = {Daejeon, Korea}
+}
+
 @article{qubits,
    title={A tweezer array with 6,100 highly coherent atomic qubits},
    volume={647},
@@ -75,7 +92,16 @@ and Masera, Guido},
    publisher={Springer Science and Business Media LLC},
    author={Manetsch, Hannah J. and Nomura, Gyohei and Bataille, Elie and Lv, Xudong and Leung, Kon H. and Endres, Manuel},
    year={2025},
-   month=sep, pages={60–67} }
+   month=sep, pages={60–67}
+}
+
+@techreport{nist_timeline,
+  author      = {Dustin Moody},
+  title       = {NIST PQC: The Road Ahead},
+  howpublished = {3rd Annual Real World Post-Quantum Cryptography Workshop (RWPQC 2025)},
+  year        = {2025},
+  url         = {https://csrc.nist.gov/presentations/2025/nist-pqc-the-road-ahead}
+}
 
 %%%%%%%%%%%%%%%%%% Keccak %%%%%%%%%%%%%%%%%%
 
@@ -178,7 +204,6 @@ year="2023",
 publisher="Springer Nature Switzerland",
 address="Cham",
 pages="57--90",
-abstract="In 2022, NIST selected the first set of four post-quantum cryptography schemes for near-term standardization. Three of them - CRYSTALS-Kyber, CRYSTALS-Dilithium, and FALCON - belong to the lattice-based family and one - SPHINCS{\$}{\$}^+{\$}{\$}- to the hash-based family. NIST has also announced an ``on-ramp'' for new digital signature candidates to add greater diversity to the suite of new standards. One promising set of schemes - a subfamily of code-based cryptography - is based on the linear code equivalence problem. This well-studied problem can be used to design flexible and efficient digital signature schemes. One of these schemes, LESS, was submitted to the NIST standardization process in June 2023. In this work, we present a high-performance hardware implementation of LESS targeting Xilinx FPGAs. The obtained results are compared with those for the state-of-the-art hardware implementations of CRYSTALS-Dilithium, SPHINCS{\$}{\$}^+{\$}{\$}, and FALCON.",
 isbn="978-3-031-40003-2"
 }
 
@@ -207,7 +232,7 @@ abstract="Devising efficient and secure signature schemes based on coding theory
 isbn="978-3-030-51938-4"
 }
 
-@articleInfo{less_hard,
+@article{less_hard,
 title = {On the computational hardness of the code equivalence problem in cryptography},
 journal = {Advances in Mathematics of Communications},
 volume = {17},
