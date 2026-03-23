@@ -213,34 +213,83 @@ The algorithm for the ZK proof follows the three-step $\Sigma$-protocol structur
 
 \begin{algorithm}[H]
     \caption{\texttt{Verify} for ZK Proof of Quadratic Reciprocity}
-
-    \SetAlgoLined
     \textbf{Input}: $x$, $y$, $cmt$, $c$, $rsp$ \\
     \textbf{Output}: $1$ if the proof is accepted, $0$ otherwise \\
 
     \eIf{$c = 0$}{
-        \textbf{return} $1$ if $\texttt{rsp}^2 \equiv \texttt{cmt} (\mathrm{mod} x)$ else $0$ \;
+        \textbf{return} $1$ if $rsp^2 \equiv cmy \pmod{x}$ else $0$ \;
     }{
-        \textbf{return} $1$ if $\texttt{rsp}^2 \equiv \texttt{cmt} \cdot y (\mathrm{mod} x)$ else $0$ \;
+        \textbf{return} $1$ if $rsp^2 \equiv cmt \cdot y \pmod{x}$ else $0$ \;
     }
 \end{algorithm}
 
-Now, suppose a third party Eve is trying to impersonate Alice in this proof.
+Now, suppose a third party Eve is trying to impersonate Alice in this proof. It is important to understand that if Eve knows the challenge $c$ in advance, she can falsify a proof. This means that knowing the value of $c$, Eve can choose values for the commitment $cmt$ and the response $rsp$ in order to make Bob accept the proof.
 
-It is important to understand that if Eve knows the challenge $c$ in advance, she can falsify a proof. If $c = 0$ Eve can choose any $u \in \mathbb{Z}_x^\ast$ and compute $cmt = u^2 \pmod{x}$. If $c = 1$ Eve can choose some known quadratic residue $y' \in \mathbb{Z}_x^\ast$ and then compute $cmt = y'^{-1} \cdot y \pmod{x}$.
+If $c = 0$, Eve can choose any $u \in \mathbb{Z}_x^\ast$ and then send $cmt \equiv u^2 \pmod{x}$ and $rsp \equiv u \pmod{x}$ to Bob. When Bob runs the \texttt{Verify} algorithm he gets $rsp^2 \equiv u^2 \equiv cmt \pmod{x}$ and returns $1$.
 
-However, because $c$ is random, Eve cannot know the challenge $c$ in advance. When computing the commitment $cmt$, Eve can guess the value of the challenge and Bob will accept this falsified proof with probability $\rho = \frac{1}{2}$. If Bob repeats $t$ rounds of this protocol, he will accept the falsified proof with probability $\rho^t = \left(\frac{1}{2}\right)^t$. So the number of rounds $t$ can be chosen artificially to make this probability as small as necessary to achieve a desired level of confidence in the proof.
+If $c = 1$, Eve can choose some known quadratic residue $y' = w'^2 \in \mathbb{Z}_x^\ast$ and then send $cmt \equiv y' \cdot y^{-1} \pmod{x}$ and $rsp \equiv w' \pmod{x} $ to Bob. When Bob runs the \texttt{Verify} algorithm he gets $rsp^2 \equiv y' \equiv y' \cdot y^{-1} \cdot y \equiv cmt \cdot y \pmod{x}$ and returns $1$.
+
+However, because $c$ is random, Eve cannot know the challenge $c$ in advance. This means that Eve needs to try and guess the value of the challenge when she sends the commitment $cmt$ to Bob. If Eve's guess is wrong, computing the response $rsp$ requires solving an instance of the quadratic residuosity problem. Bob will accept the falsified proof only if Eve's guess is correct and this happens with probability $\rho = \frac{1}{2}$. Formally, we say this ZK proof has soundness error $\frac{1}{2}$.
+
+If Bob repeats $t$ rounds of this protocol, he will accept the falsified proof with probability $\rho^t = \left(\frac{1}{2}\right)^t$. So the number of rounds $t$ can be chosen artificially to make this probability as small as necessary to achieve a desired level of confidence in the proof. This $\Sigma$-protocol satisfies all the required properties for a ZK proof: completeness, soundness and zero-knowledge.
 
 \subsection{Zero-Knowledge Identification Protocols}
 
-In a cryptosystem, Alice's identity is linked to her private key $pk$ (a secret value satisfying a specific mathematical relation). In a ZK-ID protocol, a ZK proof is used by Alice to demonstrate to Bob that she posesses her private key $pk$ without providing any information about the value of the private key.
+In a cryptosystem, Alice's identity is represented by the key pair $(pk, sk)$, satisfying a specific mathematical relation. In a ZK-ID protocol, we assume that Bob's given access to the public key $pk$ and needs to verify that Alice posesses the corresponding private key $sk$. For security, Alice uses a ZK proof to demonstrate to Bob that she posesses her private key $pk$ without providing any information about the value of the private key.
+
+A classical example of a digital signature scheme obtained by applying the Fiat-Shamir transform on a ZK-ID protocol is the Schnorr signature \cite{schnorr1990}. We begin by presenting the Schnorr identification protocol to illustrate the construction of a ZK-ID protocol. We will return to this protocol after presenting the Fiat Shamir transform.
 
 \subsubsection{Example: Schnorr Identification Protocol}
 
-A classical example of a digital signature scheme obtained by applying the Fiat-Shamir transform on a ZK-ID protocol is the Schnorr signature \cite{schnorr1990}.
+The construction of the Schnorr Identification Protocol uses the following parameters:
 
-We begin by presenting the Schnorr identification protocol to illustrate the construction of a ZK-ID protocol. We will return to this protocol after presenting the Fiat Shamir transform.
+\begin{itemize}
+    \item prime numbers $p$ and $q$ such that $q \mid p$;
+    \item $\alpha \in \mathbb{Z}_p$ with order $q$;
+    \item a security parameter $\lambda \in \mathbb{N}$;
+    \item the secret key $sk \in \mathbb{Z}_q$ and the public key $pk \in mathbb{Z}_p$ satisfying $pk \equiv \alpha^{sk} pmod{p}$.
+\end{itemize}
 
+We say that $\alpha \in \mathbb{Z}_p^\ast$ has order $q$ if $q$ is the smallest natural exponent satisfying the equation $\alpha^x \equiv 1 \pmod{p}$. Fermat's little theorem guarantees that this exponent exists and Euler proved that it must divide the totient function $\phi(p) = p-1$.
+
+The security of the proof relies on the one-way property of the function $w \mapsto w^u \pmod{x}$ where $u \in [1, q-1]$, in other words, we rely on the fact that discrete logarithms modulo $p$ are difficult to compute.
+
+In the setup for the proof, we suppose that both Alice and Bob are given the parameters $(p,q,\alpha,\lambda,h)$ and the public key $pk$ and Alice posesses the secret $sk$. The algorithm for the ZK proof follows the three-step $\Sigma$-protocol structure, with an integer challenge $c \in \mathcal{C} = [0, 2^\lambda-1]$ and the following triplet of functions:
+
+\begin{algorithm}[H]
+    \caption{\texttt{CommitGen} for the Schnorr Identification Protocol}
+    \textbf{Input}: primes $p$, $q$
+    \textbf{Output}: random seed $u \in [1, q-1]$, commitment $cmt \in \mathbb{Z}_x^\ast$ \\
+
+    $u \xleftarrow{\$} [1, q-1]$\;
+    $cmt \gets \alpha^u \pmod{p}$\;
+    \textbf{return} $(u, cmt)$\;
+\end{algorithm}
+
+\begin{algorithm}[H]
+    \caption{\texttt{Respond} for the Schnorr Identification Protocol}
+    \textbf{Input}: $p$, $u$, $sk$, challenge $c \in [0, 2^\lambda-1]$ \\
+    \textbf{Output}: response $rsp \in \mathbb{Z}_p$ \\
+
+    $rsp \gets u + sk \cdot c \pmod{p}$\;
+    \textbf{return} $rsp$\;
+\end{algorithm}
+
+\begin{algorithm}[H]
+    \caption{\texttt{Verify} for the Schnorr Identification Protocol}
+    \textbf{Input}: $x$, $y$, $cmt$, $c$, $rsp$ \\
+    \textbf{Output}: $1$ if the proof is accepted, $0$ otherwise \\
+
+    \textbf{return} $1$ if $cmt \equiv \alpha^{rsp} \cdot pk^{c}$ else $0$\;
+\end{algorithm}
+
+Observe that $\alpha^{rsp} \cdot pk^{c} \equiv (\alpha^u \cdot \alpha^{sk \cdot c}) (\alpha^{-sk})^c \equiv \alpha^u \equiv cmt \pmod{p}$, so the scheme satifies the completeness property.
+
+Now, again suppose a third party Eve is trying to impersonate Alice in this proof. If Eve knows the value of the challenge $c$ in advance, she can compute $pk^c \pmod{p}$ and for any $rsp \in \mathbb{Z}_p$ choosing $cmt \equiv \alpha^{rsp} \cdot pk^c \pmod{p}$ will result in Bob accepting the proof.
+
+But since the challenge $c$ is random, if Eve guesses a wrong value she then needs to compute a response $rsp$ satisfying $\alpha^{rsp} \equiv cmt \cdot pk^{-c}$ and this requires solving an instance of the discrete logarithm problem.
+
+This means Bob will accept the falsified proof with probability $\rho = \frac{1}{2^\lambda-1}$, thus the Schnorr Identification Protocol has soundness error $\frac{1}{2^\lambda-1}$.
 
 \subsection{Fiat-Shamir Transform}
 
@@ -249,16 +298,16 @@ Just like a digital signature, a ZK-ID protocol allows Alice to prove her identi
 The Fiat-Shamir transform is a technique that converts an interactive ZK-ID protocol into a non-interactive digital signature scheme. The key idea is to replace the verifier's random challenge with the output of a cryptographic hash function. In the interactive protocol, the verifier generates a random challenge after receiving the prover's commitment. In the Fiat-Shamir transform, this challenge is instead computed as
 
 \[
-c = H(cmt, msg)
+c = h(cmt, msg)
 \]
 
-where $H$ is a cryptographic hash function, $cmt$ represents the commitment, and $msg$ is the message being signed.
+where $h$ is a cryptographic hash function, $cmt$ represents the commitment, and $msg$ is the message being signed.
 
 The signing procedure therefore proceeds as follows:
 
 \begin{enumerate}[label=(\alph*)]
     \item The signer generates a random commitment $cmt$.
-    \item The challenge $c = H(cmt, msg)$ is computed by the signer using a cryptographic hash function.
+    \item The challenge $c = h(cmt, msg)$ is computed by the signer using a cryptographic hash function.
     \item The signer computes a response using the secret key and the challenge.
 \end{enumerate}
 
@@ -267,6 +316,8 @@ In this setup, the signature $sgn$ must contain the pair $(cmt, msg)$ because th
 \subsubsection{Example: Schnorr Signature Scheme}
 
 Now, we will apply the Fiat Shamir transform to the Schnorr identification protocol discussed in order to obtain a digital signature scheme.
+
+We introduce a new parameter, a random oracle $h: \mathbb{Z}_q \times \mathbb{Z} \to [0,2^\lambda-1]$. A random oracle is a function with a random response for every query, this is a formal abstraction to represent an idealised cryptographic hash function.
 
 \section{CROSS}
 
