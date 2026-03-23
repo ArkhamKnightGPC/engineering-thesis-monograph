@@ -1,4 +1,4 @@
-\chapter{Theoretical background} \label{cap:conceitos}
+\chapter{Preliminaries} \label{cap:conceitos}
 
 %\begin{itemize}
 %    \item Definir as seções representativas em função do trabalho.
@@ -31,6 +31,7 @@ $\mathbb{F}_q^\ast$ & the multiplicative group of $\mathbb{F}_q$ \\
 $\mathbb{F}_q^{k \times n}$ & the set of matrices of size $k \times n$ over $\mathbb{F}_q$ \\
 $\mathcal{S}_{t,w}$ & set of strings of length $t$ and weight $w$ over $\mathbb{Z}_s$ \\
 $a \xleftarrow{\$} A$ & sampling $a$ uniformly at random from $A$ \\
+$a \xleftarrow{\$}f(\cdot)$ & sampling $a$ via a non-deterministic function $f$ \\
 $\lambda$     & a security parameter \\
 \bottomrule
 \end{tabular}
@@ -41,18 +42,24 @@ $\lambda$     & a security parameter \\
 
 \subsection{Security services}
 
-RFC 2828 defines a security service as a processing or communication service that is provided by a system to give a specific kind of protection to system resources \cite{rfc2828}, and defines many different types of security services:access control service, audit service, availability service, data confidentiality service, data integrity service, data origin authentication service, non-repudiation service, peer entity authentication service, system integrity service.
+RFC 2828 defines a security service as a processing or communication service that is provided by a system to give a specific kind of protection to system resources \cite{rfc2828}, and defines many different types of security services: access control service, audit service, availability service, data confidentiality service, data integrity service, data origin authentication service, non-repudiation service, peer entity authentication service, system integrity service.
 
-We can categorize the different components in a security system by the security service that each of them provide. The goal of cryptographic algorithms for the encryption and decryption of messages is to provide a data confidentiality service, making the message contents accessible only to legitimate users.
+We can categorize the different components in a security system by the security service that each of them provide. For example, the goal of cryptographic ciphers used for the encryption and decryption of messages is to provide a data confidentiality service, making the message contents accessible only to legitimate users.
+
+Intuitively, we can think of a digital signature as the digital analog of classical handwritten signatures. However, a digital signature scheme offers more robust security services.
 
 Digital signature algorithms aim to provide three different services: a data integrity service, giving the receiver assurance that data received is exactly as sent by an authorized entity, a data origin authentication service, giving the receiver assurance that the sender is exactly who they claim to be, and a non-repudiation service, the sender cannot deny having sent a message that they have signed.
 
+A similar class of algorithms discussed in this chapter are identification protocols. An identification protocol aims to provide a peer entity authentication service. We focus on a subset of these protocols called ZK-ID (Zero-Knowledge Identification) Protocols. These protocols allow Alice to prove her identity to a verifier server without providing a password by means of a ZK (Zero-Knowledge) proof.
+
 \subsection{Communication model}
 
-We present a model to describe the general structure of a digital signature scheme. In the model, we have two players called Alice (the prover) and Bob (the verifier). The digital signature scheme is defined by a triplet of algorithms $(\texttt{KeyGen}, \, \texttt{Sign}, \, \texttt{Verify})$.
+We present a model to describe the general structure of a digital signature scheme. In the model, we have two players called Alice (the prover $\mathcal{P}$) and Bob (the verifier $\mathcal{V}$). The digital signature scheme is defined by a triplet of probabilistic, polynomial-time algorithms $(\texttt{KeyGen}, \, \texttt{Sign}, \, \texttt{Verify})$.
+
+In the model, we introduce a security parameter $\lambda \in \mathbb{N}$ that quantifies the level of security for a particular instance of the signature scheme. This security level will determine the length of the public key $pk$ and the private key $sk$.
 
 \begin{enumerate}[label=(\alph*)]
-    \item $\texttt{KeyGen}()$: key generation algorithm is run by the prover Alice. It outputs a pair of keys $(pk, sk)$. $pk$ is the public verification key, which is distributed openly, and $sk$ is the private signing key, which Alice must keep secret.
+    \item $\texttt{KeyGen}(\lambda)$: key generation algorithm is run by the prover Alice. It outputs a pair of keys $(pk, sk)$. $pk$ is the public verification key, which is distributed openly, and $sk$ is the private signing key, which Alice must keep secret.
 
     \item $\texttt{Sign}(sk, msg)$: signing algorithm takes Alice's secret key $sk$ and a message $msg$ as input. It outputs a digital signature $sgn$.
 
@@ -68,16 +75,16 @@ We present a model to describe the general structure of a digital signature sche
 
     % Participants
     \node (alice) at (0,0) [align=center] {
-        Alice \\
+        \textbf{Prover} ($\mathcal{P}$) \\
         \includegraphics[width=1.2cm]{images/alice.png}\\ \vspace{.2cm}
     };
     \node (bob) at (6,0) [align=center] {
-        Bob \\
+        \textbf{Verifier} ($\mathcal{V}$) \\
         \includegraphics[width=1.2cm]{images/bob.png}\\ \vspace{.2cm}
     };
 
     % KeyGen (local to Alice)
-    \node at (0,-1.3) {$(pk, \, sk) \gets \texttt{KeyGen}()$};
+    \node at (0,-1.3) {$(pk, \, sk) \gets \texttt{KeyGen}(\lambda)$};
     \draw[->] (0,-2) -- (6,-2) node[midway,above] {$pk$};
 
     % Signing (local to Alice)
@@ -85,22 +92,22 @@ We present a model to describe the general structure of a digital signature sche
     \draw[->] (0,-3.7) -- (6,-3.7) node[midway,above] {$(msg,\, sgn)$};
 
     % Verify (local to Bob)
-    \node at (6,-5) {Accept if $\texttt{Verify}(pk, \, msg, \, sgn) = 1$};
+    \node at (6,-5) {Accept $\iff \texttt{Verify}(pk, \, msg, \, sgn) = 1$};
 
     \end{tikzpicture}
     \caption{Communication model for a digital signature scheme}
     \label{fig:comm_model}
 \end{figure}
 
-\section{Zero-Knowledge and Fiat-Shamir Transform}
+It is important to observe that a digital signature scheme relies on the secure distribution of the public key $pk$ to potential verifiers. In our model, Bob must be confident that $pk$ belongs to Alice and malicious attempts to impersonate Alice and distribute a public key must be rejected. However, note that once $pk$ is distributed, the digital signaure scheme guarantees the security of an unlimited number of messages and can even be used to ensure the reliable distribution of other public keys in the future.
 
-Both schemes analyzed in this project (CROSS and LESS) are obtained by applying the Fiat-Shamir transform to transform an interactive ZK-ID (Zero-Knowledge Identification) protocol into a digital signature scheme. In this section, we introduce the concept of zero-knowledge proofs, ZK-ID protocols and explain how the Fiat-Shamir transform converts such protocols into digital signature schemes.
+\section{Zero-Knowledge and the Fiat-Shamir Transform}
+
+Both digital signature schemes analyzed in this project (CROSS and LESS) are obtained via a mathematical procedure called the Fiat-Shamir Transform. The Fiat-Shamir is used to transform an interactive ZK-ID (Zero-Knowledge Identification) protocol into a digital signature scheme. To present this construction, we dedicate this section to introducing all the necessary concepts.
 
 \subsection{Zero-Knowledge Proofs}
 
-\subsection{Zero-Knowledge Identification Protocols}
-
-In a ZK-ID protocol, Alice (the prover) wishes to convince Bob (the verifier) that she knows a secret value satisfying a given relation, without revealing any information about the secret itself. Formally, a zero-knowledge protocol must satisfy three main properties:
+In the setup for a ZK proof, Alice (the prover) wishes to demonstrate to Bob (the verifier) that a statement dependant on some secret information is true, without revealing anything about this secret information itself. Formally, a ZK proof must satisfy three main properties:
 
 \begin{enumerate}[label=(\alph*)]
     \item \textbf{Completeness}: if the prover follows the protocol correctly and possesses the secret, the verifier will accept the proof with overwhelming probability.
@@ -108,19 +115,136 @@ In a ZK-ID protocol, Alice (the prover) wishes to convince Bob (the verifier) th
     \item \textbf{Zero-knowledge}: the protocol reveals no information about the secret beyond the fact that the prover knows it.
 \end{enumerate}
 
-A ZK-ID protocol is classified as a $\Sigma$-protocol because its structure follows a three-step commitment-challenge-response interaction:
+For this demonstration, Bob will give Alice one or more random challenge. This interaction between verifier and prover is important. Because any proof produced only by Alice (without any interaction) could then be shared by Bob to a third party, and this must be impossible if Bob does not know the secret.
+
+It is important to note that the demonstration is probabilistic, in order to increase his confidence in the proof Bob can repeatedly perform multiple rounds of interaction. Each round in a ZK proof can be modeled using a $\Sigma$-protocols, a class of interactive protocols constructed using a three-step commitment-challenge-response interaction structure:
 
 \begin{enumerate}[label=(\alph*)]
-    \item \textbf{Commitment}: the prover generates a commitment using some randomness and sends it to the verifier.
-    \item \textbf{Challenge}: the verifier sends a random challenge to the prover.
-    \item \textbf{Response}: the prover computes a response using the secret and the challenge, allowing the verifier to check the validity of the proof.
+    \item \textbf{Commitment}: Alice runs a randomized algorithm $\texttt{CommitGen}$ that returns a random seed $u$ and a commitment object $cmt$. Alice sends the commitment $cmt$ to the verifier.
+    \item \textbf{Challenge}: Bob samples a random challenge $c$ from some challenge space $\mathcal{C}$ and sends it to Alice.
+    \item \textbf{Response}: Alice runs a deterministic algorithm $\texttt{Respond}$ to compute a response $rsp$ to the challenge and sends it to Bob. Bob then runs a local verification algorithm $\texttt{Verify}$ and outputs $1$ (accept proof) or $0$ (reject proof).
 \end{enumerate}
 
-If the response is consistent with the commitment and the public parameters, the verifier accepts the proof. Otherwise, the proof is rejected.
+It is possible to specify an interactive protocol in this model by defining the challenge space $\mathcal{C}$ and providing the triplet of functions $(\texttt{CommitGen}, \texttt{Respond}, \texttt{Verify})$.
 
-Just like a digital signature, a ZK-ID protocol allows Alice to prove her identity to Bob, however to get to a digital signature scheme we need a non-interactive \texttt{Sign} algorithm with a signature that is both message-dependent and signer-dependant.
+\begin{figure}[h!]
+    \centering
+    \begin{tikzpicture}[
+            >=stealth,
+            thick,
+            protocolstep/.style={align=center, font=\small},
+            participant/.style={align=center}
+        ]
+
+        % Participants
+        \node (prover) at (0,0) [participant] {
+            \textbf{Prover} ($\mathcal{P}$) \\
+            \includegraphics[width=1.1cm]{images/alice.png} \\
+            secret $w$, public data $x$
+        };
+        \node (verifier) at (6,0) [participant] {
+            \textbf{Verifier} ($\mathcal{V}$) \\
+            \includegraphics[width=1.1cm]{images/bob.png} \\
+            public data $x$
+        };
+
+        % MOVE 1: COMMITMENT
+        \node[anchor=east] at (-0.2,-2) [protocolstep] {
+            $(u, cmt) \xleftarrow{\$} \texttt{CommitGen}(x, w)$
+        };
+        \draw[->] (0,-2.3) -- (6,-2.3) node[midway,above,font=\small] {$cmt$};
+
+        % MOVE 2: CHALLENGE
+        \node[anchor=west] at (6.2,-3.3) [protocolstep] {
+            $c \xleftarrow{\$} \mathcal{C}$
+        };
+        \draw[->] (6,-3.6) -- (0,-3.6) node[midway,above,font=\small] {$c$};
+
+        % MOVE 3: RESPONSE
+        \node[anchor=east] at (-0.2,-4.6) [protocolstep] {
+            $rsp \gets \texttt{Respond}(x, u, cmt, w, c)$
+        };
+        \draw[->] (0,-4.9) -- (6,-4.9) node[midway,above,font=\small] {$rsp$};
+
+        % VERIFICATION
+        \node[anchor=west] at (6.2,-5.8) [protocolstep] {
+            Accept $\iff \texttt{Verify}(x, cmt, c, rsp) = 1$
+        };
+
+    \end{tikzpicture}
+    \caption{Communication model for a $\Sigma$-protocol}
+    \label{fig:sigma_protocol}
+\end{figure}
+
+\subsubsection{Example: Zero-Knowledge Proof of Quadratic Residuosity}
+
+The concept of a ZK proof was introduced in the pionnering paper by Goldwasser, Micali and Rackoff \cite{ZKproof}. Here, we present an example described in their paper for a ZK interactive proof system for quadratic residuosity.
+
+Let $x = pq$ be a natural number with $p,q$ large prime numbers, and $y \in \mathbb{Z}_x^\ast$. We say that $y$ is a quadratic residue modulo $x$ if there exists some $w \in \mathbb{Z}_x^\ast$ such that $w^2 \equiv y \pmod{x}$.
+
+The security of the proof relies on the one-way property of the function $w \mapsto w^2 \pmod{x}$, in other words, we rely on the fact that integer square roots modulo $x$ are difficult to compute. This problem is known as the quadratic residuosity problem, and no polynomial time algorithm is known for a composite $x = pq$.
+
+Suppose that both Alice and Bob are given $(x, y)$ and Alice knows the secret $w$. Now, Alice wants to prove to Bob that $y$ is a quadratic residue modulo $x$ without revealing any information about the secret $w$.
+
+The algorithm for the ZK proof follows the three-step $\Sigma$-protocol structure, with a single bit challenge $c \in \mathcal{C} = \{0,1\}$ and the following triplet of functions:
+
+\begin{algorithm}[H]
+    \caption{\texttt{CommitGen} for ZK Proof of Quadratic Reciprocity}
+    \textbf{Input}: composite modulus $x \in \mathbb{N}$, quadratic residue $y \in \mathbb{Z}_x^\ast$, square root $w \in \mathbb{Z}_x^\ast$ \\
+    \textbf{Output}: random seed $u \in \mathbb{Z}_x^\ast$, commitment $cmt \in \mathbb{Z}_x$ \\
+
+    $u \xleftarrow{\$} \mathbb{Z}_x^\ast$\;
+    $cmt \gets u^2 \pmod{x}$\;
+    \textbf{return} $(u, cmt)$\;
+\end{algorithm}
+
+\begin{algorithm}[H]
+    \caption{\texttt{Respond} for ZK Proof of Quadratic Reciprocity}
+    \textbf{Input}: $x$, $y$, $u$, $cmt$, $w$, challenge $c \in \{0, 1\}$ \\
+    \textbf{Output}: response $rsp \in \mathbb{Z}_x$ \\
+
+    \eIf{$c = 0$}{
+        $rsp \gets u \pmod{x}$\;
+    }{
+        $rsp \gets u \cdot w \pmod{x}$\;
+    }
+    \textbf{return} $rsp$\;
+\end{algorithm}
+
+\begin{algorithm}[H]
+    \caption{\texttt{Verify} for ZK Proof of Quadratic Reciprocity}
+
+    \SetAlgoLined
+    \textbf{Input}: $x$, $y$, $cmt$, $c$, $rsp$ \\
+    \textbf{Output}: $1$ if the proof is accepted, $0$ otherwise \\
+
+    \eIf{$c = 0$}{
+        \textbf{return} $1$ if $\texttt{rsp}^2 \equiv \texttt{cmt} (\mathrm{mod} x)$ else $0$ \;
+    }{
+        \textbf{return} $1$ if $\texttt{rsp}^2 \equiv \texttt{cmt} \cdot y (\mathrm{mod} x)$ else $0$ \;
+    }
+\end{algorithm}
+
+Now, suppose a third party Eve is trying to impersonate Alice in this proof.
+
+It is important to understand that if Eve knows the challenge $c$ in advance, she can falsify a proof. If $c = 0$ Eve can choose any $u \in \mathbb{Z}_x^\ast$ and compute $cmt = u^2 \pmod{x}$. If $c = 1$ Eve can choose some known quadratic residue $y' \in \mathbb{Z}_x^\ast$ and then compute $cmt = y'^{-1} \cdot y \pmod{x}$.
+
+However, because $c$ is random, Eve cannot know the challenge $c$ in advance. When computing the commitment $cmt$, Eve can guess the value of the challenge and Bob will accept this falsified proof with probability $\rho = \frac{1}{2}$. If Bob repeats $t$ rounds of this protocol, he will accept the falsified proof with probability $\rho^t = \left(\frac{1}{2}\right)^t$. So the number of rounds $t$ can be chosen artificially to make this probability as small as necessary to achieve a desired level of confidence in the proof.
+
+\subsection{Zero-Knowledge Identification Protocols}
+
+In a cryptosystem, Alice's identity is linked to her private key $pk$ (a secret value satisfying a specific mathematical relation). In a ZK-ID protocol, a ZK proof is used by Alice to demonstrate to Bob that she posesses her private key $pk$ without providing any information about the value of the private key.
+
+\subsubsection{Example: Schnorr Identification Protocol}
+
+A classical example of a digital signature scheme obtained by applying the Fiat-Shamir transform on a ZK-ID protocol is the Schnorr signature \cite{schnorr1990}.
+
+We begin by presenting the Schnorr identification protocol to illustrate the construction of a ZK-ID protocol. We will return to this protocol after presenting the Fiat Shamir transform.
+
 
 \subsection{Fiat-Shamir Transform}
+
+Just like a digital signature, a ZK-ID protocol allows Alice to prove her identity to Bob, however to get to a digital signature scheme we need a non-interactive \texttt{Sign} algorithm with a signature that is both message-dependent and signer-dependant.
 
 The Fiat-Shamir transform is a technique that converts an interactive ZK-ID protocol into a non-interactive digital signature scheme. The key idea is to replace the verifier's random challenge with the output of a cryptographic hash function. In the interactive protocol, the verifier generates a random challenge after receiving the prover's commitment. In the Fiat-Shamir transform, this challenge is instead computed as
 
@@ -140,7 +264,9 @@ The signing procedure therefore proceeds as follows:
 
 In this setup, the signature $sgn$ must contain the pair $(cmt, msg)$ because the verifier will need to recompute the challenge $c$ using the same hash function and check that the response satisfies the verification equations defined by the underlying identification protocol.
 
-\textcolor{red}{Colocar um exemplo aqui vai ajudar... podemos usar o protocolo Schnorr}
+\subsubsection{Example: Schnorr Signature Scheme}
+
+Now, we will apply the Fiat Shamir transform to the Schnorr identification protocol discussed in order to obtain a digital signature scheme.
 
 \section{CROSS}
 

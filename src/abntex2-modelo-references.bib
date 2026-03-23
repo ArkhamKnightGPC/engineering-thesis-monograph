@@ -51,7 +51,6 @@ and Masera, Guido},
   author = {Morris J. Dworkin},
   title = {SHA-3 Standard: Permutation-Based Hash and Extendable-Output Functions:},
   year = {2015},
-  month = {2015-07-01 04:07:00},
   publisher = {, National Institute of Standards and Technology, Gaithersburg, MD},
   doi = {https://doi.org/10.6028/NIST.FIPS.202},
   language = {en}
@@ -102,6 +101,18 @@ and Masera, Guido},
   year        = {2025},
   url         = {https://csrc.nist.gov/presentations/2025/nist-pqc-the-road-ahead}
 }
+
+@article{onetime,
+  title={Communication theory of secrecy systems},
+  author={Shannon, Claude E},
+  journal={Bell System Technical Journal},
+  volume={28},
+  number={4},
+  pages={656--715},
+  year={1949},
+  publisher={Wiley Online Library}
+}
+
 
 %%%%%%%%%%%%%%%%%% Keccak %%%%%%%%%%%%%%%%%%
 
@@ -174,7 +185,18 @@ abstract = {Post-quantum cryptosystems are currently attracting a significant am
 }
 
 @article{cross_specs,
-    author = {Marco Baldi et al.},
+    author = {Marco Baldi
+and Alessandro Barenghi
+and Sebastian Bitzer
+and Patrick Karl
+and Felice Manganiello
+and Alessio Pavoni
+and Gerardo Pelosi
+and Paolo Santini
+and Jonas Schupp
+and Freeman Slaughter
+and Antonia Wachter-Zeh
+and Violetta Weger},
     title = {CROSS: Codes and Restricted Objects Signature Scheme},
     journal = {Round 2 Specification File (CSRC)},
     year = {2024},
@@ -184,7 +206,21 @@ abstract = {Post-quantum cryptosystems are currently attracting a significant am
 %%%%%%%%%%%%%%%%%% LESS %%%%%%%%%%%%%%%%%%
 
 @article{less_specs,
-    author = {Marco Baldi et al.},
+    author = {Marco Baldi
+and Alessandro Barenghi
+and Luke Beckwith
+and Jean-Fran\c{c}ois Biasse
+and Tung Chou
+and Andre Esser
+and Kris Gaj
+and Patrick Karl
+and Kamyar Mohajerani
+and Gerardo Pelosi
+and Edoardo Persichetti
+and Markku-Juhani O. Saarinen
+and Paolo Santini
+and Robert Wallace
+and Floyd Zweydinger},
     title = {LESS: Linear Equivalence Signature Scheme},
     journal = {Round 2 Specification File (CSRC)},
     year = {2024},
@@ -286,7 +322,8 @@ keywords = {Code equivalence, codes, post-quantum, cryptography, isometry}
   number={6},
   pages={644-654},
   keywords={Cryptography;Receivers;Authentication;Eavesdropping;Costs;Business;Public key cryptography},
-  doi={10.1109/TIT.1976.1055638}}
+  doi={10.1109/TIT.1976.1055638}
+}
 
 @article{alicebob,
 author = {Rivest, R. L. and Shamir, A. and Adleman, L.},
@@ -307,6 +344,50 @@ pages = {120–126},
 numpages = {7},
 keywords = {security, public-key cryptosystems, privacy, prime number, message-passing, factorization, electronic mail, electronic funds transfer, digital signatures, cryptography, authentication}
 }
+
+@inproceedings{ZKproof,
+author = {Goldwasser, S and Micali, S and Rackoff, C},
+title = {The knowledge complexity of interactive proof-systems},
+year = {1985},
+isbn = {0897911512},
+publisher = {Association for Computing Machinery},
+address = {New York, NY, USA},
+url = {https://doi.org/10.1145/22145.22178},
+doi = {10.1145/22145.22178},
+booktitle = {Proceedings of the Seventeenth Annual ACM Symposium on Theory of Computing},
+pages = {291–304},
+numpages = {14},
+location = {Providence, Rhode Island, USA},
+series = {STOC '85}
+}
+
+@inproceedings{chaum1992,
+author = {Chaum, David and Pedersen, Torben P.},
+title = {Wallet Databases with Observers},
+year = {1992},
+isbn = {3540573402},
+publisher = {Springer-Verlag},
+address = {Berlin, Heidelberg},
+abstract = {Previously there have been essentially only two models for computers that people can use to handle ordinary consumer transactions: (1) the tamper-proof module, such as a smart card, that the person cannot modify or probe: and (2) the personal workstation whose inner working is totally under control of the individual. The first part of this article argues that a particular combination of these two kinds of mechanism can overcome the limitations of each alone, providing both security and correctness for organizations as well as privacy and even anonymity for individuals.Then it is shown how this combined device, called a wallet, ran carry a database containing personal information. The construction presented ensures that no single part of the device (i.e. neither the tamper-proof part nor the workstation) can learn the contents of the database -- this information can only be recovered by the two parts together.},
+booktitle = {Proceedings of the 12th Annual International Cryptology Conference on Advances in Cryptology},
+pages = {89–105},
+numpages = {17},
+series = {CRYPTO '92}
+}
+
+@InProceedings{schnorr1990,
+author="Schnorr, C. P.",
+editor="Brassard, Gilles",
+title="Efficient Identification and Signatures for Smart Cards",
+booktitle="Advances in Cryptology --- CRYPTO' 89 Proceedings",
+year="1990",
+publisher="Springer New York",
+address="New York, NY",
+pages="239--252",
+abstract="We present an efficient interactive identification scheme and a related signature scheme that are based on discrete logarithms and which are particularly suited for smart cards. Previous cryptoschemes, based on the discrete logarithm, have been proposed by El Gamal (1985), Chaum, Evertse, Graaf (1988), Beth (1988) and G{\"u}nter (1989). The new scheme comprises the following novel features.",
+isbn="978-0-387-34805-6"
+}
+
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
