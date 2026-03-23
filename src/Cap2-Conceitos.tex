@@ -295,15 +295,13 @@ This means Bob will accept the falsified proof with probability $\rho = \frac{1}
 
 Just like a digital signature, a ZK-ID protocol allows Alice to prove her identity to Bob, however to get to a digital signature scheme we need a non-interactive \texttt{Sign} algorithm with a signature that is both message-dependent and signer-dependant.
 
-The Fiat-Shamir transform is a technique that converts an interactive ZK-ID protocol into a non-interactive digital signature scheme. The key idea is to replace the verifier's random challenge with the output of a cryptographic hash function. In the interactive protocol, the verifier generates a random challenge after receiving the prover's commitment. In the Fiat-Shamir transform, this challenge is instead computed as
+The Fiat-Shamir transform, introduced in a paper by Amos Fiat and Adi Shamir \cite{FiatShamir}, is a technique that converts an interactive ZK-ID protocol into a non-interactive digital signature scheme. The key idea is to replace the verifier's random challenge with the output of a cryptographic hash function $h$. In the interactive protocol, the verifier generates a random challenge after receiving the prover's commitment. In the Fiat-Shamir transform, this challenge is instead computed as
 
 \[
 c = h(cmt, msg)
 \]
 
-where $h$ is a cryptographic hash function, $cmt$ represents the commitment, and $msg$ is the message being signed.
-
-The signing procedure therefore proceeds as follows:
+we note that unlike an identification protocol, for a signature scheme we introduce as a parameter the message $msg$ being signed. The signing procedure proceeds as follows:
 
 \begin{enumerate}[label=(\alph*)]
     \item The signer generates a random commitment $cmt$.
