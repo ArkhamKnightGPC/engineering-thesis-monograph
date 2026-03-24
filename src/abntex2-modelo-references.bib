@@ -11,19 +11,76 @@
 
 %%%%%%%%%%%%%%%%%% INTRO %%%%%%%%%%%%%%%%%%
 
-@misc{rfc2828,
+@misc{rfc4949,
   series =    {Request for Comments},
-  number =    2828,
-  howpublished = {RFC 2828},
+  number =    4949,
+  howpublished = {RFC 4949},
   publisher = {RFC Editor},
-  doi =       {10.17487/RFC2828},
-  url =       {https://www.rfc-editor.org/info/rfc2828},
+  url =       {https://datatracker.ietf.org/doc/html/rfc4949},
   author =    {Dr. Rob Shirey},
-  title =     {{Internet Security Glossary}},
-  pagetotal = 153,
-  year =      2000,
-  month =     may,
-  abstract =  {This Glossary provides abbreviations, explanations, and recommendations for use of information system security terminology. This memo provides information for the Internet community.}
+  title =     {{Internet Security Glossary. Version 2}},
+  year =      2007,
+  month =     august,
+  abstract =  {This Glossary provides abbreviations and explanations of teminology for information system security.}
+}
+
+@techreport{fipsAES,
+  author      = {{National Institute of Standards and Technology}},
+  title       = {{Advanced Encryption Standard (AES)}},
+  institution = {U.S. Department of Commerce},
+  year        = {2001},
+  number      = {FIPS PUB 197},
+  url         = {https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.197.pdf}
+}
+
+@techreport{fipsDES,
+  author      = {{National Institute of Standards and Technology}},
+  title       = {{Data Encryption Standard (DES)}},
+  institution = {U.S. Department of Commerce},
+  year        = {1999},
+  number      = {FIPS PUB 46-3},
+  url         = {https://csrc.nist.gov/files/pubs/fips/46-3/final/docs/fips46-3.pdf}
+}
+
+@techreport{fipsDSS,
+  author      = {{National Institute of Standards and Technology}},
+  title       = {{Digital Signature Standard (DSS)}},
+  institution = {U.S. Department of Commerce},
+  year        = {2023},
+  number      = {FIPS 186-5},
+  url         = {https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.186-5.pdf}
+}
+
+@article{EdDSA,
+  author    = {Bernstein, Daniel J. and Duif, Niels and Lange, Tanja and Schwabe, Peter and Yang, Bo-Yin},
+  title     = {High-speed high-security signatures},
+  journal   = {Journal of Cryptographic Engineering},
+  year      = {2012},
+  volume    = {2},
+  number    = {2},
+  pages     = {77--89},
+  month     = {Sep},
+  doi       = {10.1007/s13389-012-0027-1},
+  url       = {https://doi.org/10.1007/s13389-012-0027-1},
+  publisher = {Springer}
+}
+
+@techreport{SPeccKEM,
+  author      = {{National Institute of Standards and Technology}},
+  title       = {{Recommendation for Pair-Wise Key-Establishment Schemes Using Discrete Logarithm Cryptography}},
+  institution = {U.S. Department of Commerce},
+  year        = {2018},
+  number      = {SP 800-56A},
+  url         = {https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-56Ar3.pdf}
+}
+
+@techreport{SPrsaKEM,
+  author      = {{National Institute of Standards and Technology}},
+  title       = {{Recommendation for Pair-Wise Key-Establishment Using Integer Factorization Cryptography}},
+  institution = {U.S. Department of Commerce},
+  year        = {2019},
+  number      = {SP 800-56B},
+  url         = {https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-56Br2.pdf}
 }
 
 @ARTICLE{tryca,
@@ -100,6 +157,13 @@ and Masera, Guido},
   howpublished = {3rd Annual Real World Post-Quantum Cryptography Workshop (RWPQC 2025)},
   year        = {2025},
   url         = {https://csrc.nist.gov/presentations/2025/nist-pqc-the-road-ahead}
+}
+
+@misc{PQSORT,
+  author = {{Technology Innovation Institute}},
+  title = {{PQ-SORT}: Post-Quantum Signatures On-Ramp Tests},
+  year = {2025},
+  url = {https://pqsort.tii.ae/}
 }
 
 @article{onetime,
@@ -325,7 +389,7 @@ keywords = {Code equivalence, codes, post-quantum, cryptography, isometry}
   doi={10.1109/TIT.1976.1055638}
 }
 
-@article{alicebob,
+@article{rsa,
 author = {Rivest, R. L. and Shamir, A. and Adleman, L.},
 title = {A method for obtaining digital signatures and public-key cryptosystems},
 year = {1978},
@@ -401,8 +465,6 @@ pages="186--194",
 abstract="In this paper we describe simple identification and signature schemes which enable any user to prove his identity and the authenticity of his messages to any other user without shared or public keys. The schemes are provably secure against any known or chosen message attack if factoring is difficult, and typical implementations require only 1{\%} to 4{\%} of the number of modular multiplications required by the RSA scheme. Due to their simplicity, security and speed, these schemes are ideally suited for microprocessor-based devices such as smart cards, personal computers, and remote control systems.",
 isbn="978-3-540-47721-1"
 }
-
-
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
