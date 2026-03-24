@@ -59,7 +59,7 @@ We present a model to describe the general structure of a digital signature sche
 In the model, we introduce a security parameter $\lambda \in \mathbb{N}$ that quantifies the level of security for a particular instance of the signature scheme. This security level will determine the length of the public key $pk$ and the private key $sk$.
 
 \begin{enumerate}[label=(\alph*)]
-    \item $\texttt{KeyGen}(\lambda)$: key generation algorithm is run by the prover Alice. It outputs a pair of keys $(pk, sk)$. $pk$ is the public verification key, which is distributed openly, and $sk$ is the private signing key, which Alice must keep secret.
+    \item $\texttt{KeyGen}(\lambda)$: the non-deterministic key generation algorithm is run by the prover Alice. It outputs a pair of keys $(pk, sk)$. $pk$ is the public verification key, which is distributed openly, and $sk$ is the private signing key, which Alice must keep secret.
 
     \item $\texttt{Sign}(sk, msg)$: signing algorithm takes Alice's secret key $sk$ and a message $msg$ as input. It outputs a digital signature $sgn$.
 
@@ -84,7 +84,7 @@ In the model, we introduce a security parameter $\lambda \in \mathbb{N}$ that qu
     };
 
     % KeyGen (local to Alice)
-    \node at (0,-1.3) {$(pk, \, sk) \gets \texttt{KeyGen}(\lambda)$};
+    \node at (0,-1.3) {$(pk, \, sk) \xleftarrow{\$} \texttt{KeyGen}(\lambda)$};
     \draw[->] (0,-2) -- (6,-2) node[midway,above] {$pk$};
 
     % Signing (local to Alice)
@@ -162,7 +162,7 @@ It is possible to specify an interactive protocol in this model by defining the 
 
         % MOVE 3: RESPONSE
         \node[anchor=east] at (-0.2,-4.6) [protocolstep] {
-            $rsp \gets \texttt{Respond}(x, u, cmt, w, c)$
+            $rsp \gets \texttt{Respond}(x, w, u, cmt, c)$
         };
         \draw[->] (0,-4.9) -- (6,-4.9) node[midway,above,font=\small] {$rsp$};
 
@@ -189,7 +189,7 @@ Suppose that both Alice and Bob are given $(x, y)$ and Alice knows the secret $w
 The algorithm for the ZK proof follows the three-step $\Sigma$-protocol structure, with a single bit challenge $c \in \mathcal{C} = \{0,1\}$ and the following triplet of functions:
 
 \begin{algorithm}[H]
-    \caption{\texttt{CommitGen} for ZK Proof of Quadratic Reciprocity}
+    \caption{Prover.\texttt{CommitGen} for ZK Proof of Quadratic Reciprocity}
     \textbf{Input}: composite modulus $x \in \mathbb{N}$, quadratic residue $y \in \mathbb{Z}_x^\ast$, square root $w \in \mathbb{Z}_x^\ast$ \\
     \textbf{Output}: random seed $u \in \mathbb{Z}_x^\ast$, commitment $cmt \in \mathbb{Z}_x$ \\
 
@@ -199,7 +199,7 @@ The algorithm for the ZK proof follows the three-step $\Sigma$-protocol structur
 \end{algorithm}
 
 \begin{algorithm}[H]
-    \caption{\texttt{Respond} for ZK Proof of Quadratic Reciprocity}
+    \caption{Prover.\texttt{Respond} for ZK Proof of Quadratic Reciprocity}
     \textbf{Input}: $x$, $y$, $u$, $cmt$, $w$, challenge $c \in \{0, 1\}$ \\
     \textbf{Output}: response $rsp \in \mathbb{Z}_x$ \\
 
@@ -212,7 +212,7 @@ The algorithm for the ZK proof follows the three-step $\Sigma$-protocol structur
 \end{algorithm}
 
 \begin{algorithm}[H]
-    \caption{\texttt{Verify} for ZK Proof of Quadratic Reciprocity}
+    \caption{Verifier.\texttt{Verify} for ZK Proof of Quadratic Reciprocity}
     \textbf{Input}: $x$, $y$, $cmt$, $c$, $rsp$ \\
     \textbf{Output}: $1$ if the proof is accepted, $0$ otherwise \\
 
@@ -247,7 +247,7 @@ The construction of the Schnorr Identification Protocol uses the following param
     \item prime numbers $p$ and $q$ such that $q \mid p$;
     \item $\alpha \in \mathbb{Z}_p$ with order $q$;
     \item a security parameter $\lambda \in \mathbb{N}$;
-    \item the secret key $sk \in \mathbb{Z}_q$ and the public key $pk \in mathbb{Z}_p$ satisfying $pk \equiv \alpha^{sk} pmod{p}$.
+    \item the secret key $sk \in \mathbb{Z}_q$ and the public key $pk \in \mathbb{Z}_p$ satisfying $pk \equiv \alpha^{sk} \pmod{p}$.
 \end{itemize}
 
 We say that $\alpha \in \mathbb{Z}_p^\ast$ has order $q$ if $q$ is the smallest natural exponent satisfying the equation $\alpha^x \equiv 1 \pmod{p}$. Fermat's little theorem guarantees that this exponent exists and Euler proved that it must divide the totient function $\phi(p) = p-1$.
@@ -257,7 +257,7 @@ The security of the proof relies on the one-way property of the function $w \map
 In the setup for the proof, we suppose that both Alice and Bob are given the parameters $(p,q,\alpha,\lambda,h)$ and the public key $pk$ and Alice posesses the secret $sk$. The algorithm for the ZK proof follows the three-step $\Sigma$-protocol structure, with an integer challenge $c \in \mathcal{C} = [0, 2^\lambda-1]$ and the following triplet of functions:
 
 \begin{algorithm}[H]
-    \caption{\texttt{CommitGen} for the Schnorr Identification Protocol}
+    \caption{Prover.\texttt{CommitGen} for the Schnorr Identification Protocol}
     \textbf{Input}: primes $p$, $q$
     \textbf{Output}: random seed $u \in [1, q-1]$, commitment $cmt \in \mathbb{Z}_x^\ast$ \\
 
@@ -267,7 +267,7 @@ In the setup for the proof, we suppose that both Alice and Bob are given the par
 \end{algorithm}
 
 \begin{algorithm}[H]
-    \caption{\texttt{Respond} for the Schnorr Identification Protocol}
+    \caption{Prover.\texttt{Respond} for the Schnorr Identification Protocol}
     \textbf{Input}: $p$, $u$, $sk$, challenge $c \in [0, 2^\lambda-1]$ \\
     \textbf{Output}: response $rsp \in \mathbb{Z}_p$ \\
 
@@ -276,11 +276,11 @@ In the setup for the proof, we suppose that both Alice and Bob are given the par
 \end{algorithm}
 
 \begin{algorithm}[H]
-    \caption{\texttt{Verify} for the Schnorr Identification Protocol}
-    \textbf{Input}: $x$, $y$, $cmt$, $c$, $rsp$ \\
+    \caption{Verifier.\texttt{Verify} for the Schnorr Identification Protocol}
+    \textbf{Input}: $p$, $\alpha$, $cmt$, $c$, $rsp$ \\
     \textbf{Output}: $1$ if the proof is accepted, $0$ otherwise \\
 
-    \textbf{return} $1$ if $cmt \equiv \alpha^{rsp} \cdot pk^{c}$ else $0$\;
+    \textbf{return} $1$ if $cmt \equiv \alpha^{rsp} \cdot pk^{c} \pmod{p}$ else $0$\;
 \end{algorithm}
 
 Observe that $\alpha^{rsp} \cdot pk^{c} \equiv (\alpha^u \cdot \alpha^{sk \cdot c}) (\alpha^{-sk})^c \equiv \alpha^u \equiv cmt \pmod{p}$, so the scheme satifies the completeness property.
@@ -289,33 +289,65 @@ Now, again suppose a third party Eve is trying to impersonate Alice in this proo
 
 But since the challenge $c$ is random, if Eve guesses a wrong value she then needs to compute a response $rsp$ satisfying $\alpha^{rsp} \equiv cmt \cdot pk^{-c}$ and this requires solving an instance of the discrete logarithm problem.
 
-This means Bob will accept the falsified proof with probability $\rho = \frac{1}{2^\lambda-1}$, thus the Schnorr Identification Protocol has soundness error $\frac{1}{2^\lambda-1}$.
+This means Bob will accept the falsified proof with probability $\rho = \frac{1}{2^\lambda}$, thus the Schnorr Identification Protocol has soundness error $\frac{1}{2^\lambda}$.
 
 \subsection{Fiat-Shamir Transform}
 
-Just like a digital signature, a ZK-ID protocol allows Alice to prove her identity to Bob, however to get to a digital signature scheme we need a non-interactive \texttt{Sign} algorithm with a signature that is both message-dependent and signer-dependant.
+The Fiat-Shamir transform, introduced in a paper by Amos Fiat and Adi Shamir \cite{FiatShamir}, is a heuristic technique that converts an interactive ZK-ID protocol into a non-interactive digital signature scheme. To construct to a digital signature scheme we need to transform the interactive $\Sigma$-protocol in a ZK-ID protocol into a non-interactive \texttt{Sign} algorithm with a signature that is both message-dependent and prover-dependant.
 
-The Fiat-Shamir transform, introduced in a paper by Amos Fiat and Adi Shamir \cite{FiatShamir}, is a technique that converts an interactive ZK-ID protocol into a non-interactive digital signature scheme. The key idea is to replace the verifier's random challenge with the output of a cryptographic hash function $h$. In the interactive protocol, the verifier generates a random challenge after receiving the prover's commitment. In the Fiat-Shamir transform, this challenge is instead computed as
+It is important to note that the verifier's role in the ZK-ID protocol is important, but passive. The random challenge $c$ contains no information, but its unpredictability prevents cheating by a malicious third party that is forced to send the commitment $cmt$ without any knowledge of the challenge $c$. In the Fiat-Shamir transform we replace Bob's verifier role by a function $h: (cmt, msg) \mapsto c \in \mathcal{C}$ called a random oracle. A random oracle is a function with a random response for every query, this is a formal abstraction to represent an idealised cryptographic hash function. The security of the signature scheme relies on the one-way property of the random oracle.
 
-\[
-c = h(cmt, msg)
-\]
+After computing $(pk,sk) \xleftarrow{\$} KeyGen(\lambda)$, the structure of the new \texttt{Sign} algorithm for a message $msg$ is the following:
 
-we note that unlike an identification protocol, for a signature scheme we introduce as a parameter the message $msg$ being signed. The signing procedure proceeds as follows:
+\begin{itemize}
+    \item the prover Alice computes $(u, cmt) \xleftarrow{\$} \texttt{CommitGen}(pk, sk)$;
+    \item then generates a random challenge $c = h(cmt, msg)$;
+    \item computes the response $rsp = \texttt{Respond}(pk, sk, u, cmt, msg, c)$;
+    \item and returns a signature $sgn = (cmt, rsp)$.
+\end{itemize}
 
-\begin{enumerate}[label=(\alph*)]
-    \item The signer generates a random commitment $cmt$.
-    \item The challenge $c = h(cmt, msg)$ is computed by the signer using a cryptographic hash function.
-    \item The signer computes a response using the secret key and the challenge.
-\end{enumerate}
+Observe that in this setup, the value of the challenge $c$ remains completely unpredictable to Alice when computing the value of the commitment $cmt$.
 
-In this setup, the signature $sgn$ must contain the pair $(cmt, msg)$ because the verifier will need to recompute the challenge $c$ using the same hash function and check that the response satisfies the verification equations defined by the underlying identification protocol.
+Also, observe that the signature $sgn$ contains the pair $(cmt, rsp)$ because in order to verify this proof, Bob will need the commitment $cmt$ to independently generate the random challenge $c = h(cmt, msg)$ using the same function $h$ and check that the response $rsp$ satisfies the verification equations defined in the underlying identification protocol.
 
 \subsubsection{Example: Schnorr Signature Scheme}
 
 Now, we will apply the Fiat Shamir transform to the Schnorr identification protocol discussed in order to obtain a digital signature scheme.
 
-We introduce a new parameter, a random oracle $h: \mathbb{Z}_q \times \mathbb{Z} \to [0,2^\lambda-1]$. A random oracle is a function with a random response for every query, this is a formal abstraction to represent an idealised cryptographic hash function.
+Let $m \in \mathcal{M}$ be a message in some message space $\mathcal{M}$ and let $h: \mathbb{Z}_p \times \mathcal{M} \to [0,2^\lambda-1]$ be a random oracle. We define the Schnorr Signature Scheme with the following triplet of algorithms:
+
+\begin{algorithm}[H]
+    \caption{Prover.\texttt{KeyGen} for the Schnorr Signature Scheme}
+    \textbf{Input}: $p$, $q$, $\alpha$
+    \textbf{Output}: $pk$, $sk$ \\
+
+    $sk \xleftarrow{\$} \mathbb{Z}_q$\;
+    $pk \gets \alpha^{sk} \pmod{p}$\;
+    \textbf{return} $(pk, sk)$\;
+\end{algorithm}
+
+\begin{algorithm}[H]
+    \caption{Prover.\texttt{Sign} for the Schnorr Signature Scheme}
+    \textbf{Input}: $p$, $q$, $\alpha$, $sk$, message $msg$ \\
+    \textbf{Output}: signature $sgn \in \mathbb{Z}_p \times \mathbb{Z}_p$ \\
+
+    $u \xleftarrow{\$} [1, q-1]$\;
+    $cmt \gets \alpha^u \pmod{p}$\;
+
+    $c \xleftarrow{\$} h(cmt, msg)$\;
+
+    $rsp \gets u + sk \cdot c \pmod{p}$\;
+    \textbf{return} $sgn \gets (cmt, rsp)$\;
+\end{algorithm}
+
+\begin{algorithm}[H]
+    \caption{Verifier.\texttt{Verify} for the Schnorr Signature Scheme}
+    \textbf{Input}: $p$, $\alpha$, $pk$, $msg$, $sgn = (cmt, rsp)$ \\
+    \textbf{Output}: $1$ if the signature is accepted, $0$ otherwise \\
+
+    $c \xleftarrow{\$} h(cmt, msg)$\;
+    \textbf{return} $1$ if $cmt \equiv \alpha^{rsp} \cdot pk^{c} \pmod{p}$ else $0$\;
+\end{algorithm}
 
 \section{CROSS}
 
@@ -335,15 +367,86 @@ LESS (Linear Equivalence Signature Scheme) is based on the hardness of the LEP (
 
 \section{SHA-3 Standard}
 
-The architecture designed for the SHA-3 functions is called a sponge construction. The reason we call this architecture a sponge, is because it works in two phases on a fixed-size internal state. First, the state is iteratively transformed by a permutation function while "absorbing" the input message. And then, we can "squeeze" this state vector to produce the output hash.
+The SHA-3 family consists of two different types of functions:
 
-In more details, during the absorbing phase, the input message is divided into blocks and XORed into a portion of the internal state called the \textit{bitrate}. After each block is absorbed, a permutation function is applied to the entire state. Once all message blocks have been processed, the algorithm enters the squeezing phase, where output blocks are extracted from the state to form the final hash value.
+\begin{enumerate}[label=\alph*]
+    \item \textbf{Cryptographic hash functions}: take a message bit string as input and output a fixed length bit string called the message digest or hash value. The four cryptographic hash functions in the SHA-3 family are SHA3-224, SHA3-256, SHA3-384 and SHA3-512. The numerical suffix indicates the fixed length of the digest.
+    \item \textbf{Expandable-output functions}(XOFs): take a message bit string as input and the output can be extended to any arbitrary length.  An XOF can be used to sample a random bit string or to construct a cryptographic hash function with a non-standard digest length. The two XOFs in the SHA-3 family are SHAKE128 and SHAKE256. The suffixes 128 and 256 indicate a security parameter value used in each function.
+\end{enumerate}
 
-The internal permutation used in SHA-3 is called \texttt{Keccak-f}. It operates on a 1600-bit state arranged as a three-dimensional array of bits and consists of a sequence of rounds applying simple bitwise transformations such as XOR, rotation, and permutation operations. These transformations are designed to provide strong diffusion and non-linearity.
+All six SHA-3 functions are designed to satisfy the heuristic properties of cryptographic hash functions (in the following, let $h$ be a cryptographic hash function):
 
-The sponge construction divides the internal state into two parts: the \textit{bitrate} $r$ and the \textit{capacity} $c$, such that the total state size is $b = r + c$. The bitrate determines the rate at which input data is processed, while the capacity determines the security level of the construction. Higher capacity values increase resistance to collision and preimage attacks at the cost of lower throughput.
+\begin{enumerate}[label=\alph*]
+    \item \textbf{Resistance to collision}: finding a pair of messages $m_1,m_2$ with the same hash value $h(m_1)=h(m_2)$ is infeasible.
+    \item \textbf{Resistance to preimage attacks}: given a hash value $v$, it is infeasible to find a message $m$ such that $h(m)=v$.
+    \item \textbf{Resistance to second preimage attacks}: given a message $m_1$ with hash value $v=h(m_1)$, it is infeasible to find a different message $m_2$ such that $h(m_2)=v$.
+\end{enumerate}
 
-\textcolor{red}{PRECISAMOS EXPLICAR DETALHES DAS FUNÇÕES DO SHA-3 AQUI}
+\subsection{Keccak-$p$ permutations}
+
+All six SHA-3 functions are based on permutations from the Keccak-$p$ family. A Keccak-$p$ permutation is specified by two parameters:
+
+\begin{itemize}
+    \item the number of bits $b$ of the state bit string being permuted (called the width);
+    \item and the number of iterations $n_r$ in the permutation (called rounds).
+\end{itemize}
+
+A Keccak-$p$ permutation with width $b$ and $n_r$ rounds is denoted by Keccak-$p[b, n_r]$.
+
+The round function $Rnd$ in a Keccak-$p$ permutation consists of 5 transformations (called step mappings) denoted by $\theta$, $\rho$, $\pi$, $\chi$ and $\iota$. The input and output states of a Keccak-$p$ permutation are represented as bit strings of length $b$, but, for convenience, the input and output states of each round and its step mappings are represented as a $5 \times 5 \times w$ array of bits where $w = \frac{b}{25}$.
+
+Let $A$ denote the $5 \times 5 \times w$ array of bits representation of the state bit string $S$. This notation simplifies the definition of the operations in each step mapping. For a Keccak-$p$ permutation, we need to define and efficiently compute a mapping $f: S \mapsto A$ and its inverse $f^{-1}: A \mapsto S$.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=.5\textwidth]{images/keccak_coords.png}
+    \caption{The $x,y,z$ coordinates in the array of bits representation of the state string $S$ \cite{sha3}}
+    \label{fig:keccak_coords}
+\end{figure}
+
+To compute mapping $f$, we set $A[x,y,z] = S[w(5y+x)+z]$ for all triples $(x,y,z)$ with $0 \leq x, y < 5$ and $0 \leq z < w$.
+
+Let $Lane: [0, 4] \times [0, 4] \to \{0,1\}^w$ be a function satisfying
+\[Lane(i,j) = A[i,j,0] \mid\mid A[i,j,1] \mid\mid ... \mid\mid A[i,j,w-1]\]
+where $\mid\mid$ denotes the string concatenation operation.
+
+Let $Plane:[0,4] \to \{0,1\}^(5w)$ be a function satisfying
+\[Plane(j) = Lane(0,j) \mid\mid Lane(1,j) \mid\mid ... \mid\mid Lane(4,j). \]
+
+Now, we can compute the mapping $f^{-1}$ using the lanes and planes of $A$,
+\[S = Plane(0) \mid\mid Plane(1) \mid\mid ... \mid\mid Plane(4).\]
+
+\subsection{Keccak-$p$ step mappings}
+
+\subsubsection{$\theta$ step mapping}
+
+\subsubsection{$\rho$ step mapping}
+
+\subsubsection{$\pi$ step mapping}
+
+\subsubsection{$\chi$ step mapping}
+
+\subsubsection{$\iota$ step mapping}
+
+\subsection{Keccak-$p[b, n_r]$ algorithm}
+
+Now, with all 5 step mappings defined, we can formulate the Keccak-$p[b, n_r]$ algorithm.
+
+Given a state array $A$ and a round index $i_r$, we define the round function by composition $Rnd(A, i_r) = \theta \circ \rho \circ \pi \circ \chi \circ \iota (A, i_r)$.
+
+\begin{algorithm}[H]
+    \caption{Keccak-$p[b, n_r]$}
+    \textbf{Input}: state string $S$ \\
+    \textbf{Output}: permuted state string $S'$ \\
+
+    $A \gets f(S)$\;
+    \For{$i \leftarrow 1$ \KwTo $n_r$}{
+        $i_r \gets n_r - i$\;
+        $A \gets Rnd(A, i_r)$\;
+    }
+    $S' \gets f^{-1}(A)$\;
+    \textbf{return} $S'$\;
+\end{algorithm}
 
 \section{Keccak Core}
 
