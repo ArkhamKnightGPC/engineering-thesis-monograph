@@ -107,7 +107,7 @@ In the model, we introduce a security parameter $\lambda \in \mathbb{N}$ that qu
 
     \end{tikzpicture}
     \label{fig:comm_model}
-    \par\vspace{0.01cm} % Adds a small gap before the source
+    \par\vspace{0.01cm}
     {\footnotesize \raggedright Source: made by the author\par}
 \end{figure}
 
@@ -229,7 +229,7 @@ The algorithm for the ZK proof follows the three-step $\Sigma$-protocol structur
     \textbf{Output}: $1$ if the proof is accepted, $0$ otherwise \\
 
     \eIf{$c = 0$}{
-        \textbf{return} $1$ if $rsp^2 \equiv cmy \pmod{x}$ else $0$ \;
+        \textbf{return} $1$ if $rsp^2 \equiv cmt \pmod{x}$ else $0$ \;
     }{
         \textbf{return} $1$ if $rsp^2 \equiv cmt \cdot y \pmod{x}$ else $0$ \;
     }
@@ -414,7 +414,7 @@ Let $A$ denote the $5 \times 5 \times w$ array of bits representation of the sta
     \caption{The $x,y,z$ coordinates in the array of bits representation of the state string $S$}
     \includegraphics[width=.5\textwidth]{images/keccak_coords.png}
     \label{fig:keccak_coords}
-    \vspace{0.01cm} % Adds a small gap before the source
+    \par\vspace{0.01cm}
     {\footnotesize \raggedright Source: \cite{sha3}\par}
 \end{figure}
 
