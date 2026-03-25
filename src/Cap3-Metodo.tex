@@ -8,10 +8,11 @@
 
 \section{Development methodology}
 
-This project adopts the waterfall development methodology. In this chapter, we describe a linear, phase-by-phase approach designed for the academic year of 2026 in order to complete this project.
+This project adopts the waterfall development methodology \cite{royce1970}. In this chapter, we describe a linear, phase-by-phase approach designed for the academic year of 2026 in order to complete this project.
 
 \begin{figure}[h!]
     \centering
+    \caption{Project development phases}
     \footnotesize
     \begin{tikzpicture}[>=stealth,
         node distance = 2mm and 2mm,
@@ -34,12 +35,12 @@ This project adopts the waterfall development methodology. In this chapter, we d
       \draw[->, thick] (A-\j) -| (A-\i);
     }
     \end{tikzpicture}
-    \caption{Project development phases}
     \label{fig:phases}
+    {\footnotesize \raggedright Source: made by the author\par}
 \end{figure}
 
 \begin{enumerate}
-    \item \textbf{Bibliographical study}: first, it is important to conduct a bibliographical study of post-quantum cryptography primitives: SHA3 functions, Keccak permutations, zero-knowledge proofs and the Fiat-Shamir transform. For this project it is also important to study primitives for code-based cryptography: error correcting codes, the linear equivalence problem and the syndrome decoding problem. Finally, it is important to study the specifics of the CROSS and LESS digital signature schemes and study current state-of-the-art implementations of hardware accelerators for CROSS.
+    \item \textbf{Bibliographical study}: first, it is important to conduct a bibliographical study on the field of post-quantum cryptography including SHA-3 security primitives, Keccak permutations, zero-knowledge proofs and the Fiat-Shamir transform. For this project it is important to study code-based cryptography in more detail including the theory of linear error correcting codes, the linear equivalence problem and the syndrome decoding problem. Finally, it is important to study the specifics of the CROSS and LESS digital signature schemes and study current state-of-the-art implementations of hardware accelerators for CROSS and LESS.
     \item \textbf{Requirements}: in the waterfall model, requirements engineering is the first phase of the system development process. With a good understanding of the selected field of study, the project's scope is well defined and system requirements can be specified.
     \item \textbf{Architecture design}: in RTL development, it is important to design diagrams for the datapath and control unit before starting implementation.
     \item \textbf{Implementation}: once the design is well specified, we can translate architecture diagrams into HDL code and testbenches.
@@ -53,6 +54,7 @@ The Gantt diagram below presents a timeline for the executing of the phases we e
 
 \begin{table}[h!]
 \centering
+\caption{Proposed timeline for project development}
 \renewcommand{\arraystretch}{1.3}
 \setlength{\tabcolsep}{10pt}
 \rowcolors{2}{gray!5}{white}
@@ -73,5 +75,5 @@ FPGA testing &  &  & \cellcolor{purple!40} & \cellcolor{red!40}  \\
 Final monograph &  &  &  & \cellcolor{red!40}  \\
 \hline
 \end{tabular}
-\caption{Proposed timeline for project development}
+{\footnotesize \raggedright Source: made by the author\par}
 \end{table}

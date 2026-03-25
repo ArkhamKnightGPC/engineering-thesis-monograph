@@ -17,7 +17,7 @@ Cryptographic systems are essential for the security of digital data, encompassi
 
 In the basic communication model for a cryptographic system, we have two players called Alice and Bob. Each player has an input parameter called a key, used to vary the transformations in their cryptographic algorithms. Alice and Bob can share the same key or not. This classification defines the two main classes of cryptographic systems:
 
-\begin{enumerate}[label=\alph*]
+\begin{enumerate}[label=(\alph*)]
     \item \textbf{Private-key (or symmetric) cryptosystems}: algorithms use the same key $sk$ for both players. The security of these systems rely on keeping the shared key $sk$ secret to all other entities, which implies in both cost and risk to distribute and manage the shared key.
     \item \textbf{Public-key (or asymmetric) cryptosystems}: algorithms use a pair of keys (a public key $pk$ and a private key $sk$). The security of these systems rely on Alice keeping the private key $sk$ secret, but the public key $pk$ can be shared to all entities that use the algorithm (and potentially non-using eavesdroppers) without compromising the security of the system.
 \end{enumerate}
@@ -30,7 +30,7 @@ The practical problem with private-key cryptography is the key agreement procedu
 
 Public-key (or asymmetric) cryptography was introduced in a paper by Whitfield Diffie and Martin Hellman in 1976 \cite{diffie}. Their paper also introduced the concept of digital signatures to protect digital messages against third party forgeries. The security of a public-key algorithm relies on some mathematical problem considered intractable to anyone without knowledge of the secret key. In other words, performing an attack to discover the system's secret key involves solving a problem for which no polynomial-time algorithm is known in the average case.
 
-There are three classical public-key digital signature algorithms standardized by the NIST under the Digital Signature Standard (DSS): the RSA algorithm (named after Rivest, Shamir and Adleman), whose security relies on the Integer Factorization Problem \cite{rsa}, and eliptic-curve cryptography (ECC) algorithms ECDSA and EdDSA, whose security hinges upon the hardness of solving the Discrete Logarithm Problem over elliptic curves \cite{fipsDSS}.
+There are three classical public-key digital signature algorithms standardized by the NIST under the Digital Signature Standard (DSS): the RSA algorithm (named after Rivest, Shamir and Adleman), whose security relies on the Integer Factorization Problem \cite{rsa}, and eliptic-curve cryptography (ECC) algorithms ECDSA and EdDSA \cite{fipsDSS}, whose security hinges upon the hardness of solving the Discrete Logarithm Problem over elliptic curves.
 
 Classical cryptography, relying on the Integer Factorization Problem or the Discrete Logarithm Problem, is considered safe against attacks by classical computers. However, once the access to practical quantum computers becomes available, classical asymmetric cryptographic algorithms will become vulnerable. It is important to note here that symmetric cryptographic algorithms are not really affected by quantum computer attacks. Grover's algorithm \cite{grover} can speed-up key search in a space of size $n$ from $O(n)$ to $O(\sqrt{n})$, but doubling the size of AES keys is enough to mitigate this risk.
 
@@ -70,9 +70,9 @@ It's also possible to categorize each scheme based on the type of mathematical p
 \begin{enumerate}[label=(\alph*)]
     \item \textbf{Lattice-based algorithms}: based on the hardness of lattice-based computational problems. These algorithms provide very efficient hardware implementations, even on constrained devices and have relatively small key sizes. Examples include ML-KEM, Falcon, CRYSTALS-Dilithium and HAWK.
     \item \textbf{Code-based algorithms}: based on the hardness of problems based on linear error-correcting codes. The first code-based signature scheme was proposed by Robert McEliece in 1978 \cite{mceliece1978}. The main drawback for these algorithms is the typically large key sizes. Examples include Classic McEliece, HQC, CROSS and LESS.
-    \item \textbf{Multivariate polynomial algorithms}: based on solving systems of multivariate polynomial equations over finite fields. These algorithms provide very small signature sizes, but historically have been vulnerable to attacks. In 2022, Rainbow, a candidate on the NIST standardization process, was broken on round 3 of the competition. Examples include MAYO, QR-UOV and SNOVA.
-    \item \textbf{Elliptic-curve isogeny-based algorithms}: based on the hardness of finding mappings between elliptic curves. Examples include SQIsign and CSIDH.
-    \item \textbf{Hash-based algorithms}: based on the security of cryptographic hash functions. Some examples are: XMSS and SPHINCS+.
+    \item \textbf{Multivariate polynomial algorithms}: based on the hardness of solving systems of multivariate polynomial equations over finite fields. One of the main advantages of multivariate cryptography is the speed of encryption and signature verification \cite{multivariate}. In 2022, Rainbow, a candidate on the NIST standardization process, was broken on round 3 of the competition \cite{rainbow}. Other examples include MAYO, QR-UOV and SNOVA.
+    \item \textbf{Elliptic-curve isogeny-based algorithms}: based maps called isogenies between supersingular elliptic curves. Isogeny-based schemes are known for small key and signature sizes \cite{isogeny}. Examples include SIKE, a KEM that was broken on round 3 of the competition \cite{SIKEround4}, and SQIsign, a signature scheme currently on of NIST's standardization process \cite{SQIsign}.
+    \item \textbf{Hash-based algorithms}: relies only on the security of cryptographic hash functions, a very strong security assumption. These schemes are known for large signature sizes and complex key management requirements \cite{hashcrypto}. Some examples are: XMSS and SPHINCS+.
 \end{enumerate}
 
 There is a reason for the diversity in the types of mathematical problems used to design PQC schemes. In case an efficient algorithm is discovered to solve the base problem for a certain scheme, or a different type of attack is discovered, then systems can migrate to another algorithm using different security assumptions. It's also important to point out that each algorithm offers different trade-offs in performance, key sizes, ciphertext size, side-channel resistance.
@@ -83,22 +83,37 @@ There is a reason for the diversity in the types of mathematical problems used t
     \resizebox{.99\textwidth}{!}{
         \includegraphics{images/pqc_keysizes.png}
     }
-    \label{fig:pqc_comparison}
+    \label{fig:pqc_keysizes}
     {\footnotesize \raggedright Source: \cite{PQSORT} \par}
 \end{figure}
 
-The transition to post-quantum cryptography is a highly relevant engineering challenge, with the NIST working to deprecate standards for classical public-key cryptography and European Union countries planning to transition all of their security systems by December 2030.
+\begin{figure}[h!]
+    \centering
+    \caption{Latencies for signature generation and verification algorithms in clock cycles for PQC signature schemes}
+    \resizebox{.99\textwidth}{!}{
+        \includegraphics{images/pqc_latencies.png}
+    }
+    \label{fig:pqc_latencies}
+    {\footnotesize \raggedright Source: \cite{PQSORT} \par}
+\end{figure}
 
-The focus of this project lies in the performance aspect of these algorithms. Generally speaking, PQC schemes are based on complex mathematical constructions that are not easily implemented by the instruction sets of general-purpose processors. Typically, for performance reasons, the use of hardware accelerators is necessary to implement PQC algorithms, especially for embedded devices where the microprocessor instruction set is reduced and there are significant limitations regarding energy consumption and available computational resources.
+In figures \ref{fig:pqc_keysizes} and \ref{fig:pqc_latencies}, it is possible to visualize and compare different trade-offs for the signature schemes currently under consideration in the NIST standardization process in all possible security levels and optimization configurations provided at compilation time \cite{PQSORT}.
+
+The transition to post-quantum cryptography is a highly relevant engineering challenge, with the NIST working to deprecate standards for classical public-key cryptography and European Union countries planning to transition all of their security systems by 2035 \cite{eu2035}.
+
+The focus of this project lies in the performance aspect of these algorithms. Generally speaking, PQC schemes are based on complex mathematical constructions that require larger key sizes, longer messages and more computationally intensive primtives than classical cryptosystems. For general-purpose processors on constrained embedded systems, the high requirements in both memory and computing power present a challenge for the deployment of PQC algorithms \cite{dolmeta_thesis}. In addition, one of evaluation criteria in the NIST standardization process requires that "the algorithms can be implemented securely and efficiently on a wide variety of platforms, including constrained environments such as smart cards".
+
+In this work, we choose to focus on the code-based digital signature schemes CROSS and LESS as good candidates for hardware acceleration. For LESS in particular, we observe that latencies in both signature generation and verification are not competitive with other post-quantum signature schemes when executed purely in software. In addition, code-based cryptography requires vector and matrix operations among small byte-sized elements which offer opportunities for exploiting hardware based paralelism.
 
 \subsection{Strategies for cryptographic hardware implementations}
 
 The algorithm submissions in the NIST competition contain reference software implementations in the C programming language that can be used in applications implementing these algorithms in many general-purpose systems. However, depending on the specific application, there are several reasons for implementing cryptographic algorithms in hardware. First reason is that hardware platforms are typically more energy efficient than software platforms, this is particularly important in battery powered embedded systems. Hardware implementations can also typically achieve lower latencies and higher throughput than software implementations, this higher performance can be important in specialized hardware solutions. Finally, hardware implementations are generally less vulnerable to attacks than software implementations. It is important to point out here that side-channel attacks and hardware trojans are active research areas, but in general hardware implementations are harder to tamper and modify for attacks.
 
-There are four distinct approaches in the literature for hardware cryptography implementations: purely hardware-based, loosely-coupled to the CPU, tightly-coupled to the CPU, and co-processors \cite{tryca}.
+There are four distinct approaches in the literature for hardware cryptography implementations \cite{tryca}: purely hardware-based, loosely-coupled to the CPU, tightly-coupled to the CPU, and co-processors.
 
 \begin{figure}[h!]
     \centering
+    \caption{Different hardware accelerator architectures on a system-on-chip}
     % Top row
     \begin{subfigure}{0.45\textwidth}
         \centering
@@ -200,17 +215,17 @@ There are four distinct approaches in the literature for hardware cryptography i
         \end{tikzpicture}
         \caption{Co-processor}
     \end{subfigure}
-    \caption{Different hardware accelerator architectures on a system-on-chip}
+    {\footnotesize \raggedright Source: made by the author\par}
     \label{fig:hw_acc_arqs}
 \end{figure}
 
-In purely hardware-based implementations, the methodology adopted is to fully encapsulate the algorithms into hardware blocks independent of the CPU. This approach offers the greatest performance gain but consumes significant circuit area, and its flexibility is quite limited. As the standardization process for many PQC algorithms is still ongoing, it is important to propose acceleration approaches with a high level of flexibility.
+In purely hardware-based implementations, the methodology adopted is to fully encapsulate the algorithms into hardware blocks independent of the CPU. This approach offers the greatest performance gain but consumes significant circuit area, and its flexibility is quite limited. As the standardization process for many PQC algorithms is still ongoing, it is important to propose acceleration approaches with a high level of flexibility that can be adapted as the protocols change and their parameters evolve \cite{dolmeta_thesis}.
 
-Furthermore, it is important to point out that the development effort for a purely hardware-based implementation is quite high. For this reason, hardware/software co-design strategies are more popular. In this approach, most tasks are executed in software, and only the tasks representing performance bottlenecks of the algorithm are implemented and executed in hardware.
+Furthermore, it is important to point out that the development effort for a purely hardware-based implementation is quite high. For this reason, hardware/software co-design strategies, where hardware accelerators are assisted by a general-purpose core, are very popular \cite{schaumont2012}. These approaches combine the adaptability of software with the efficiency of specialized hardware. In this approach, most tasks are executed in software, and only the compute-dominant primitives representing performance bottlenecks of the algorithm are implemented and executed in hardware.
 
-This idea is heavily inspired in Amdahl's law which states that the overall performance improvement gained by optimizing a single part of a system is limited by the fraction of time that the improved part is actually used. With the end of Moore's law and performance gains from CMOS scaling, the specialization of chip design is delivering diminishing returns. In the literature, this limit is called the accelerator wall \cite{acc_wall}. For this reason, the remaining architectures discussed here focus on reusability, shorter development cycles and flexibility of the design.
+This idea is heavily inspired in Amdahl's law which states that the overall performance improvement gained by optimizing a single part of a system is limited by the fraction of time that the improved part is actually used. With the end of Moore's law and performance gains from CMOS scaling, the specialization of chip design is delivering diminishing returns \cite{acc_wall}. In the literature, this limit is called the accelerator wall. For this reason, the remaining architectures discussed here focus on reusability, shorter development cycles and flexibility of the design.
 
-In the loosely-coupled accelerator approach, these bottlenecks are implemented as memory-mapped peripheral components connected to the CPU via a bus. When the CPU needs to execute one of these bottlenecks, it sends a request over the bus to the accelerator, which performs the necessary calculations and sends back the result. Flexibility is higher because the same accelerator can be used by different applications; however, there is non-trivial communication overhead due to the bus.
+In the loosely-coupled accelerator approach, the selected performance bottlenecks are implemented as memory-mapped peripheral components connected to the CPU via the system bus. When the CPU needs to execute one of these bottlenecks, it sends a request over the bus to the accelerator, which performs the necessary calculations and sends back the result. For operations with large operands, where direct memory access (DMA) is required, loosely-coupled accelerators are the preferred aproach. From a design point of view, loosely-coupled components favor modularity and flexibility (designs are isolated and can be reused). Loosely-coupled systems are also less likely to exhibit unexpected behaviors in physical hardware than tightly coupled systems \cite{keating2011}. A drawback in this approach is the communication overhead due to communication over the system bus, a resource that is shared with other peripherals.
 
 In the tightly-coupled approach, the bottlenecks are implemented as new instructions proposed as extensions to the processor's ISA (Instruction Set Architecture). This approach requires modifications to the processor pipeline—specifically the decode and execute stages—and utilizes the CPU's general-purpose register file. It is important to note that these ISA extensions are geared toward simple operations and require compiler adaptations so that new instructions can be generated to accelerate software applications.
 
@@ -220,7 +235,7 @@ Co-processors represent a compromise between the loosely-coupled and tightly-cou
 
 The fundamental building blocks of PQC algorithms, where bottlenecks common to different algorithms are typically found, are called PQC primitives. We can distinguish between two types of primitives: security primitives, which include hash functions and random sampling (SHA-3 functions), and computational primitives, which include specialized mathematical operations from different algorithm families.
 
-The SHA-3 (Secure Hash Algorithm-3) NIST standard defines a family of four cryptographic hash functions (SHA3-224, SHA3-256, SHA3-384 and SHA3-512) and two extendable-output functions (XOFs) used for sampling random numbers (SHAKE128 and SHAKE256). All of these functions are based on Keccak permutations, a family of mathematical permutations designed to allow for efficient hardware implementations \cite{sha3}.
+The SHA-3 (Secure Hash Algorithm-3) NIST standard \cite{sha3} defines a family of four cryptographic hash functions (SHA3-224, SHA3-256, SHA3-384 and SHA3-512) and two extendable-output functions (XOFs) used for sampling random numbers (SHAKE128 and SHAKE256). All of these functions are based on Keccak permutations, a family of mathematical permutations designed to allow for efficient hardware implementations.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Objectives}
@@ -253,9 +268,10 @@ It is important to highlight that all hardware implementation works targeting FP
 
 \begin{figure}[h!]
     \centering
+    \caption{Number of publications on PQC hardware implementations (2015-2025)}
     \includegraphics[width=.9\textwidth]{images/cryptohw_papers.png}
-    \caption{Number of publications on PQC hardware implementations (2015-2025) \cite{dolmeta_thesis}}
     \label{fig:trend}
+    {\footnotesize \raggedright Source: \cite{dolmeta_thesis}\par}
 \end{figure}
 
 It is also important to point out that the number of publications on hardware implementations for PQC has increased substantially during the NIST standardization process. This shows the rising interest in the field of cryptographic hardware, a trend likely to continue as the transition to PQC advances.

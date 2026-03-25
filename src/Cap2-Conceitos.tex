@@ -6,6 +6,8 @@
 %    \item Citar os trabalhos consultados no texto.
 %\end{itemize}
 
+\section{Notation}
+
 \begin{table}[h]
 \centering
 \begin{tabular}{ll}
@@ -16,6 +18,7 @@ $[i,j]$      & the set $\{i, \ldots, j-1\}$ \\
 $[j]$        & the set $[0, j]$ \\
 $a$          & a scalar \\
 $\mathbf{a}$ & a vector \\
+$\mathbf{a} \circ \mathbf{b}$ & the Hadamard (or element-wise) product \\
 $a_i$        & the $i$-th entry of a vector \\
 $a[i]$       & the $i$-th entry of a vector \\
 $\mathbf{a}_J$ & vector formed by the entries of $\mathbf{a}$ indexed by $J$ \\
@@ -38,28 +41,35 @@ $\lambda$     & a security parameter \\
 \caption{Mathematical and cryptographic notation used in this monograph.}
 \end{table}
 
+\section{Linear Error Correcting Codes}
+
+An $[n,k]$-linear code $C$ over $\mathbb{F}_q$ is a vector subspace of $\mathbb{F}_q^n$ with dimension $k \leq n$.
+
+One way to describe the code $C$ is to provide a base $\{\mathbf{v_1}, ..., \mathbf{v_d}\} \subset \mathbb{F}_q^n$. We denote the entries of a base vector as $\mathbf{v_i} = (v_{i1}, ..., v_{in})$. Using a base, we define the encoder function $G: \mathbb{F}_q^d \to \mathbb{F}_q^n$ for the code $C$ by
+
+\[G(\mathbf{a}) = \sum_{i=1}^{d} \mathbf{a} \circ \mathbf{v_i} = \left(\sum_{i=1}^{d} a_i v_{i1}, ..., \sum_{i=1}^{d} a_i v_{in} \right)\]
+
+
 \section{Digital Signature Schemes}
 
 \subsection{Security services}
 
-RFC 2828 defines a security service as a processing or communication service that is provided by a system to give a specific kind of protection to system resources \cite{rfc4949}, and defines many different types of security services: access control service, audit service, availability service, data confidentiality service, data integrity service, data origin authentication service, non-repudiation service, peer entity authentication service, system integrity service.
+The IETF, in RFC 4949, defines a security service as a processing or communication service that is provided by a system to give a specific kind of protection to system resources \cite{rfc4949}, and defines many different types of security services: access control service, audit service, availability service, data confidentiality service, data integrity service, data origin authentication service, non-repudiation service, peer entity authentication service, system integrity service.
 
 We can categorize the different components in a security system by the security service that each of them provide. For example, the goal of cryptographic ciphers used for the encryption and decryption of messages is to provide a data confidentiality service, making the message contents accessible only to legitimate users.
 
-Intuitively, we can think of a digital signature as the digital analog of classical handwritten signatures. However, a digital signature scheme offers more robust security services.
-
 Digital signature algorithms aim to provide three different services: a data integrity service, giving the receiver assurance that data received is exactly as sent by an authorized entity, a data origin authentication service, giving the receiver assurance that the sender is exactly who they claim to be, and a non-repudiation service, the sender cannot deny having sent a message that they have signed.
 
-A similar class of algorithms discussed in this chapter are identification protocols. An identification protocol aims to provide a peer entity authentication service. We focus on a subset of these protocols called ZK-ID (Zero-Knowledge Identification) Protocols. These protocols allow Alice to prove her identity to a verifier server without providing a password by means of a ZK (Zero-Knowledge) proof.
+In this chapter, we also present identification protocols. An identification protocol aims to provide a peer entity authentication service. We focus on a subset of these protocols called Zero-Knowledge Identification (ZK-ID) Protocols. These protocols allow Alice to prove her identity to a verifier server without providing a password by means of a Zero-Knowledge (ZK) proof.
 
 \subsection{Communication model}
 
-We present a model to describe the general structure of a digital signature scheme. In the model, we have two players called Alice (the prover $\mathcal{P}$) and Bob (the verifier $\mathcal{V}$). The digital signature scheme is defined by a triplet of probabilistic, polynomial-time algorithms $(\texttt{KeyGen}, \, \texttt{Sign}, \, \texttt{Verify})$.
+We present a model to describe the general structure of a digital signature scheme. In the model, we have two players called Alice (the prover $\mathcal{P}$) and Bob (the verifier $\mathcal{V}$). The digital signature scheme is defined by a triplet of probabilistic polynomial-time algorithms $(\texttt{KeyGen}, \, \texttt{Sign}, \, \texttt{Verify})$.
 
 In the model, we introduce a security parameter $\lambda \in \mathbb{N}$ that quantifies the level of security for a particular instance of the signature scheme. This security level will determine the length of the public key $pk$ and the private key $sk$.
 
 \begin{enumerate}[label=(\alph*)]
-    \item $\texttt{KeyGen}(\lambda)$: the non-deterministic key generation algorithm is run by the prover Alice. It outputs a pair of keys $(pk, sk)$. $pk$ is the public verification key, which is distributed openly, and $sk$ is the private signing key, which Alice must keep secret.
+    \item $\texttt{KeyGen}(\lambda)$: the probabilistic key generation algorithm is run by the prover Alice. It outputs a pair of keys $(sk, pk)$. The key $pk$ is the public verification key, which is distributed openly, and $sk$ is the private signing key, which Alice must keep secret.
 
     \item $\texttt{Sign}(sk, msg)$: signing algorithm takes Alice's secret key $sk$ and a message $msg$ as input. It outputs a digital signature $sgn$.
 
@@ -68,6 +78,7 @@ In the model, we introduce a security parameter $\lambda \in \mathbb{N}$ that qu
 
 \begin{figure}[h!]
     \centering
+    \caption{Communication model for a digital signature scheme}
     \begin{tikzpicture}[
         >=stealth,
         thick
@@ -84,7 +95,7 @@ In the model, we introduce a security parameter $\lambda \in \mathbb{N}$ that qu
     };
 
     % KeyGen (local to Alice)
-    \node at (0,-1.3) {$(pk, \, sk) \xleftarrow{\$} \texttt{KeyGen}(\lambda)$};
+    \node at (0,-1.3) {$(sk, \, pk) \xleftarrow{\$} \texttt{KeyGen}(\lambda)$};
     \draw[->] (0,-2) -- (6,-2) node[midway,above] {$pk$};
 
     % Signing (local to Alice)
@@ -95,15 +106,15 @@ In the model, we introduce a security parameter $\lambda \in \mathbb{N}$ that qu
     \node at (6,-5) {Accept $\iff \texttt{Verify}(pk, \, msg, \, sgn) = 1$};
 
     \end{tikzpicture}
-    \caption{Communication model for a digital signature scheme}
     \label{fig:comm_model}
+    {\footnotesize \raggedright Source: made by the author\par}
 \end{figure}
 
 It is important to observe that a digital signature scheme relies on the secure distribution of the public key $pk$ to potential verifiers. In our model, Bob must be confident that $pk$ belongs to Alice and malicious attempts to impersonate Alice and distribute a public key must be rejected. However, note that once $pk$ is distributed, the digital signaure scheme guarantees the security of an unlimited number of messages and can even be used to ensure the reliable distribution of other public keys in the future.
 
 \section{Zero-Knowledge and the Fiat-Shamir Transform}
 
-Both digital signature schemes analyzed in this project (CROSS and LESS) are obtained via a mathematical procedure called the Fiat-Shamir Transform. The Fiat-Shamir is used to transform an interactive ZK-ID (Zero-Knowledge Identification) protocol into a digital signature scheme. To present this construction, we dedicate this section to introducing all the necessary concepts.
+Both digital signature schemes analyzed in this project (CROSS and LESS) are obtained via a heuristic called the Fiat-Shamir Transform. The Fiat-Shamir Transform is used to transform an interactive ZK-ID (Zero-Knowledge Identification) protocol into a digital signature scheme. To present this construction, we dedicate this section to introducing all the necessary concepts.
 
 \subsection{Zero-Knowledge Proofs}
 
@@ -115,9 +126,7 @@ In the setup for a ZK proof, Alice (the prover) wishes to demonstrate to Bob (th
     \item \textbf{Zero-knowledge}: the protocol reveals no information about the secret beyond the fact that the prover knows it.
 \end{enumerate}
 
-For this demonstration, Bob will give Alice one or more random challenge. This interaction between verifier and prover is important. Because any proof produced only by Alice (without any interaction) could then be shared by Bob to a third party, and this must be impossible if Bob does not know the secret.
-
-It is important to note that the demonstration is probabilistic, in order to increase his confidence in the proof Bob can repeatedly perform multiple rounds of interaction. Each round in a ZK proof can be modeled using a $\Sigma$-protocols, a class of interactive protocols constructed using a three-step commitment-challenge-response interaction structure:
+It is important to note that the demonstration is probabilistic. To increase his confidence in the proof, Bob can repeatedly perform multiple rounds of interaction. Each round in a ZK proof can be modeled using a $\Sigma$-protocol, a class of interactive protocols constructed using a three-step commitment-challenge-response interaction structure:
 
 \begin{enumerate}[label=(\alph*)]
     \item \textbf{Commitment}: Alice runs a randomized algorithm $\texttt{CommitGen}$ that returns a random seed $u$ and a commitment object $cmt$. Alice sends the commitment $cmt$ to the verifier.
@@ -129,6 +138,7 @@ It is possible to specify an interactive protocol in this model by defining the 
 
 \begin{figure}[h!]
     \centering
+    \caption{Communication model for a $\Sigma$-protocol}
     \begin{tikzpicture}[
             >=stealth,
             thick,
@@ -172,8 +182,8 @@ It is possible to specify an interactive protocol in this model by defining the 
         };
 
     \end{tikzpicture}
-    \caption{Communication model for a $\Sigma$-protocol}
     \label{fig:sigma_protocol}
+    {\footnotesize \raggedright Source: made by the author\par}
 \end{figure}
 
 \subsubsection{Example: Zero-Knowledge Proof of Quadratic Residuosity}
@@ -235,7 +245,7 @@ If Bob repeats $t$ rounds of this protocol, he will accept the falsified proof w
 
 \subsection{Zero-Knowledge Identification Protocols}
 
-In a cryptosystem, Alice's identity is represented by the key pair $(pk, sk)$, satisfying a specific mathematical relation. In a ZK-ID protocol, we assume that Bob's given access to the public key $pk$ and needs to verify that Alice posesses the corresponding private key $sk$. For security, Alice uses a ZK proof to demonstrate to Bob that she posesses her private key $pk$ without providing any information about the value of the private key.
+In a cryptosystem, Alice's identity is represented by the key pair $(sk, pk)$, satisfying a specific mathematical relation. In a ZK-ID protocol, we assume that Bob's given access to the public key $pk$ and needs to verify that Alice posesses the corresponding private key $sk$. For security, Alice uses a ZK proof to demonstrate to Bob that she posesses her private key $pk$ without providing any information about the value of the private key.
 
 A classical example of a digital signature scheme obtained by applying the Fiat-Shamir transform on a ZK-ID protocol is the Schnorr signature \cite{schnorr1990}. We begin by presenting the Schnorr identification protocol to illustrate the construction of a ZK-ID protocol. We will return to this protocol after presenting the Fiat Shamir transform.
 
@@ -252,7 +262,7 @@ The construction of the Schnorr Identification Protocol uses the following param
 
 We say that $\alpha \in \mathbb{Z}_p^\ast$ has order $q$ if $q$ is the smallest natural exponent satisfying the equation $\alpha^x \equiv 1 \pmod{p}$. Fermat's little theorem guarantees that this exponent exists and Euler proved that it must divide the totient function $\phi(p) = p-1$.
 
-The security of the proof relies on the one-way property of the function $w \mapsto w^u \pmod{x}$ where $u \in [1, q-1]$, in other words, we rely on the fact that discrete logarithms modulo $p$ are difficult to compute.
+The security of the proof relies on the one-way property of the function $w \mapsto w^u \pmod{p}$ where $u \in [1, q-1]$, in other words, we rely on the fact that discrete logarithms modulo $p$ are difficult to compute.
 
 In the setup for the proof, we suppose that both Alice and Bob are given the parameters $(p,q,\alpha,\lambda,h)$ and the public key $pk$ and Alice posesses the secret $sk$. The algorithm for the ZK proof follows the three-step $\Sigma$-protocol structure, with an integer challenge $c \in \mathcal{C} = [0, 2^\lambda-1]$ and the following triplet of functions:
 
@@ -295,26 +305,26 @@ This means Bob will accept the falsified proof with probability $\rho = \frac{1}
 
 The Fiat-Shamir transform, introduced in a paper by Amos Fiat and Adi Shamir \cite{FiatShamir}, is a heuristic technique that converts an interactive ZK-ID protocol into a non-interactive digital signature scheme. To construct to a digital signature scheme we need to transform the interactive $\Sigma$-protocol in a ZK-ID protocol into a non-interactive \texttt{Sign} algorithm with a signature that is both message-dependent and prover-dependant.
 
-It is important to note that the verifier's role in the ZK-ID protocol is important, but passive. The random challenge $c$ contains no information, but its unpredictability prevents cheating by a malicious third party that is forced to send the commitment $cmt$ without any knowledge of the challenge $c$. In the Fiat-Shamir transform we replace Bob's verifier role by a function $h: (cmt, msg) \mapsto c \in \mathcal{C}$ called a random oracle. A random oracle is a function with a random response for every query, this is a formal abstraction to represent an idealised cryptographic hash function. The security of the signature scheme relies on the one-way property of the random oracle.
+It is important to note that the verifier's role in the ZK-ID protocol is important, but passive. The random challenge $c$ contains no information, but its unpredictability prevents cheating by a malicious third party that is forced to send the commitment $cmt$ without any knowledge of the challenge $c$. In the Fiat-Shamir transform we replace Bob's verifier role by a function $H: (cmt, msg) \mapsto c \in \mathcal{C}$ called a random oracle. A random oracle is a function with a random response for every query, this is a formal abstraction to represent an idealised cryptographic hash function. The security of the signature scheme relies on the one-way property of the random oracle.
 
-After computing $(pk,sk) \xleftarrow{\$} KeyGen(\lambda)$, the structure of the new \texttt{Sign} algorithm for a message $msg$ is the following:
+After computing $(sk,pk) \xleftarrow{\$} KeyGen(\lambda)$, the structure of the new \texttt{Sign} algorithm for a message $msg$ is the following:
 
 \begin{itemize}
-    \item the prover Alice computes $(u, cmt) \xleftarrow{\$} \texttt{CommitGen}(pk, sk)$;
-    \item then generates a random challenge $c = h(cmt, msg)$;
-    \item computes the response $rsp = \texttt{Respond}(pk, sk, u, cmt, msg, c)$;
+    \item the prover Alice computes $(u, cmt) \xleftarrow{\$} \texttt{CommitGen}(sk, pk)$;
+    \item then generates a random challenge $c = H(cmt, msg)$;
+    \item computes the response $rsp = \texttt{Respond}(sk, pk, u, cmt, msg, c)$;
     \item and returns a signature $sgn = (cmt, rsp)$.
 \end{itemize}
 
 Observe that in this setup, the value of the challenge $c$ remains completely unpredictable to Alice when computing the value of the commitment $cmt$.
 
-Also, observe that the signature $sgn$ contains the pair $(cmt, rsp)$ because in order to verify this proof, Bob will need the commitment $cmt$ to independently generate the random challenge $c = h(cmt, msg)$ using the same function $h$ and check that the response $rsp$ satisfies the verification equations defined in the underlying identification protocol.
+Also, observe that the signature $sgn$ contains the pair $(cmt, rsp)$ because in order to verify this proof, Bob will need the commitment $cmt$ to independently generate the random challenge $c = H(cmt, msg)$ using the same function $H$ and check that the response $rsp$ satisfies the verification equations defined in the underlying identification protocol.
 
 \subsubsection{Example: Schnorr Signature Scheme}
 
 Now, we will apply the Fiat Shamir transform to the Schnorr identification protocol discussed in order to obtain a digital signature scheme.
 
-Let $m \in \mathcal{M}$ be a message in some message space $\mathcal{M}$ and let $h: \mathbb{Z}_p \times \mathcal{M} \to [0,2^\lambda-1]$ be a random oracle. We define the Schnorr Signature Scheme with the following triplet of algorithms:
+Let $m \in \mathcal{M}$ be a message in some message space $\mathcal{M}$ and let $H: \mathbb{Z}_p \times \mathcal{M} \to [0,2^\lambda-1]$ be a random oracle. We define the Schnorr Signature Scheme with the following triplet of algorithms:
 
 \begin{algorithm}[H]
     \caption{Prover.\texttt{KeyGen} for the Schnorr Signature Scheme}
@@ -323,7 +333,7 @@ Let $m \in \mathcal{M}$ be a message in some message space $\mathcal{M}$ and let
 
     $sk \xleftarrow{\$} \mathbb{Z}_q$\;
     $pk \gets \alpha^{sk} \pmod{p}$\;
-    \textbf{return} $(pk, sk)$\;
+    \textbf{return} $(sk, pk)$\;
 \end{algorithm}
 
 \begin{algorithm}[H]
@@ -334,7 +344,7 @@ Let $m \in \mathcal{M}$ be a message in some message space $\mathcal{M}$ and let
     $u \xleftarrow{\$} [1, q-1]$\;
     $cmt \gets \alpha^u \pmod{p}$\;
 
-    $c \xleftarrow{\$} h(cmt, msg)$\;
+    $c \xleftarrow{\$} H(cmt, msg)$\;
 
     $rsp \gets u + sk \cdot c \pmod{p}$\;
     \textbf{return} $sgn \gets (cmt, rsp)$\;
@@ -345,7 +355,7 @@ Let $m \in \mathcal{M}$ be a message in some message space $\mathcal{M}$ and let
     \textbf{Input}: $p$, $\alpha$, $pk$, $msg$, $sgn = (cmt, rsp)$ \\
     \textbf{Output}: $1$ if the signature is accepted, $0$ otherwise \\
 
-    $c \xleftarrow{\$} h(cmt, msg)$\;
+    $c \xleftarrow{\$} H(cmt, msg)$\;
     \textbf{return} $1$ if $cmt \equiv \alpha^{rsp} \cdot pk^{c} \pmod{p}$ else $0$\;
 \end{algorithm}
 
@@ -369,14 +379,14 @@ LESS (Linear Equivalence Signature Scheme) is based on the hardness of the LEP (
 
 The SHA-3 family consists of two different types of functions:
 
-\begin{enumerate}[label=\alph*]
+\begin{enumerate}[label=(\alph*)]
     \item \textbf{Cryptographic hash functions}: take a message bit string as input and output a fixed length bit string called the message digest or hash value. The four cryptographic hash functions in the SHA-3 family are SHA3-224, SHA3-256, SHA3-384 and SHA3-512. The numerical suffix indicates the fixed length of the digest.
     \item \textbf{Expandable-output functions}(XOFs): take a message bit string as input and the output can be extended to any arbitrary length.  An XOF can be used to sample a random bit string or to construct a cryptographic hash function with a non-standard digest length. The two XOFs in the SHA-3 family are SHAKE128 and SHAKE256. The suffixes 128 and 256 indicate a security parameter value used in each function.
 \end{enumerate}
 
 All six SHA-3 functions are designed to satisfy the heuristic properties of cryptographic hash functions (in the following, let $h$ be a cryptographic hash function):
 
-\begin{enumerate}[label=\alph*]
+\begin{enumerate}[label=(\alph*)]
     \item \textbf{Resistance to collision}: finding a pair of messages $m_1,m_2$ with the same hash value $h(m_1)=h(m_2)$ is infeasible.
     \item \textbf{Resistance to preimage attacks}: given a hash value $v$, it is infeasible to find a message $m$ such that $h(m)=v$.
     \item \textbf{Resistance to second preimage attacks}: given a message $m_1$ with hash value $v=h(m_1)$, it is infeasible to find a different message $m_2$ such that $h(m_2)=v$.
@@ -399,22 +409,24 @@ Let $A$ denote the $5 \times 5 \times w$ array of bits representation of the sta
 
 \begin{figure}[h!]
     \centering
+    \caption{The $x,y,z$ coordinates in the array of bits representation of the state string $S$}
     \includegraphics[width=.5\textwidth]{images/keccak_coords.png}
-    \caption{The $x,y,z$ coordinates in the array of bits representation of the state string $S$ \cite{sha3}}
     \label{fig:keccak_coords}
+    \par\vspace{0.2cm} % Adds a small gap before the source
+    {\footnotesize \raggedright Source: \cite{sha3}\par}
 \end{figure}
 
 To compute mapping $f$, we set $A[x,y,z] = S[w(5y+x)+z]$ for all triples $(x,y,z)$ with $0 \leq x, y < 5$ and $0 \leq z < w$.
 
 Let $Lane: [0, 4] \times [0, 4] \to \{0,1\}^w$ be a function satisfying
-\[Lane(i,j) = A[i,j,0] \mid\mid A[i,j,1] \mid\mid ... \mid\mid A[i,j,w-1]\]
+\[Lane(i,j) = A[i,j,0] \mid\mid ... \mid\mid A[i,j,w-1]\]
 where $\mid\mid$ denotes the string concatenation operation.
 
 Let $Plane:[0,4] \to \{0,1\}^(5w)$ be a function satisfying
-\[Plane(j) = Lane(0,j) \mid\mid Lane(1,j) \mid\mid ... \mid\mid Lane(4,j). \]
+\[Plane(j) = Lane(0,j) \mid\mid ... \mid\mid Lane(4,j). \]
 
 Now, we can compute the mapping $f^{-1}$ using the lanes and planes of $A$,
-\[S = Plane(0) \mid\mid Plane(1) \mid\mid ... \mid\mid Plane(4).\]
+\[S = Plane(0) \mid\mid ... \mid\mid Plane(4).\]
 
 \subsection{Keccak-$p$ step mappings}
 
