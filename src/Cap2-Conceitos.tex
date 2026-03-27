@@ -18,11 +18,11 @@ $[i,j]$      & the set $\{i, \ldots, j-1\}$ \\
 $[j]$        & the set $[0, j]$ \\
 $a$          & a scalar \\
 $\mathbf{a}$ & a vector \\
-$\mathbf{a} \circ \mathbf{b}$ & the Hadamard (or element-wise) product \\
 $a_i$        & the $i$-th entry of a vector \\
 $a[i]$       & the $i$-th entry of a vector \\
 $\mathbf{a}_J$ & vector formed by the entries of $\mathbf{a}$ indexed by $J$ \\
 $A$          & a matrix \\
+$A^\intercal$ & a matrix transpose \\
 $A[i,j]$     & the entry at the $i$-th row and $j$-th column \\
 $A[i,:]$     & the $i$-th row \\
 $A[:,j]$     & the $j$-th column \\
@@ -43,12 +43,23 @@ $\lambda$     & a security parameter \\
 
 \section{Linear Error Correcting Codes}
 
-An $[n,k]$-linear code $C$ over $\mathbb{F}_q$ is a vector subspace of $\mathbb{F}_q^n$ with dimension $k \leq n$.
+An $[n,k]$-linear code $C$ over $\mathbb{F}_q$ is a vector subspace of $\mathbb{F}_q^n$ with dimension $k \leq n$. Two $[n,k]$-linear codes $C$ and $C^\prime$ are equivalent if it possible to obtain $C^\prime$ from $C$ by permuting coordinates.
 
-One way to describe the code $C$ is to provide a base $\{\mathbf{v_1}, ..., \mathbf{v_d}\} \subset \mathbb{F}_q^n$. We denote the entries of a base vector as $\mathbf{v_i} = (v_{i1}, ..., v_{in})$. Using a base, we define the encoder function $G: \mathbb{F}_q^d \to \mathbb{F}_q^n$ for the code $C$ by
+One way to describe a code $C$ is to provide a base $\{\mathbf{g_1}, ..., \mathbf{g_k}\} \subset \mathbb{F}_q^n$. We denote the entries of a base vector as $\mathbf{g_i} = (g_{i1}, ..., g_{in})$. Using a base, we define the generator function $G: \mathbb{F}_q^k \to \mathbb{F}_q^n$ for the code $C$ by
 
-\[G(\mathbf{a}) = \sum_{i=1}^{d} \mathbf{a} \circ \mathbf{v_i} = \left(\sum_{i=1}^{d} a_i v_{i1}, ..., \sum_{i=1}^{d} a_i v_{in} \right)\]
+\[G(\mathbf{x}) = \sum_{i=1}^{k} x_i\mathbf{g_i} = \left(\sum_{i=1}^{k} x_i g_{i1}, ..., \sum_{i=1}^{k} x_i g_{in} \right).\]
 
+The generator function $G$ is a linear application, and the corresponding matrix $G = (g_{ij}) \in \mathbb{F}_q^{n \times k}$ is called the generator matrix for the code $C$. We say that $G$ is in the systematic form if
+
+\[G = \left(I_kP\right)\]
+
+where $P \in \mathbb{F}_q^{(n-k) \times k}$.
+
+It can be proved that for any code $C$ with generator matrix $G$, there exists an equivalent code $C^\prime$ with a matrix $G^\prime = \left(I_kP^\prime\right)$ in systematic form.
+
+Another way to describe a code $C$ is by defining a linear application $H: \mathbb{F}_q^n \to \mathbb{F}_q^{n-k}$ such that $C$ is the kernel of $H$. In other words, a vector $x \in C$ if, and only if, $H(x) = 0$.
+
+In matrix form, $H = (h_{ij}) \in \mathbb{F}_q^{n \times (n-k)}$ is called the parity-check matrix for the code $C$. Given the generator matrix $G = \left(I_kP\right)$ in systematic form, it can be proved that the corresponding parity-check matrix is $H = -(P^\intercal I_{n-k})$.
 
 \section{Digital Signature Schemes}
 
@@ -108,7 +119,7 @@ In the model, we introduce a security parameter $\lambda \in \mathbb{N}$ that qu
     \end{tikzpicture}
     \label{fig:comm_model}
     \par\vspace{0.01cm}
-    {\footnotesize \raggedright Source: made by the author\par}
+    {\footnotesize \raggedright Source: the author\par}
 \end{figure}
 
 It is important to observe that a digital signature scheme relies on the secure distribution of the public key $pk$ to potential verifiers. In our model, Bob must be confident that $pk$ belongs to Alice and malicious attempts to impersonate Alice and distribute a public key must be rejected. However, note that once $pk$ is distributed, the digital signaure scheme guarantees the security of an unlimited number of messages and can even be used to ensure the reliable distribution of other public keys in the future.
@@ -127,7 +138,7 @@ In the setup for a ZK proof, Alice (the prover) wishes to demonstrate to Bob (th
     \item \textbf{Zero-knowledge}: the protocol reveals no information about the secret beyond the fact that the prover knows it.
 \end{enumerate}
 
-It is important to note that the demonstration is probabilistic. To increase his confidence in the proof, Bob can repeatedly perform multiple rounds of interaction. Each round in a ZK proof can be modeled using a $\Sigma$-protocol, a class of interactive protocols constructed using a three-step commitment-challenge-response interaction structure:
+It is important to note that the demonstration is probabilistic. To increase his confidence in the proof, Bob can perform multiple iterations of the proof procedure. Each iteration in a ZK proof can be modeled using a $\Sigma$-protocol, a class of interactive protocols constructed using a three-step commitment-challenge-response interaction structure:
 
 \begin{enumerate}[label=(\alph*)]
     \item \textbf{Commitment}: Alice runs a randomized algorithm $\texttt{CommitGen}$ that returns a random seed $u$ and a commitment object $cmt$. Alice sends the commitment $cmt$ to the verifier.
@@ -185,7 +196,7 @@ It is possible to specify an interactive protocol in this model by defining the 
     \end{tikzpicture}
     \label{fig:sigma_protocol}
     \par\vspace{0.01cm} % Adds a small gap before the source
-    {\footnotesize \raggedright Source: made by the author\par}
+    {\footnotesize \raggedright Source: the author\par}
 \end{figure}
 
 \subsubsection{Example: Zero-Knowledge Proof of Quadratic Residuosity}
