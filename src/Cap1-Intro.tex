@@ -72,14 +72,18 @@ The initial round of submissions finished in November 2017, but in 2022 the proc
 It's also possible to categorize each scheme based on the type of mathematical problem used in its construction. Here, there are five major classes of post-quantum cryptographic algorithms:
 
 \begin{enumerate}[label=(\alph*)]
-    \item \textbf{Lattice-based algorithms}: based on the hardness of lattice-based computational problems. These algorithms provide very efficient hardware implementations, even on constrained devices and have relatively small key sizes. Examples include ML-KEM, Falcon, CRYSTALS-Dilithium and HAWK.
+    \item \textbf{Lattice-based algorithms}: based on the hardness of lattice-based computational problems. These algorithms provide very efficient hardware implementations, even on constrained devices and have relatively small key sizes. Examples include ML-KEM, Falcon, ML-DSA and HAWK.
     \item \textbf{Code-based algorithms}: based on the hardness of problems based on linear error-correcting codes. The first code-based signature scheme was proposed by Robert McEliece in 1978 \cite{mceliece1978}. The main drawback for these algorithms is the typically large key sizes. Examples include Classic McEliece, HQC, CROSS and LESS.
     \item \textbf{Multivariate polynomial algorithms}: based on the hardness of solving systems of multivariate polynomial equations over finite fields. One of the main advantages of multivariate cryptography is the speed of encryption and signature verification \cite{multivariate}. In 2022, Rainbow, a candidate on the NIST standardization process, was broken on round 3 of the competition \cite{rainbow}. Other examples include MAYO, QR-UOV and SNOVA.
     \item \textbf{Elliptic-curve isogeny-based algorithms}: based maps called isogenies between supersingular elliptic curves. Isogeny-based schemes are known for small key and signature sizes \cite{isogeny}. Examples include SIKE, a KEM that was broken on round 3 of the competition \cite{SIKEround4}, and SQIsign, a signature scheme currently on of NIST's standardization process \cite{SQIsign}.
-    \item \textbf{Hash-based algorithms}: relies only on the security of cryptographic hash functions, a very strong security assumption. These schemes are known for large signature sizes and complex key management requirements \cite{hashcrypto}. Some examples are: XMSS and SPHINCS+.
+    \item \textbf{Hash-based algorithms}: relies only on the security of cryptographic hash functions, a very strong security assumption. These schemes are known for large signature sizes and complex key management requirements \cite{hashcrypto}. Some examples are: XMSS and SLH-DSA.
 \end{enumerate}
 
+In this second wave of submissions for new digital signature schemes, the NIST has established two important criteria to evaluate the submitted schemes \cite{nist_status}. First, lattice-based schemes should provide at least one large performance advantage over both ML-DSA and Falcon. And second,non-lattice-based algorithms should provide at least one large performance advantage over SLH-DSA.
+
 There is a reason for the diversity in the types of mathematical problems used to design PQC schemes. In case an efficient algorithm is discovered to solve the base problem for a certain scheme, or a different type of attack is discovered, then systems can migrate to another algorithm using different security assumptions. It's also important to point out that each algorithm offers different trade-offs in performance, key sizes, ciphertext size, side-channel resistance.
+
+In figures \ref{fig:pqc_keysizes} and \ref{fig:pqc_latencies}, it is possible to visualize and compare different trade-offs for the signature schemes currently under consideration in the NIST standardization process as well as already standardized schemes in all possible security levels and optimization configurations provided at compilation time \cite{PQSORT}.
 
 \begin{figure}[h!]
     \centering
@@ -101,11 +105,13 @@ There is a reason for the diversity in the types of mathematical problems used t
     {\footnotesize \raggedright Source: \cite{PQSORT} \par}
 \end{figure}
 
-In figures \ref{fig:pqc_keysizes} and \ref{fig:pqc_latencies}, it is possible to visualize and compare different trade-offs for the signature schemes currently under consideration in the NIST standardization process in all possible security levels and optimization configurations provided at compilation time \cite{PQSORT}.
+This type of comparative analysis is essential because one of evaluation criteria in the NIST standardization process requires that candidate algorithms offer comparable or improved performance over the currently standardized algorithms \cite{nist_status}.
 
-The focus of this project lies in the performance aspect of these algorithms. Generally speaking, PQC schemes are based on complex mathematical constructions that require larger key sizes, longer messages and more computationally intensive primtives than classical cryptosystems. For general-purpose processors on constrained embedded systems, the high requirements in both memory and computing power present a challenge for the deployment of PQC algorithms \cite{dolmeta_thesis}. In addition, one of evaluation criteria in the NIST standardization process requires that "the algorithms can be implemented securely and efficiently on a wide variety of platforms, including constrained environments such as smart cards".
+This type of improvements can sometimes require hardware acceleration. Generally speaking, PQC schemes are based on complex mathematical constructions that require larger key sizes, longer messages and more computationally intensive primtives than classical cryptosystems. For general-purpose processors on constrained embedded systems, the high requirements in both memory and computing power present a challenge for the deployment of PQC algorithms \cite{dolmeta_thesis}.
 
-In this work, we choose to focus on the code-based digital signature schemes CROSS and LESS as good candidates for hardware acceleration. For LESS in particular, we observe that latencies in both signature generation and verification are not competitive with other post-quantum signature schemes when executed purely in software. In addition, code-based cryptography requires vector and matrix operations among small byte-sized elements which offer opportunities for exploiting hardware based paralelism.
+In this work, we choose to focus on the code-based digital signature schemes CROSS and LESS as good candidates for hardware acceleration. Not only do CROSS and LESS need to offer at least one advantage over the already standardized SLH-DSA, they also need to be competitive with the other signature schemes currently in the standardization process. For LESS in particular, we observe that while the signature sizes are competitive, latencies in both signature generation and verification are not when compared to the other post-quantum signature schemes executed purely in software.
+
+Another good argument for the hardware acceleration of CROSS and LESS is that code-based cryptography requires vector and matrix operations among small byte-sized elements which offer opportunities for exploiting hardware based paralelism.
 
 \subsection{Strategies for cryptographic hardware implementations}
 
@@ -292,7 +298,7 @@ The most relevant works that accelerate CROSS on hardware are summarized below:
 And here we list the most relevant works that accelerate LESS on hardware:
 
 \begin{enumerate}[label=(\alph*)]
-    \item \cite{less_hw} presents the first high-performance FPGA implementation of the round 1 version of the LESS scheme targeting a Xilinx Artix-7 FPGA. The authors optimize the Gaussian matrix elimination procedure, named Reduced Row Echelon Form (RREF) computation in the LESS specification. The design achieves constant-time operations, which is beneficial for constant-time security.
+    \item \cite{less_hw} presents the first high-performance FPGA implementation of the round 1 version of the LESS scheme targeting a Xilinx Artix-7 FPGA. The authors optimize the Gaussian matrix elimination procedure, named Reduced Row Echelon Form (RREF) computation in the LESS specification. The design achieves constant-time operations, which is beneficial for security against timing attacks.
     \item \cite{less_hw_canonical} provides incremental improvements for the round 2 version of the LESS scheme also targeting a Xilinx Artix-7 FPGA. The authors implement the novel matrix Canonical Form (CF) procedure in hardware, introduced in the round 2 version to significantly reduce signature sizes. The contribution is a single hardware unit supporting all security levels and parameter sets.
 \end{enumerate}
 
