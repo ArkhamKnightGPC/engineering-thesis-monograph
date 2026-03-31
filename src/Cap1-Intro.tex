@@ -79,7 +79,7 @@ It's also possible to categorize each scheme based on the type of mathematical p
     \item \textbf{Hash-based algorithms}: relies only on the security of cryptographic hash functions, a very strong security assumption. These schemes are known for large signature sizes and complex key management requirements \cite{hashcrypto}. Some examples are: XMSS and SLH-DSA.
 \end{enumerate}
 
-In this second wave of submissions for new digital signature schemes, the NIST has established two important criteria to evaluate the submitted schemes \cite{nist_status}. First, lattice-based schemes should provide at least one large performance advantage over both ML-DSA and Falcon. And second,non-lattice-based algorithms should provide at least one large performance advantage over SLH-DSA.
+In this second wave of submissions for new digital signature schemes, the NIST has established two important criteria to evaluate the submitted schemes \cite{nist_status}. First, lattice-based schemes should provide at least one large performance advantage over both ML-DSA and Falcon. And second, non-lattice-based algorithms should provide at least one large performance advantage over SLH-DSA.
 
 There is a reason for the diversity in the types of mathematical problems used to design PQC schemes. In case an efficient algorithm is discovered to solve the base problem for a certain scheme, or a different type of attack is discovered, then systems can migrate to another algorithm using different security assumptions. It's also important to point out that each algorithm offers different trade-offs in performance, key sizes, ciphertext size, side-channel resistance.
 
@@ -105,9 +105,7 @@ In figures \ref{fig:pqc_keysizes} and \ref{fig:pqc_latencies}, it is possible to
     {\footnotesize \raggedright Source: \cite{PQSORT} \par}
 \end{figure}
 
-This type of comparative analysis is essential because one of evaluation criteria in the NIST standardization process requires that candidate algorithms offer comparable or improved performance over the currently standardized algorithms \cite{nist_status}.
-
-This type of improvements can sometimes require hardware acceleration. Generally speaking, PQC schemes are based on complex mathematical constructions that require larger key sizes, longer messages and more computationally intensive primtives than classical cryptosystems. For general-purpose processors on constrained embedded systems, the high requirements in both memory and computing power present a challenge for the deployment of PQC algorithms \cite{dolmeta_thesis}.
+For the candidate schemes, obtaining improved performance over the other candidates and over the currently standardized algorithms often requires hardware acceleration. Generally speaking, PQC schemes are based on complex mathematical constructions that require larger key sizes, longer messages and more computationally intensive primtives than classical cryptosystems. For general-purpose processors on constrained embedded systems, the high requirements in both memory and computing power present a challenge for the deployment of PQC algorithms \cite{dolmeta_thesis}.
 
 In this work, we choose to focus on the code-based digital signature schemes CROSS and LESS as good candidates for hardware acceleration. Not only do CROSS and LESS need to offer at least one advantage over the already standardized SLH-DSA, they also need to be competitive with the other signature schemes currently in the standardization process. For LESS in particular, we observe that while the signature sizes are competitive, latencies in both signature generation and verification are not when compared to the other post-quantum signature schemes executed purely in software.
 
@@ -309,4 +307,16 @@ And here we list the most relevant works that accelerate LESS on hardware:
 %Lembre-se de colocar rótulos nos capítulos e seções (com label{} ) e depois utilizar o ref{}
 %Por exemplo, o Capítulo \ref{cap:conceitos} apresenta conceitos....
 
-\textcolor{red}{ESCREVER QUANDO A GENTE CONHECER A ESTRUTURA COMPLETA DO TRABALHO}
+In this monograph, we document the development of a dedicated loosely-coupled hardware implementation of the SHA3 hash functions and SHAKE XOFs for code-based digital signature schemes CROSS and LESS.
+
+After this introductory chapter, the monograph is structured as follows:
+
+\begin{enumerate}[label=(\alph*)]
+    \item chapter 2 is the backbone of this monograph, it presents the essential preliminary concepts explored during the bibliographical study phase of the project. The goal of this chapter is to develop a good understanding of the CROSS and LESS digital signature schemes, the underlying SHA-3 security primitives to be implemented in hardware and the Verification Methodology Manual for SystemVerilog (VMM) used as reference for the testbenches designed in this project.
+    \item chapter 3 presents the methodology used during the development of the project. The project's development process is presented as a list of linear, independent phases following Royce's waterfall methodology. We also present a timeline used for the execution of the project.
+    \item chapter 4 presents functional and non-functional requirements established to guide the implementation phase of the project.
+    \item chapter 5 is the heart of this monograph. It starts by presenting the hardware architecture designed based on the project requirements, and then focuses on detailing the project's implementation phase. \textcolor{red}{escrever mais sobre a implementação no futuro}
+    \item chapter 6 \textcolor{red}{escrever no futuro}
+\end{enumerate}
+
+I wish you a pleasant reading.

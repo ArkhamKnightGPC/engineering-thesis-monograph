@@ -10,6 +10,7 @@
 
 \begin{table}[h]
 \centering
+\caption{Mathematical and cryptographic notation used in this monograph.}
 \begin{tabular}{ll}
 \toprule
 \textbf{Notation} & \textbf{Semantics} \\
@@ -38,7 +39,8 @@ $a \xleftarrow{\$}f(\cdot)$ & sampling $a$ via a non-deterministic function $f$ 
 $\lambda$     & a security parameter \\
 \bottomrule
 \end{tabular}
-\caption{Mathematical and cryptographic notation used in this monograph.}
+\par\vspace{0.1cm}
+{\footnotesize \raggedright Source: the author\par}
 \end{table}
 
 \section{Theory of Linear Codes}
@@ -52,7 +54,7 @@ and $d_H: \mathbb{F}_q^n \times \mathbb{F}_q^n \to \mathbb{R}$ represent the Ham
 \forall \mathbf{x},\mathbf{y} \in \mathbb{F}_q^n, \quad d_H(\mathbf{x},\mathbf{y}) = \lvert \mathbf{x}-\mathbf{y} \rvert = \lvert \{i \in [1,n] | x_i \neq y_i \} \rvert.
 \]
 
-We call vectors $\mathbf{c} = (c_1, ..., c_n) \in C$ codewords, and let $\mathcal{D}: \mathbb{x} \in \mathbb{F}_q^n \mapsto \mathbf{c} \in C$ be a decoding algorithm that returns, for a given word $\mathbf{x} \in \mathbb{F}_q^n$, the closest codeword $\mathbf{c} \in C$
+We call vectors $\mathbf{c} = (c_1, ..., c_n) \in C$ codewords, and let $\mathcal{D}: \mathbf{x} \in \mathbb{F}_q^n \mapsto \mathbf{c} \in C$ be a decoding algorithm that returns, for a given word $\mathbf{x} \in \mathbb{F}_q^n$, the closest codeword $\mathbf{c} \in C$
 \[
 \mathcal{D}(\mathbf{x}) = \mathrm{arg min}_{c \in C}\left( d_H(\mathbf{x},\mathbf{c}) \right).
 \]
@@ -84,17 +86,17 @@ With these definitions, we can introduce the problems used in the construction o
 
 Let $g \in \mathbb{F}_q^\ast$. We say that $g$ has order $z$ if $z$ is the smallest natural exponent such that $g^z \equiv 1 \pmod{q}$. It can be proved that the powers $g, ..., g^z$ are all distinct.
 
-In the R-SDP problem, we are given the parity-check matrix $H$,a syndrome $s$ and a generator $g  \in \mathbb{F}_q^\ast$. Let $E = \{g,..., g^z\}^n \subset \mathbb{F}_q^n$, we must find an error vector $e \in E$ such that $\mathbf{s} = \mathbf{e}H^\intercal$.
+In the R-SDP problem, we are given the parity-check matrix $H$, a syndrome $s$ and a generator $g  \in \mathbb{F}_q^\ast$. Let $E = \{g,..., g^z\}^n \subset \mathbb{F}_q^n$, we must find an error vector $e \in E$ such that $\mathbf{s} = \mathbf{e}H^\intercal$.
 
-In the R-SDP(G) problem, we are given the parity-check matrix $H$,a syndrome $s$, a generator $g  \in \mathbb{F}_q^\ast$ defining a subspace $E = \{g,..., g^z\}^n \subset \mathbb{F}_q^n$ and the generating set $\{a_1,...,a_m\}$ with $a_i \in E^n$ defining a group $\mathcal{G} = \langle a_1,...,a_m \rangle $. We must find an error vector $e \in G$ such that $\mathbf{s} = \mathbf{e}H^\intercal$.
+In the R-SDP(G) problem, we are given the parity-check matrix $H$,a syndrome $s$, a generator $g  \in \mathbb{F}_q^\ast$ defining a subspace $E = \{g,..., g^z\}^n \subset \mathbb{F}_q^n$ and the generating set $\{a_1,...,a_m\}$ with $a_i \in E^n$ defining a group $\mathcal{G} = \langle a_1,...,a_m \rangle $. We must find an error vector $e \in \mathcal{G}$ such that $\mathbf{s} = \mathbf{e}H^\intercal$.
 
-The security hypothesis of R-SDP is considered more robust than that of R-SDP(G), but working with a proper subgroup allows for optimizations that reduce the running that of $\texttt{KeyGen}$, $\texttt{Sign}$ and $\texttt{Verify}$ \cite{cross_specs}. For this reason, both variants are proposed in the specification for CROSS.
+The decisional versions of R-SDP and R-SGP(G) are proven to be NP-complete. While the security hypothesis of R-SDP is considered more robust than that of R-SDP(G), working with a proper subgroup allows for optimizations that reduce the running time of $\texttt{KeyGen}$, $\texttt{Sign}$ and $\texttt{Verify}$ \cite{cross_specs}. For this reason, both variants are proposed in the specification for CROSS.
 
 Let $\mu: G \in {F}_q^{k \times n} \mapsto G^\prime \in {F}_q^{k \times n}$ be a linear mapping on the space of generator matrices and let $Q: {F}_q^{n \times n}$ be corresponding matrix satisfying $\mu(G) = GQ$. We say that $\mu$ is a monomial mapping if its matrix $Q$ has exactly one non-zero element in each row and column.
 
 In the LEP problem, we are given two generator matrices $G, G^\prime$ in systematic form and we must find a monomial mapping $\mu$ such that $\mu(G) = G^\prime$.
 
-The LEP construction of LESS is new from a theoretical point of view that will require more analysis as the standardization process continues to build confidence in the security of LESS \cite{less_specs}.
+While the LEP problem is not proven to be NP-complete, the most efficient algorithms known to compute the monomial mapping matrix $Q$ between two codes $G, G^\prime$ are exponential in complexity. The LEP construction of LESS is new from a theoretical point of view and will require more analysis as the standardization process continues to build confidence in the security of LESS \cite{less_specs}.
 
 \section{Digital Signature Schemes}
 
@@ -404,17 +406,13 @@ Let $m \in \mathcal{M}$ be a message in some message space $\mathcal{M}$ and let
 
 CROSS (Codes and Restricted Objects Signature Scheme) is based on the hardness of the syndrome decoding problem \cite{cross_specs}. Formally, in the syndrome decoding problem, given a parity-check matrix $H$ and a syndrome $s = H e^T$, we must find the vector $e$ with smallest Hamming weight that satisfies the equation. This problem is believed to be computationally infeasible with proper choice of parameters.
 
-\textcolor{red}{PRECISAMOS EXPLICAR DETALHADAMENTE O CROSS AQUI}
-\textcolor{red}{Explicar o CROSS-ID}
-\textcolor{red}{Explicar pseudo-código das funções KeyGen, Sign e Verify}
+\textcolor{red}{PRECISAMOS EXPLICAR O CROSS AQUI}
 
 \section{LESS}
 
 LESS (Linear Equivalence Signature Scheme) is based on the hardness of the LEP (linear equivalence problem) \cite{less_specs}. Formally, this problem consists of determining whether an isometry $\mu$ exists between two linear codes generated by matrices $G$ and $\tilde{G}$. Finding such an isometry (a mapping composed of a permutation and a linear transformation), when it exists, is believed to be computationally infeasible with proper choice of parameters.
 
-\textcolor{red}{PRECISAMOS EXPLICAR DETALHADAMENTE O LESS AQUI}
-\textcolor{red}{Explicar o LESS-ID}
-\textcolor{red}{Explicar pseudo-código das funções KeyGen, Sign e Verify}
+\textcolor{red}{PRECISAMOS EXPLICAR O LESS AQUI}
 
 \section{SHA-3 Standard}
 
@@ -425,28 +423,29 @@ The SHA-3 family consists of two different types of functions:
     \item \textbf{Expandable-output functions}(XOFs): take a message bit string as input and the output can be extended to any arbitrary length.  An XOF can be used to sample a random bit string or to construct a cryptographic hash function with a non-standard digest length. The two XOFs in the SHA-3 family are SHAKE128 and SHAKE256. The suffixes 128 and 256 indicate a security parameter value used in each function.
 \end{enumerate}
 
-All six SHA-3 functions are designed to satisfy the heuristic properties of cryptographic hash functions (in the following, let $h$ be a cryptographic hash function):
+All six SHA-3 functions are designed to satisfy the heuristic properties of cryptographic hash functions (in the following, let $H$ be a cryptographic hash function):
 
 \begin{enumerate}[label=(\alph*)]
-    \item \textbf{Resistance to collision}: finding a pair of messages $m_1,m_2$ with the same hash value $h(m_1)=h(m_2)$ is infeasible.
-    \item \textbf{Resistance to preimage attacks}: given a hash value $v$, it is infeasible to find a message $m$ such that $h(m)=v$.
-    \item \textbf{Resistance to second preimage attacks}: given a message $m_1$ with hash value $v=h(m_1)$, it is infeasible to find a different message $m_2$ such that $h(m_2)=v$.
+    \item \textbf{Resistance to collision}: finding a pair of messages $m_1,m_2$ with the same hash value $H(m_1)=H(m_2)$ is infeasible.
+    \item \textbf{Resistance to preimage attacks}: given a hash value $v$, it is infeasible to find a message $m$ such that $H(m)=v$.
+    \item \textbf{Resistance to second preimage attacks}: given a message $m_1$ with hash value $v=H(m_1)$, it is infeasible to find a different message $m_2$ such that $H(m_2)=v$.
 \end{enumerate}
+
+Before we can present the construction of the SHA-3 hash functions and XOFs, there are two intermediary constructions that must be covered. All six SHA-3 functions are instantiations of the sponge function Keccak-$[r,c]$, a framework for building an arbitrary size output stream of random bits by iterating a random permutation function. In SHA-3 the permutation functions used are permutations from the Keccak-$f$ family, a specialized subset of the Keccak-$p$ family \cite{sha3}.
 
 \subsection{Keccak-$p$ permutations}
 
-All six SHA-3 functions are based on permutations from the Keccak-$p$ family. A Keccak-$p$ permutation is specified by two parameters:
-
-\begin{itemize}
-    \item the number of bits $b$ of the state bit string being permuted (called the width);
-    \item and the number of iterations $n_r$ in the permutation (called rounds).
-\end{itemize}
+A Keccak-$p$ permutation is specified by two parameters: the number of bits $b$ of the state bit string being permuted (called the width), and the number of iterations $n_r$ in the permutation (called rounds).
 
 A Keccak-$p$ permutation with width $b$ and $n_r$ rounds is denoted by Keccak-$p[b, n_r]$.
 
-The round function $Rnd$ in a Keccak-$p$ permutation consists of 5 transformations (called step mappings) denoted by $\theta$, $\rho$, $\pi$, $\chi$ and $\iota$. The input and output states of a Keccak-$p$ permutation are represented as bit strings of length $b$, but, for convenience, the input and output states of each round and its step mappings are represented as a $5 \times 5 \times w$ array of bits where $w = \frac{b}{25}$.
+The round function $Rnd$ in a Keccak-$p$ permutation consists of 5 transformations (called step mappings) denoted by $\theta$, $\rho$, $\pi$, $\chi$ and $\iota$. The input and output states of a Keccak-$p$ permutation are represented as bit strings of length $b$, but, for convenience, the input and output states of each round and its step mappings are represented as a $5 \times 5 \times w$ array of bits where $w = \frac{b}{25}$ is called the lane size.
 
-Let $A$ denote the $5 \times 5 \times w$ array of bits representation of the state bit string $S$. This notation simplifies the definition of the operations in each step mapping. For a Keccak-$p$ permutation, we need to define and efficiently compute a mapping $f: S \mapsto A$ and its inverse $f^{-1}: A \mapsto S$.
+There are two good reasons to use the array of bits representation \cite{keccak_hw}. First, this notation simplifies the definition of the operations in each step mapping, because we will be operating on the dimensions of the array of bits $A$. Second, this simplifies the gate-level computations in each step mapping. Cryptographic algorithms, including CROSS \cite{cross_specs} and LESS \cite{less_specs}, implement two configurations for Keccak permutations: a lightweight configuration with $w = \frac{b}{25} = \frac{200}{25} = 8$ were each lane of $A$ fits into one byte, and a standard configuration with $w = \frac{b}{25} = \frac{1600}{25} = 64$ where each lane of $A$ fits into one word of a 64-bit processor.
+
+The SHA-3 specification \cite{sha3} also defines $\ell = \log_2 w$ the binary logarithm of the lane size. Cryptographic algorithms, including CROSS \cite{cross_specs} and LESS \cite{less_specs}, implement Keccak permutations with a fixed number of rounds $n_r = 12 + 2\ell$. In this case, the notation Keccak-$f[b]$ is used to denote the Keccak-$p[b, n_r = 12 + 2\ell]$ permutation introducing the Keccak-$f$ family of permutations as a specialization of the Keccak-$p$ family.
+
+Let $A$ denote the $5 \times 5 \times w$ array of bits representation of the state bit string $S$. To compute a Keccak-$p$ permutation, we need to define and efficiently compute a mapping $f: S \mapsto A$ and its inverse $f^{-1}: A \mapsto S$.
 
 \begin{figure}[h!]
     \centering
@@ -459,33 +458,102 @@ Let $A$ denote the $5 \times 5 \times w$ array of bits representation of the sta
 
 To compute mapping $f$, we set $A[x,y,z] = S[w(5y+x)+z]$ for all triples $(x,y,z)$ with $0 \leq x, y < 5$ and $0 \leq z < w$.
 
+\begin{algorithm}[H]
+    \caption{Mapping $f$ from state string $S$ to state array $A$}
+    \textbf{Input}: state bit string $S$ \\
+    \textbf{Output}: state array $A$ \\
+
+    \For{$(x, y, z)$ such that $0 \le x < 5$, $0 \le y < 5$, and $0 \le z < w$}{
+    $A[x, y, z] \leftarrow S[w(5y + x) + z]$\;
+    }
+
+    \textbf{return} $A$\;
+\end{algorithm}
+
 Let $Lane: [0, 4] \times [0, 4] \to \{0,1\}^w$ be a function satisfying
-\[Lane(i,j) = A[i,j,0] \mid\mid ... \mid\mid A[i,j,w-1]\]
-where $\mid\mid$ denotes the string concatenation operation.
+\[Lane(i,j) = A[i,j,0] \parallel ... \parallel A[i,j,w-1]\]
+where $\parallel$ denotes the string concatenation operation.
 
 Let $Plane:[0,4] \to \{0,1\}^(5w)$ be a function satisfying
-\[Plane(j) = Lane(0,j) \mid\mid ... \mid\mid Lane(4,j). \]
+\[Plane(j) = Lane(0,j) \parallel ... \parallel Lane(4,j). \]
 
 Now, we can compute the mapping $f^{-1}$ using the lanes and planes of $A$,
-\[S = Plane(0) \mid\mid ... \mid\mid Plane(4).\]
+\[S = Plane(0) \parallel ... \parallel Plane(4).\]
 
-\subsection{Keccak-$p$ step mappings}
+\begin{algorithm}[H]
+    \caption{Inverse mapping $f^{-1}$ from state array $A$ to state string $S$}
+    \textbf{Input}: state array $A$ \\
+    \textbf{Output}: state bit string $S$ \\
 
-\subsubsection{$\theta$ step mapping}
+    \For{$j \leftarrow 0$ \KwTo $4$}{
+        \For {$i \leftarrow 0$ \KwTo $4$}{
+            $Lane(i, j) \leftarrow A[i, j, 0] \parallel A[i, j, 1] \parallel \dots \parallel A[i, j, w-1]$\;
+        }
+    $Plane(j) \leftarrow Lane(0, j) \parallel Lane(1, j) \parallel Lane(2, j) \parallel Lane(3, j) \parallel Lane(4, j)$\;
+    }
 
-\subsubsection{$\rho$ step mapping}
+    $S \leftarrow Plane(0) \parallel Plane(1) \parallel Plane(2) \parallel Plane(3) \parallel Plane(4)$ \;
 
-\subsubsection{$\pi$ step mapping}
+    \textbf{return} $S$\;
+\end{algorithm}
 
-\subsubsection{$\chi$ step mapping}
+We define the round function, for a given state array $A$ and a round index $i_r$, by composition of the step mappings $Rnd = \iota \circ \chi \circ \pi \circ \rho \circ \theta$. Like the round function, each of the five step mapping ($\theta$, $\rho$, $\pi$, $\chi$ and $\iota$) takes the array of bits $A$ representation of the state as input and returns an updated array of bits $A^\prime$ as output.
 
-\subsubsection{$\iota$ step mapping}
+To simplify the notation here, we set $A[i,j] = Lane(i,j)$ and set intermediate array variables $B[x, y]$, $C[x]$ and $D[x]$. As for the logical operators used,  $\oplus$ denotes the bitwise exclusive or, and ROT$(W,r)$ denotes the bitwise cyclic shift operation, moving the bit at position $i$ into position $i + r \pmod{w}$. The constants $r[x,y]$ and $RC[i_r]$ are implemented as hardcoded values and are presented here in figure \ref{fig:cte}.
 
-\subsection{Keccak-$p[b, n_r]$ algorithm}
+\begin{algorithm}[H]
+    \caption{Round function $Rnd(A, i_r)$}
+    \textbf{Input}: state array $A$, round index $i_r$ \\
+    \textbf{Output}: updated state array $A^\prime$ \\
 
-Now, with all 5 step mappings defined, we can formulate the Keccak-$p[b, n_r]$ algorithm.
+    $\triangleright$ $\theta$ step \\
+    \For{$x \leftarrow 0$ \KwTo $4$}{
+        $C[x] \leftarrow A[x, 0] \oplus A[x, 1] \oplus A[x, 2] \oplus A[x, 3] \oplus A[x, 4]$\;
+    }
+    \For{$x \leftarrow 0$ \KwTo $4$}{
+        $D[x] \leftarrow C[(x - 1) \bmod 5] \oplus \text{ROT}(C[(x + 1) \bmod 5], 1)$\;
+    }
+    \For{$(x, y)$ in $(0 \dots 4, 0 \dots 4)$}{
+        $A[x, y] \leftarrow A[x, y] \oplus D[x]$\;
+    }
 
-Given a state array $A$ and a round index $i_r$, we define the round function by composition $Rnd(A, i_r) = \theta \circ \rho \circ \pi \circ \chi \circ \iota (A, i_r)$.
+    $\triangleright$ $\rho$ and $\pi$ steps \\
+    \For{$(x, y)$ in $(0 \dots 4, 0 \dots 4)$}{
+        $B[y, (2x + 3y) \bmod 5] \leftarrow \text{ROT}(A[x, y], r[x, y])$\;
+    }
+
+    $\triangleright$ $\chi$ step \\
+    \For{$(x, y)$ in $(0 \dots 4, 0 \dots 4)$}{
+        $A[x, y] \leftarrow B[x, y] \oplus ((\text{NOT } B[(x+1) \bmod 5, y]) \text{ AND } B[(x+2) \bmod 5, y])$\;
+    }
+
+    $\triangleright$ $\iota$ step \\
+    $A[0, 0] \leftarrow A[0, 0] \oplus RC[i_r]$. \\
+
+    \textbf{return} $A^\prime \leftarrow A$\;
+\end{algorithm}
+
+\begin{figure}[h!]
+    \centering
+    \caption{Hardcoded constant values}
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=.9\textwidth]{images/r_cte.png}
+        \caption{Cyclic shift offset constant $r[x,y]$}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=.9\textwidth]{images/RC_cte.png}
+        \caption{Round constants $RC[i_r]$}
+    \end{subfigure}
+    \label{fig:cte}
+    \par\vspace{0.01cm}
+    {\footnotesize \raggedright Source: \cite{keccak_hw} \par}
+\end{figure}
+
+It is important to highlight that while some elements in the algorithmic formulation of the round function $Rnd$ can seem arbitrary, they are result of a long iterative design process \cite{making_keccak}.
+
+Now, we can formulate the Keccak-$p[b, n_r]$ algorithm.
 
 \begin{algorithm}[H]
     \caption{Keccak-$p[b, n_r]$}
@@ -501,13 +569,100 @@ Given a state array $A$ and a round index $i_r$, we define the round function by
     \textbf{return} $S'$\;
 \end{algorithm}
 
-\section{Keccak Core}
+\subsection{Keccak$[r,c]$ sponge functions}
 
-The Keccak team, responsible for the Keccak submission for NIST standardization, provide official hardware implementations of Keccak \cite{keccak_hw}. Their reference implementations focus on two instances of Keccak:
+A Keccak$[r,c]$ sponge function is specified by two parameters: the number of input bits $r$ processed per invocation of the Keccak-$f[b]$ permutation (called the bitrate) and the capacity $c$ that represents the security level of the construction. The width $b$ of the state bit string $S$ satisfies $b = r+c$. We call the first $r$ bits of the state the outer part, and the last $c$ bits the inner part \cite{making_keccak}.
+
+\begin{figure}[h!]
+    \centering
+    \caption{The sponge function construction}
+    \includegraphics[width=.9\textwidth]{images/sponge.png}
+    \label{fig:sponge}
+    \par\vspace{0.01cm}
+    {\footnotesize \raggedright Source: \cite{inside_keccak} \par}
+\end{figure}
+
+Figure \ref{fig:sponge} shows the structure of a Keccak$[r,c]$ execution. Observe that the bits in the inner part never interact with the input string $M$ and are not used to produce the output string $Z$. The construction of Keccak$[r,c]$ is compared to a sponge because first input bits are absorbed into the internal state of the function, and than output bits are squeezed out of the state. There is no relation between the size of the input string $M$ and the size of the output string $Z$ (and consequently, the number of Keccak-$f$ permutation blocks in the absorbing and squeezing stages). Note that for any fixed size input string $M$, a Keccak$[r,c]$ sponge function can produce an arbitrarily long output string $Z$.
+
+Observe that all $b$ bits in the sponge's internal state are initialized to zero. Keccak$[r,c]$ takes an input bit string $M$ that is padded with a padding rule pad$[r]$ and cut into blocks of $r$ bits. Then, the sponge construction proceeds iteratively in two phases:
 
 \begin{enumerate}[label=(\alph*)]
-    \item \texttt{Keccak}[$r = 1024$, $c = 576$]: the default parameter values for Keccak.
-    \item \texttt{Keccak}[$r = 40$, $c = 160$]: the smallest standardized instance of Keccak aiming to provide security to resource constrained applications.
+    \item \textbf{Absorbing phase}: each r-bit input block is XORed with the outer part of the internal state $S$ and fed into a Keccak-$f$ permutation blocks. After all input blocks are processed, the squeezing phase starts.
+    \item \textbf{Squeezing phase}: the output is constructed by concatenating the r-bit outer part of the state over multiple Keccak-$f$ permutation blocks. Note that the output can be truncated if the desired size for $Z$ is not a multiple of $r$.
+\end{enumerate}
+
+Remember that the Keccak-$f[b]$ permutation blocks in the algorithm correspond to Keccak-$p[b, n_r = 12 + 2\log_2 \left(\frac{b}{25}\right)]$. The Keccak-$f$ notation is adopted for its convenience.
+
+\begin{algorithm}[H]
+    \caption{Keccak$[r, c]$ sponge function}
+    \textbf{Input}: input string $M$, bitrate $r$, capacity $c$ \\
+    \textbf{Output}: bit string $Z$ \\
+
+    $\triangleright$ padding rule \\
+    $P \leftarrow M \parallel 0\text{x}01 \parallel 0\text{x}00 \parallel \dots \parallel 0\text{x}00$\;
+    $P \leftarrow P \oplus (0\text{x}00 \parallel \dots \parallel 0\text{x}00 \parallel 0\text{x}80)$\;
+
+    $\triangleright$ state initialization \\
+    $S \leftarrow 00 \dots 0$\;
+
+    $\triangleright$ absorbing phase \\
+    \For{block $P_i$ in $P$}{
+        $S[0,r-1] \leftarrow S[0,r-1] \oplus P_i$\;
+        $S \leftarrow \text{Keccak-}f[r + c](S)$\;
+    }
+
+    $\triangleright$ squeezing phase \\
+    $Z \leftarrow$ empty string\;
+    \While{output is requested}{
+        $Z \leftarrow Z \parallel S[0,r-1]$\;
+        $S \leftarrow \text{Keccak-}f[r + c](S)$\;
+    }
+
+    \textbf{return} $Z$\;
+\end{algorithm}
+
+
+\subsection{Construction of SHA-3 hash functions and XOFs}
+
+Now that we have constructed the Keccak$[r,c]$ sponge function and the underlying Keccak-$f[b]$ permutation algorithm, we can specify the construction of the SHA-3 hash functions (SHA3-224, SHA3-256, SHA3-384, SHA3-512) and XOFs (SHAKE128, SHAKE256).
+
+In table \ref{tab:sha3_par}, we can see the $r,c$ parameters for each Keccak$[r,c]$ instance in the SHA-3 family of functions. In the two XOFs (SHAKE128, SHAKE256) a four bit suffix is added to the input string $M \leftarrow M \parallel 1111$ before applying the padding rule \cite{sha3}. Observe that $b = 1600$ for all the functions, so Keccak-$f[1600]$ is the permutation used for all SHA-3 security primitives.
+\begin{table}[h!]
+    \centering
+    \caption{Keccak$[r,c]$ parameters for the SHA-3 functions}
+    \renewcommand{\arraystretch}{1.3}
+    \setlength{\tabcolsep}{10pt}
+    \rowcolors{2}{gray!5}{white}
+    \resizebox{0.99\textwidth}{!}{
+    \begin{tabular}{|c|c|c|c|c|}
+        \hline
+        SHA-3 function & bitrate $r$ & capacity $c$ & width $b = r+c$ & output size \\
+        \hline
+        SHA-224 & 1152 & 448 & 1600 & 224 \\
+        \hline
+        SHA-256 & 1088 & 512 & 1600 & 256 \\
+        \hline
+        SHA-384 & 832 & 768 & 1600 & 384 \\
+        \hline
+        SHA-512 & 576 & 1024 & 1600 & 512 \\
+        \hline
+        SHAKE128 & 1344 & 256 & 1600 & unlimited \\
+        \hline
+        SHAKE256 & 1088 & 512 & 1600 & unlimited \\
+        \hline
+    \end{tabular}
+    \label{tab:sha3_par}}
+    \par\vspace{0.1cm}
+    {\footnotesize \raggedright Source: the author\par}
+\end{table}
+
+\section{Keccak Core}
+
+The Keccak team, responsible for the Keccak submission for NIST standardization, provides official hardware implementations for some instantiations of the Keccak-$[r,c]$ sponge construction \cite{keccak_hw}. Their reference implementations focus on two instances of Keccak-$[r,c]$:
+
+\begin{enumerate}[label=(\alph*)]
+    \item Keccak-$f[r = 1024, c = 576]$: with state width $b = 1600$ bits. This sponge construction based on Keccak-$f[1600]$ is the basis for our implementation, it is necessary to make adaptations in order to support the different values of the $r,c$ parameters used in the SHA-3 functions (as seen in table \ref{tab:sha3_par}).
+    \item Keccak-$f[b = 200]$: the smallest standardized instance of Keccak aiming to provide security to applications with severe resource constraints.
 \end{enumerate}
 
 And they cover three different hardware architectures with different area-speed trade-offs:
@@ -515,7 +670,84 @@ And they cover three different hardware architectures with different area-speed 
 \begin{enumerate}[label=(\alph*)]
     \item \textbf{High-speed core}: in this architecture the CPU transfers the entire input block to dedicated state registers in the Keccak core before starting the operation. This is a design decision to minimize latency at cost of large area usage on silicon.
     \item \textbf{Mid-range core}: this architecture also uses dedicated state registers, but implements tricks to reduce the area of the permutation circuits at the cost of a higher latency.
-    \item \textbf{Low-area coprocessor}: in this architecture, the Keccak core uses system memory instead of using dedicated registers. This design decisions aims to minimize area usage on silicon for applications like smart cards or wireless sensors, where area consumption is critical. This architecture also has the lowest speed, with a single round of a \texttt{Keccak-f} permutation requiring 375 clock cycles.
+    \item \textbf{Low-area coprocessor}: in this architecture, the Keccak core uses system memory instead of using dedicated registers. This design decisions aims to minimize area usage on silicon for applications like smart cards or wireless sensors, where area consumption is critical. This architecture also has the lowest speed, with a single round of a Keccak-$f$ permutation requiring 375 clock cycles.
 \end{enumerate}
 
-\textcolor{red}{VAMOS TRABALHAR COM O HIGH-SPEED CORE... PRECISAMOS COLOCAR UM DIAGRAMA DA ARQUITETURA E EXPLICAR COM DETALHES}
+For the sake of simplicity, we choose to work with the Keccak team's high speed core. In figure \ref{fig:high_speed_core}, we can see the hardware architecture for the Keccak team's high-speed core implementation.
+
+\begin{figure}[h!]
+    \centering
+    \caption{Hardware architecture for the Keccak team's high-speed core datapath}
+    \includegraphics[width=.6\textwidth]{images/high_speed_core.png}
+    \label{fig:high_speed_core}
+    \par\vspace{0.01cm}
+    {\footnotesize \raggedright Source: \cite{keccak_hw}\par}
+\end{figure}
+
+First, observe that instead of using an iterative linear design with multiple Keccak-$f$ blocks, the high-speed core presents a loop structure where the same round function block $R$ is used to process each Keccak-$f$ blocks permutation to the internal state register. The hardware architecture diagram represents a block in either the absorbing or squeezing phase, control signals are necessary to execute a full Keccak$[r,c]$ run. For FPGA synthesis, this architecture helps manage the FPGA's limited resources and for ASIC synthesis, this architecture results in a smaller silicon area footprint compared to a linear design.
+
+Also, observe that the size of the input string $M$ is limited to the lane size $w = \frac{b}{25} = \frac{1600}{25} = 64$. This allows the input to fit into a single word in a 64-bit processor, but also limits the throughput of the Keccak$[r,c]$ sponge function to 64 bits per clock cycle. For all SHA-3 functions, generating the full output will require multiple clock cycles.
+
+It also takes multiple clock cycles to concatenate input strings into a full block of size $r = 1024$. To do this the high-speed core has an \texttt{IO buffer} component, implementing a shift-register with two distinct modes of operation. In the first mode, the IO buffer stores a new 64-bit input word while a full block is not formed. Once the full block is formed, the \texttt{IO buffer} enters a second mode of operation. In this second mode, the \texttt{Buffer\_ready} signal selects the \texttt{IO buffer}'s $r$-sized output to be XORed with the outer part of the internal state register. When the absorbing phase is done, and the high-speed core starts producing useful output, the \texttt{hash\_ready} control signal goes high. Now, the \texttt{IO buffer} receives the output from the outer part of the internal state register and writes to the \texttt{Output} signal to transmit the output to the core over the system bus over multiple clock cycles, sending one 64-bit word per cycle.
+
+\begin{figure}[h!]
+    \centering
+    \caption{Top-level view of the high-speed core entity}
+    \resizebox{.7\textwidth}{!}{
+    \begin{tikzpicture}[
+        font=\sffamily\small,
+        >=Stealth,
+        block/.style={draw, rectangle, fill=white, minimum width=4cm, minimum height=6cm, thick, align=center},
+        port/.style={inner sep=2pt},
+        bus/.style={very thick},
+        sig/.style={thick}
+    ]
+
+        % --- The Main Entity Block ---
+        \node[block] (keccak) {\footnotesize High-speed core \\ (\normalsize keccak.vhd)};
+
+        % --- Input Ports (Left Side) ---
+        % Clock and Reset (Top Left)
+        \draw[sig, <-] (keccak.west) ++(0, 2.5) -- ++(-1.5, 0) node[left] (clk) {clk};
+        \draw[sig, <-] (keccak.west) ++(0, 2.0) -- ++(-1.5, 0) node[left] {rst\_n};
+
+        % Control Inputs
+        \draw[sig, <-] (keccak.west) ++(0, 1.0) -- ++(-1.5, 0) node[left] {start};
+        \draw[sig, <-] (keccak.west) ++(0, 0.5) -- ++(-1.5, 0) node[left] {din\_valid};
+        \draw[sig, <-] (keccak.west) ++(0, 0.0) -- ++(-1.5, 0) node[left] {last\_block};
+
+        % Data Input (Bus)
+        \draw[bus, <-] (keccak.west) ++(0, -1.5) -- ++(-1.5, 0) node[left] {din [63:0]};
+        % Slash for bus width
+        \draw[thick] ($(keccak.west)+(-1.0, -1.6)$) -- ++(0.2, 0.2) node[above right, scale=0.7] {64};
+
+        % --- Output Ports (Right Side) ---
+        % Status Outputs
+        \draw[sig, ->] (keccak.east) ++(0, 1.5) -- ++(1.5, 0) node[right] {ready};
+        \draw[sig, ->] (keccak.east) ++(0, 1.0) -- ++(1.5, 0) node[right] {buffer\_full};
+        \draw[sig, ->] (keccak.east) ++(0, 0.5) -- ++(1.5, 0) node[right] {dout\_valid};
+
+        % Data Output (Bus)
+        \draw[bus, ->] (keccak.east) ++(0, -1.5) -- ++(1.5, 0) node[right] {dout [63:0]};
+        % Slash for bus width
+        \draw[thick] ($(keccak.east)+(0.8, -1.6)$) -- ++(0.2, 0.2) node[above right, scale=0.7] {64};
+
+        % --- Clock Triangle ---
+        \draw (keccak.west) ++(0, 2.4) -- ++(0.2, 0.1) -- ++(-0.2, 0.1);
+
+    \end{tikzpicture}}
+    \label{fig:top_level_high_speed_core}
+    \par\vspace{0.01cm}
+    {\footnotesize \raggedright Source: the author\par}
+\end{figure}
+
+In order to drive the high-speed core in our design, we need to analyze its top level entity (figure \ref{fig:top_level_high_speed_core}).
+
+First, the \texttt{start} signal acts as a synchronous trigger to clear the internal state register and reset the round counter. Once initialized, the core enters a waiting phase, where it monitors the \texttt{din\_valid} input. As long as the \texttt{buffer\_full} status signal remains unactive, the core can keep writing 64-bit words onto the \texttt{din} bus. The input signal \texttt{last\_block} signals that the CPU has sent the last input word, if necessary this activates the padding rule.
+
+The internal logic automatically manages the accumulation of these input words into the \texttt{IO buffer}. When the buffer reaches size $r$, a new Keccak$[r,c]$ run begins. Then, the high-speed core executes $n_r = 12 + 2\log_2 w = 24$ rounds of the Keccak-$f$ permutation. During these 24 clock cycles, the round function block $R$ output updates the state register.
+
+Once the \texttt{ready} signal returns to '1', signaling the end of the absorbing phase, the squeezing phase begins. The core then asserts \texttt{dout\_valid} and serializes the resulting hash out through the 64-bit \texttt{dout} bus over multiple clock cycles.
+
+\section{Verification Methodology Manual for SystemVerilog}
+

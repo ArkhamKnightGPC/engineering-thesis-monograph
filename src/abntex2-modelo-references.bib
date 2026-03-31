@@ -403,6 +403,19 @@ and Violetta Weger},
     url = {https://csrc.nist.gov/csrc/media/Projects/pqc-dig-sig/documents/round-2/spec-files/cross-spec-round2-web.pdf}
 }
 
+@inproceedings{cve,
+  author    = {Cayrel, Pierre-Louis and V{\'e}ron, Pascal and El Yousfi Alaoui, Sidi Mohamed},
+  title     = {A Zero Knowledge Identification Scheme Based on the $q$-ary SD Problem},
+  booktitle = {Selected Areas in Cryptography},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {6544},
+  pages     = {171--186},
+  year      = {2010},
+  publisher = {Springer},
+  doi       = {10.1007/978-3-642-19574-7_12},
+  note      = {HAL version: hal-00674249}
+}
+
 %%%%%%%%%%%%%%%%%% LESS %%%%%%%%%%%%%%%%%%
 
 @article{less_specs,
@@ -580,4 +593,43 @@ address="Berlin, Heidelberg",
 pages="186--194",
 abstract="In this paper we describe simple identification and signature schemes which enable any user to prove his identity and the authenticity of his messages to any other user without shared or public keys. The schemes are provably secure against any known or chosen message attack if factoring is difficult, and typical implementations require only 1{\%} to 4{\%} of the number of modular multiplications required by the RSA scheme. Due to their simplicity, security and speed, these schemes are ideally suited for microprocessor-based devices such as smart cards, personal computers, and remote control systems.",
 isbn="978-3-540-47721-1"
+}
+
+@misc{inside_keccak,
+  author = {Guido Bertoni and Joan Daemen and Michaël Peeters and Gilles Van Assche},
+  howpublished = {{NIST, Gaithersburg, MD}},
+  title = {Keccak and the SHA-3 Standardization},
+  year = {2013},
+  url = {https://csrc.nist.gov/csrc/media/projects/hash-functions/documents/keccak-slides-at-nist.pdf}
+}
+
+@misc{sponge,
+  author = {Guido Bertoni and Joan Daemen and Michaël Peeters and Gilles Van Assche},
+  howpublished = {{Ecrypt hash}},
+  title = {Sponge functions},
+  year = {2007},
+  url = {https://keccak.team/files/SpongeFunctions.pdf}
+}
+
+@article{making_keccak,
+author = {Guido Bertoni and Joan Daemen and Michaël Peeters and Gilles Van Assche},
+title = {The Making of KECCAK},
+journal = {Cryptologia},
+volume = {38},
+number = {1},
+pages = {26--60},
+year = {2014},
+publisher = {Taylor \& Francis},
+doi = {10.1080/01611194.2013.856818},
+url = {https://keccak.team/files/MakingOfKeccak.pdf}
+}
+
+%%%%%%%%%%%%%%%%%% HARDWARE PRELIMINARIES %%%%%%%%%%%%%%%%%%
+
+@techreport{mckinsey,
+  author = {Ron Collett and Dorian Pyle},
+  institution = {{McKinsey & Company}},
+  title = {What happens when chip-design complexity outpaces development productivity?},
+  year = {2013},
+  url = {https://www.mckinsey.com/~/media/mckinsey/dotcom/client_service/semiconductors/issue%203%20autumn%202013/pdfs/4_chipdesign.ashx}
 }
