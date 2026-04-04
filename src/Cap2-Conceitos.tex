@@ -98,7 +98,7 @@ G = \langle \mathbf{a_1},...,\mathbf{a_m} \rangle = \left( \odot_{i=1}^m \mathbf
 
 In the R-SDP(G) problem, we are given the parity-check matrix $H$,a syndrome $s$, a generator $g  \in \mathbb{F}_q^\ast$ defining a subspace $E = \{g,..., g^z\}^n \subset \mathbb{F}_q^n$ and the generating set $\{a_1,...,a_m\}$ with $a_i \in E^n$ defining a group $\mathcal{G} = \langle a_1,...,a_m \rangle $. We must find an error vector $e \in \mathcal{G}$ such that $\mathbf{s} = \mathbf{e}H^\intercal$.
 
-The decisional versions of R-SDP and R-SGP(G) are proven to be NP-complete. While the security hypothesis of R-SDP is considered more robust than that of R-SDP(G), working with a proper subgroup allows for smaller vector representations providing smaller signatures and a smaller run time for $\texttt{KeyGen}$, $\texttt{Sign}$ and $\texttt{Verify}$ \cite{cross_specs}. For this reason, both variants are proposed in the specification for CROSS.
+The decisional versions of R-SDP and R-SGP(G) are proven to be NP-complete. While the security hypothesis of R-SDP is considered more robust than that of R-SDP(G), working with a proper subgroup allows for smaller vector representations of size $m < n$ providing smaller signatures and a smaller run time for $\texttt{KeyGen}$, $\texttt{Sign}$ and $\texttt{Verify}$ \cite{cross_specs}. For this reason, both variants are proposed in the specification for CROSS.
 
 Let $\mu: G \in {F}_q^{k \times n} \mapsto G^\prime \in {F}_q^{k \times n}$ be a linear mapping on the space of generator matrices and let $Q: {F}_q^{n \times n}$ be corresponding matrix satisfying $\mu(G) = GQ$. We say that $\mu$ is a monomial mapping if its matrix $Q$ has exactly one non-zero element in each row and column.
 
@@ -122,7 +122,7 @@ In this chapter, we also present identification protocols. An identification pro
 
 We present a model to describe the general structure of a digital signature scheme. In the model, we have two players called Alice (the signer) and Bob (the verifier). The digital signature scheme is defined by a triplet of probabilistic polynomial-time algorithms $(\texttt{KeyGen}, \, \texttt{Sign}, \, \texttt{Verify})$.
 
-In the model, we introduce a security parameter $\lambda \in \mathbb{N}$ that quantifies the level of security for a particular instance of the signature scheme. This security level will determine the length of the public key $pk$ and the private key $sk$.
+In the model, we introduce a security parameter $\lambda \in \mathbb{N}$ that quantifies the level of security for a particular instance of the signature scheme. Following, the NIST call for proposals \cite{NISTcriteria}, the candidates schemes in the standardization process (including CROSS and LESS) provide tunable parameter sets for $\lambda \in \{1, 3, 5\}$. This security level will determine the length of the public key $pk$ and the private key $sk$.
 
 \begin{enumerate}[label=(\alph*)]
     \item $\texttt{KeyGen}(\lambda)$: the probabilistic key generation algorithm is run by the signer Alice. It outputs a pair of keys $(sk, pk)$. The key $pk$ is the public verification key, which is distributed openly, and $sk$ is the private signing key, which Alice must keep secret.
@@ -395,7 +395,7 @@ Let $m \in \mathcal{M}$ be a message in some message space $\mathcal{M}$ and let
     $u \xleftarrow{\$} [1, q-1]$\;
     $\mathrm{cmt} \gets \alpha^u \pmod{p}$\;
 
-    $\mathrm{chall} \xleftarrow{\$} H(\mathrm{cmt}, msg)$\;
+    $\mathrm{chall} \gets H(\mathrm{cmt}, msg)$\;
 
     $\mathrm{rsp} \gets u + sk \cdot \mathrm{chall} \pmod{p}$\;
     \textbf{return} $\mathrm{sgn} \gets (\mathrm{cmt}, \mathrm{rsp})$\;
@@ -406,26 +406,45 @@ Let $m \in \mathcal{M}$ be a message in some message space $\mathcal{M}$ and let
     \textbf{Input}: $p$, $\alpha$, $pk$, $msg$, $\mathrm{sgn} = (\mathrm{cmt}, \mathrm{rsp})$ \\
     \textbf{Output}: $1$ if the signature is accepted, $0$ otherwise \\
 
-    $c \xleftarrow{\$} H(\mathrm{cmt}, msg)$\;
-    \textbf{return} $1$ if $\mathrm{cmt} \equiv \alpha^{\mathrm{rsp}} \cdot pk^{c} \pmod{p}$ else $0$\;
+    $\mathrm{chall} \gets H(\mathrm{cmt}, msg)$\;
+    \textbf{return} $1$ if $\mathrm{cmt} \equiv \alpha^{\mathrm{rsp}} \cdot pk^{\mathrm{chall}} \pmod{p}$ else $0$\;
 \end{algorithm}
 
 \section{CROSS}
 
-In this section, we start with a practical overview of CROSS's variants and their respective different parameter sets then we focus on the construction of the scheme presenting the CROSS-ID zero-knowledge identification protocol, and applying the Fiat-Shamir transform to derive the CROSS signature scheme.
+In this section, we start with a practical overview of CROSS's variants and their respective different parameter sets. Then we focus on the construction of the scheme, first we present the CROSS-ID zero-knowledge identification protocol, and then we apply the Fiat-Shamir transform to derive the CROSS signature scheme.
 
-As we discussed, if Bob (the verifier) finds the soundness error $\epsilon$ of a ZK proof too high, he can reduce the soundness error to $\epsilon^t$ by perfoming $t \in mathbb{N}$ iterations of the ZK proof procedure. In the context of CROSS, this means the scheme uses commitment and challenge vectors $\mathbf{\mathrm{cmt}} = (\mathrm{cmt}_1, \dots, \mathrm{cmt}_t)$ and $\mathbf{\mathrm{chall}} = (\mathrm{chall}_1, \dots, \mathrm{chall}_t)$. The CROSS specification defines three different variants of CROSS:
+As we discussed, if Bob (the verifier) finds the soundness error $\epsilon$ of a ZK proof too high, he can reduce the soundness error to $\epsilon^t$ by perfoming $t \in mathbb{N}$ iterations of the ZK proof procedure. In the context of CROSS, this means the scheme uses commitment and challenge vectors $\mathbf{\mathrm{cmt}} = (\mathrm{cmt}_1, \dots, \mathrm{cmt}_t)$ and $\mathbf{\mathrm{chall}} = (\mathrm{chall}_1, \dots, \mathrm{chall}_t)$. For this reason, the CROSS specification defines three different optimization corners for both variants, R-SDP and R-SDP(G), of CROSS:
 \begin{enumerate}[label=(\alph*)]
     \item \textbf{CROSS-fast}: small values of $t$ to reduce the signature and verification times.
     \item \textbf{CROSS-small}: large values of $t$ to reduce signature sizes (in bytes).
     \item \textbf{CROSS-balanced}: moderate values of $t$ to offer a trade-off between the fast and small variants.
 \end{enumerate}
 
-The private key $sk$ for CROSS is an error vector $e \in \mathbb{F}_q^n$. The entries of $e$ are also sampled deterministically from the output of a SHA-3 XOF with a small private random key. In the R-SDP formulation, the entries of $e$ are in the group $E = \langle g, \dots, g^z \rangle \subseteq \mathbb{F}_q^\ast$. In the R-SDP(G) formulation, the $e$ is in the subgroup $G = \langle \mathbf{a_1}, \dots, \mathbf{a_m} \rangle \subseteq E^n$.
+In table \ref{tab:cross_parameters}, we present the parameters defined each CROSS variant and optimization corner at NIST security levels $\lambda \in \{1, 3, 5\}$.
+
+\begin{table}[h!]
+    \centering
+    \caption{Parameter sets defined for the CROSS signature scheme}
+    \renewcommand{\arraystretch}{1.3}
+    \setlength{\tabcolsep}{10pt}
+    \rowcolors{2}{gray!5}{white}
+    \resizebox{0.99\textwidth}{!}{
+    \begin{tabular}{c}
+        \hline
+        TODO \\
+        \hline
+    \end{tabular}
+    \label{tab:cross_parameters}}
+    \par\vspace{0.1cm}
+    {\footnotesize \raggedright Source: the author\par}
+\end{table}
+
+The private key $sk$ for CROSS is an error vector $e \in \mathbb{F}_q^n$. The entries of $e$ are also sampled deterministically from the output of a SHA-3 XOF with a small private random key. In the R-SDP formulation, the entries of $e$ are in the group $E \subseteq \mathbb{F}_q^\ast$. In the R-SDP(G) formulation, $e$ is in the subgroup $G = \langle \mathbf{a_1}, \dots, \mathbf{a_m} \rangle \subseteq E^n$.
 
 In this section, like in the CROSS specification \cite{cross_specs}, we adopt the R-SDP(G) formulation to present CROSS. This is done without loss of generality, as R-SDP(G) can be reduced to R-SDP in the case $\mathcal{G} = E$.
 
-The public key $pk$ for CROSS is a tuple $(H, s)$ where $H \in \mathbb{F}_q^{(n-k) \times n}$ is a parity-check matrix for a $[n,k]$-linear code $C$ and $s = e H^\intercal$ is a syndrome. The entries of $H$ are sampled deterministically from the output of a SHA-3 XOF with a small public random seed.
+The public key $pk$ for CROSS is a tuple $(H, s)$ where $H \in \mathbb{F}_q^{(n-k) \times n}$ is a randomized parity-check matrix for some $[n,k]$-linear code $C$ and $s = e H^\intercal$ is a syndrome. The entries of $H$ are sampled deterministically from the output of a SHA-3 XOF with a small public random seed.
 
 \subsection{CROSS-ID identification protocol}
 
