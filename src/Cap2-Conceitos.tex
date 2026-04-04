@@ -87,18 +87,23 @@ With these definitions, we can introduce the problems used in the construction o
 
 Let $g \in \mathbb{F}_q^\ast$. We say that $g$ has order $z$ if $z$ is the smallest natural exponent such that $g^z \equiv 1 \pmod{q}$. It can be proved that the powers $g, ..., g^z$ are all distinct.
 
-In the R-SDP problem, we are given the parity-check matrix $H$, a syndrome $s$ and a generator $g  \in \mathbb{F}_q^\ast$. Let $E = \{g,..., g^z\}^n \subset \mathbb{F}_q^n$, we must find an error vector $e \in E$ such that $\mathbf{s} = \mathbf{e}H^\intercal$.
+In the R-SDP problem, we are given the parity-check matrix $H$, a syndrome $s$ and a generator $g  \in \mathbb{F}_q^\ast$. Let $E = \{g,..., g^z\} \subset \mathbb{F}_q^\ast$, we must find an error vector $e \in E^n \subset F_q^n$ such that $\mathbf{s} = \mathbf{e}H^\intercal$.
 
-A vector $\mathbf{a} \in E^n$ can be represented in terms of the generator $g$ as $\mathbf{a} = (g^{\bar{a_1}, \dots, g^{\bar{a_n}}}$ denoted $g^{\bar{\mathbf{a}}}$. Given two vectors $\mathbf{a}, \mathbf{b} \in E^n$, their Hadamard (element-wise) product is $\mathbf{a} \odot \mathbf{b} = g^{\bar{\mathbf{a} + \mathbf{b}}}$ and the inverse of $\mathbf{a}$ is $\mathbf{a}^{-1} = g^{-\bar{\mathbf{a}}}$.
+Now, to introduce the R-SDP(G) problem, we explain how to construct a subgroup $\mathcal{G} \subset E^n$ with smaller vector representations of size $m < n$.
 
-Given $m \leq n$ and a set of vectors $\{\mathbf{a_1}, \dots, \mathbf{a_m}\} \in E^n$, let $\mathcal{G}$ be a subgroup of $E^n$ defined as
+Observe that the mapping $f: a \mapsto g^a$ from set $\mathbb{F}_z$ to set $E$ is injective. So, a vector $\mathbf{a} = (a_1, \dots, a_n) \in E^n$ can be uniquely mapped to $\bar{\mathbf{a}} = (\bar{a_1}, \dots, \bar{a_n}) \in F_z^n$ with $a_i = g^{\bar{a_i}}$ for each $i \in [1,n]$.
+
+This way, we can represent $\mathbf{a} \in E$ in terms of the generator $g$ as $\mathbf{a} = (g^{\bar{a_1}, \dots, g^{\bar{a_n}}}$ denoted $g^{\bar{\mathbf{a}}}$. Given two vectors $\mathbf{a}, \mathbf{b} \in E^n$, their Hadamard (element-wise) product is $\mathbf{a} \odot \mathbf{b} = g^{\bar{\mathbf{a} + \mathbf{b}}}$ and the inverse of $\mathbf{a}$ is $\mathbf{a}^{-1} = g^{-\bar{\mathbf{a}}}$.
+
+Observe that $(E^n, \odot)$ is a commutative group. Given $m \leq n$ and a set of vectors $\{\mathbf{a_1}, \dots, \mathbf{a_m}\} \in E^n$, we can define a subgroup $\mathcal{G}$ of $E^n$ as
 \[
-G = \langle \mathbf{a_1},...,\mathbf{a_m} \rangle = \left( \odot_{i=1}^m \mathbf{a_i}^{u_i} \enspace | \enspace u_i \in \mathbb{F}_z^\ast \right) \subseteq E
+\mathcal{G} = \left( \odot_{i=1}^m \mathbf{a_i}^{u_i} \enspace | \enspace u_i \in \mathbb{F}_z^\ast \right) \subseteq E
 \]
+where $\mathbf{a_i}^{u_i} = g^{u_i \cdot \bar{\mathbf{a_i}}} = \bigl(g^{u_i \cdot \bar{a_{i,1}}}, \dots, g^{u_i \cdot \bar{a_{i,n}}} \bigr)$ for all $i \in [1,m]$. We write $\mathcal{G} = \langle \mathbf{a_1},...,\mathbf{a_m} \rangle$ and call $\{\mathbf{a_1},...,\mathbf{a_m} \}$ the generating set for group set.
 
 In the R-SDP(G) problem, we are given the parity-check matrix $H$,a syndrome $s$, a generator $g  \in \mathbb{F}_q^\ast$ defining a subspace $E = \{g,..., g^z\}^n \subset \mathbb{F}_q^n$ and the generating set $\{a_1,...,a_m\}$ with $a_i \in E^n$ defining a group $\mathcal{G} = \langle a_1,...,a_m \rangle $. We must find an error vector $e \in \mathcal{G}$ such that $\mathbf{s} = \mathbf{e}H^\intercal$.
 
-The decisional versions of R-SDP and R-SGP(G) are proven to be NP-complete. While the security hypothesis of R-SDP is considered more robust than that of R-SDP(G), working with a proper subgroup allows for smaller vector representations of size $m < n$ providing smaller signatures and a smaller run time for $\texttt{KeyGen}$, $\texttt{Sign}$ and $\texttt{Verify}$ \cite{cross_specs}. For this reason, both variants are proposed in the specification for CROSS.
+Both R-SDP and R-SGP(G) are proven to be NP-hard. While the security hypothesis of R-SDP is considered more robust than that of R-SDP(G), working with a proper subgroup allows for smaller vector representations of size $m < n$ providing smaller signatures and a smaller run time for $\texttt{KeyGen}$, $\texttt{Sign}$ and $\texttt{Verify}$ \cite{cross_specs}. For this reason, the specification for CROSS proposes variants for both R-SDP and R-SDP(G).
 
 Let $\mu: G \in {F}_q^{k \times n} \mapsto G^\prime \in {F}_q^{k \times n}$ be a linear mapping on the space of generator matrices and let $Q: {F}_q^{n \times n}$ be corresponding matrix satisfying $\mu(G) = GQ$. We say that $\mu$ is a monomial mapping if its matrix $Q$ has exactly one non-zero element in each row and column.
 
@@ -122,7 +127,7 @@ In this chapter, we also present identification protocols. An identification pro
 
 We present a model to describe the general structure of a digital signature scheme. In the model, we have two players called Alice (the signer) and Bob (the verifier). The digital signature scheme is defined by a triplet of probabilistic polynomial-time algorithms $(\texttt{KeyGen}, \, \texttt{Sign}, \, \texttt{Verify})$.
 
-In the model, we introduce a security parameter $\lambda \in \mathbb{N}$ that quantifies the level of security for a particular instance of the signature scheme. Following, the NIST call for proposals \cite{NISTcriteria}, the candidates schemes in the standardization process (including CROSS and LESS) provide tunable parameter sets for $\lambda \in \{1, 3, 5\}$. This security level will determine the length of the public key $pk$ and the private key $sk$.
+In the model, we introduce a security parameter $\lambda \in \mathbb{N}$ that quantifies the level of security for a particular instance of the signature scheme. As we discussed in the introduction, following the NIST call for proposals \cite{NISTcriteria}, digital signature candidate schemes provide tunable parameter sets for $\lambda \in \{1, 3, 5\}$. This security level will determine the length of the public key $pk$ and the private key $sk$.
 
 \begin{enumerate}[label=(\alph*)]
     \item $\texttt{KeyGen}(\lambda)$: the probabilistic key generation algorithm is run by the signer Alice. It outputs a pair of keys $(sk, pk)$. The key $pk$ is the public verification key, which is distributed openly, and $sk$ is the private signing key, which Alice must keep secret.
@@ -319,7 +324,7 @@ In the setup for the proof, we suppose that both Alice and Bob are given the par
 
 \begin{algorithm}[H]
     \caption{Prover.\texttt{CommitGen} for the Schnorr Identification Protocol}
-    \textbf{Input}: primes $p$, $q$
+    \textbf{Input}: primes $p$, $q$ \\
     \textbf{Output}: random seed $u \in [1, q-1]$, commitment $\mathrm{cmt} \in \mathbb{Z}_x^\ast$ \\
 
     $u \xleftarrow{\$} [1, q-1]$\;
@@ -412,43 +417,29 @@ Let $m \in \mathcal{M}$ be a message in some message space $\mathcal{M}$ and let
 
 \section{CROSS}
 
-In this section, we start with a practical overview of CROSS's variants and their respective different parameter sets. Then we focus on the construction of the scheme, first we present the CROSS-ID zero-knowledge identification protocol, and then we apply the Fiat-Shamir transform to derive the CROSS signature scheme.
+The private key $sk$ for CROSS is an error vector $\mathbf{e} \in \mathbb{F}_q^n$. To be more precise, in the R-SDP formulation, we have $\mathbf{e} \in E^n = \{g, \dots, g^z\}^n$ and, in the R-SDP(G) formulation, we have $\mathbf{e} \in \mathcal{G} = \langle \mathbf{a_1}, \dots, \mathbf{a_m}$. The entries of $\mathbf{e}$ are also sampled deterministically from the output of a SHA-3 XOF with a small private random key.
 
-As we discussed, if Bob (the verifier) finds the soundness error $\epsilon$ of a ZK proof too high, he can reduce the soundness error to $\epsilon^t$ by perfoming $t \in mathbb{N}$ iterations of the ZK proof procedure. In the context of CROSS, this means the scheme uses commitment and challenge vectors $\mathbf{\mathrm{cmt}} = (\mathrm{cmt}_1, \dots, \mathrm{cmt}_t)$ and $\mathbf{\mathrm{chall}} = (\mathrm{chall}_1, \dots, \mathrm{chall}_t)$. For this reason, the CROSS specification defines three different optimization corners for both variants, R-SDP and R-SDP(G), of CROSS:
+To sample a vector $\mathbf{e} \in E^n$, the SHA-3 XOF is used to sample coefficientes $\bar{e_1}, \dots, \bar{e_n} \in \mathbb{F}_z$ and then we set $\mathbf{e} = (g^{e_1}, \dots, g^{e_n})$. Now, in the R-SDP(G) formulation, to sample $\mathbf{e} \in \mathcal{G} = \langle \mathbf{a_1}, \dots, \mathbf{a_m} \rangle$, the SHA-3 XOF is used to sample coefficients $u_1, \dots, u_m \in \mathbb{F}_z$ and then we set $\mathbf{e} = \odot_{i=1}^m \mathbf{a_i}^{u_i} = \odot_{i=1}^m g^{u_i \cdot \bar{\mathbf{a_i}}}$.
+
+The public key $pk$ for CROSS is a tuple $(H, s)$ where $H \in \mathbb{F}_q^{(n-k) \times n}$ is a randomized parity-check matrix for some $[n,k]$-linear code $C$ and $s = e H^\intercal$ is a syndrome. The entries of $H$ are sampled deterministically from the output of a SHA-3 XOF with a small public random seed.
+
+In this section, like in the CROSS specification \cite{cross_specs}, we adopt the R-SDP(G) formulation to present CROSS. This is done without loss of generality, as R-SDP(G) can be reduced to R-SDP in the case $\mathcal{G} = E$.
+
+\subsection{CROSS-ID identification protocol}
+
+Unlike the ZK-ID Schnorr protocol we discussed, where 3 messages $\mathrm{cmt}$, $\mathrm{chall}$ and $\mathrm{rsp}$ are sent, in the CROSS-ID protocol a total of 5 messages are exchanged. For this reason, it is called a 5-pass protocol. The ordered set of messages $T = (\mathrm{cmt}, \mathrm{chall}_1, \mathrm{rsp}_1, \mathrm{chall}_2, \mathrm{rsp}_2)$ is called the transcript of the protocol.
+
+
+\subsection{CROSS digital signature}
+
+\subsection{Parameter sets and optimization corners}
+
+As we discussed, if Bob (the verifier) finds the soundness error $\epsilon$ of a ZK proof too high, he can reduce the soundness error to $\epsilon^t$ by perfoming $t \in \mathbb{N}$ iterations of the ZK proof procedure. In the context of CROSS, this means the scheme uses commitment and challenge vectors $\mathbf{\mathrm{cmt}} = (\mathrm{cmt}_1, \dots, \mathrm{cmt}_t)$ and $\mathbf{\mathrm{chall}} = (\mathrm{chall}_1, \dots, \mathrm{chall}_t)$. Furthermore, the CROSS specification defines three different optimization corners for both variants, R-SDP and R-SDP(G), of CROSS:
 \begin{enumerate}[label=(\alph*)]
     \item \textbf{CROSS-fast}: small values of $t$ to reduce the signature and verification times.
     \item \textbf{CROSS-small}: large values of $t$ to reduce signature sizes (in bytes).
     \item \textbf{CROSS-balanced}: moderate values of $t$ to offer a trade-off between the fast and small variants.
 \end{enumerate}
-
-In table \ref{tab:cross_parameters}, we present the parameters defined each CROSS variant and optimization corner at NIST security levels $\lambda \in \{1, 3, 5\}$.
-
-\begin{table}[h!]
-    \centering
-    \caption{Parameter sets defined for the CROSS signature scheme}
-    \renewcommand{\arraystretch}{1.3}
-    \setlength{\tabcolsep}{10pt}
-    \rowcolors{2}{gray!5}{white}
-    \resizebox{0.99\textwidth}{!}{
-    \begin{tabular}{c}
-        \hline
-        TODO \\
-        \hline
-    \end{tabular}
-    \label{tab:cross_parameters}}
-    \par\vspace{0.1cm}
-    {\footnotesize \raggedright Source: the author\par}
-\end{table}
-
-The private key $sk$ for CROSS is an error vector $e \in \mathbb{F}_q^n$. The entries of $e$ are also sampled deterministically from the output of a SHA-3 XOF with a small private random key. In the R-SDP formulation, the entries of $e$ are in the group $E \subseteq \mathbb{F}_q^\ast$. In the R-SDP(G) formulation, $e$ is in the subgroup $G = \langle \mathbf{a_1}, \dots, \mathbf{a_m} \rangle \subseteq E^n$.
-
-In this section, like in the CROSS specification \cite{cross_specs}, we adopt the R-SDP(G) formulation to present CROSS. This is done without loss of generality, as R-SDP(G) can be reduced to R-SDP in the case $\mathcal{G} = E$.
-
-The public key $pk$ for CROSS is a tuple $(H, s)$ where $H \in \mathbb{F}_q^{(n-k) \times n}$ is a randomized parity-check matrix for some $[n,k]$-linear code $C$ and $s = e H^\intercal$ is a syndrome. The entries of $H$ are sampled deterministically from the output of a SHA-3 XOF with a small public random seed.
-
-\subsection{CROSS-ID identification protocol}
-
-\subsection{CROSS digital signature}
 
 
 \section{LESS}
@@ -540,7 +531,7 @@ Now, we can compute the mapping $f^{-1}$ using the lanes and planes of $A$,
 
 We define the round function, for a given state array $A$ and a round index $i_r$, by composition of the step mappings $Rnd = \iota \circ \chi \circ \pi \circ \rho \circ \theta$. Like the round function, each of the five step mapping ($\theta$, $\rho$, $\pi$, $\chi$ and $\iota$) takes the array of bits $A$ representation of the state as input and returns an updated array of bits $A^\prime$ as output.
 
-To simplify the notation here, we set $A[i,j] = Lane(i,j)$ and set intermediate array variables $B[x, y]$, $C[x]$ and $D[x]$. As for the logical operators used,  $\oplus$ denotes the bitwise exclusive or, and ROT$(W,r)$ denotes the bitwise cyclic shift operation, moving the bit at position $i$ into position $i + r \pmod{w}$. The constants $r[x,y]$ and $RC[i_r]$ are implemented as hardcoded values and are presented here in figure \ref{fig:cte}.
+To simplify the notation here, we set $A[i,j] = Lane(i,j)$ and set intermediate array variables $B[x, y]$, $C[x]$ and $D[x]$. As for the logical operators used,  $\oplus$ denotes the bitwise exclusive or, and ROT$(W,r)$ denotes the bitwise cyclic shift operation, moving the bit at position $i$ into position $i + r \pmod{w}$. The constants $r[x,y]$ and $RC[i_r]$ are implemented as hardcoded values and are presented here in Figure \ref{fig:cte}.
 
 \begin{algorithm}[H]
     \caption{Round function $Rnd(A, i_r)$}
@@ -576,7 +567,7 @@ To simplify the notation here, we set $A[i,j] = Lane(i,j)$ and set intermediate 
 
 \begin{figure}[h!]
     \centering
-    \caption{Hardcoded constant values}
+    \caption{Hardcoded constant values for the Keccak Round function}
     \begin{subfigure}[t]{0.48\textwidth}
         \centering
         \includegraphics[width=.9\textwidth]{images/r_cte.png}
@@ -714,7 +705,7 @@ And they cover three different hardware architectures with different area-speed 
     \item \textbf{Low-area coprocessor}: in this architecture, the Keccak core uses system memory instead of using dedicated registers. This design decisions aims to minimize area usage on silicon for applications like smart cards or wireless sensors, where area consumption is critical. This architecture also has the lowest speed, with a single round of a Keccak-$f$ permutation requiring 375 clock cycles.
 \end{enumerate}
 
-For the sake of simplicity, we choose to work with the Keccak team's high speed core. In figure \ref{fig:high_speed_core}, we can see the hardware architecture for the Keccak team's high-speed core implementation.
+For the sake of simplicity, we choose to work with the Keccak team's high speed core. In Figure \ref{fig:high_speed_core}, we can see the hardware architecture for the Keccak team's high-speed core implementation.
 
 \begin{figure}[h!]
     \centering
@@ -782,7 +773,7 @@ It also takes multiple clock cycles to concatenate input strings into a full blo
     {\footnotesize \raggedright Source: the author\par}
 \end{figure}
 
-In order to drive the high-speed core in our design, we need to analyze its top level entity (figure \ref{fig:top_level_high_speed_core}).
+In order to drive the high-speed core in our design, we need to analyze its top level entity, shown in Figure \ref{fig:top_level_high_speed_core}.
 
 First, the \texttt{start} signal acts as a synchronous trigger to clear the internal state register and reset the round counter. Once initialized, the core enters a waiting phase, where it monitors the \texttt{din\_valid} input. As long as the \texttt{buffer\_full} status signal remains unactive, the core can keep writing 64-bit words onto the \texttt{din} bus. The input signal \texttt{last\_block} signals that the CPU has sent the last input word, if necessary this activates the padding rule.
 
