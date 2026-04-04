@@ -57,7 +57,7 @@ The transition to post-quantum cryptography is a highly relevant engineering cha
 
 The field of Post-Quantum Cryptography (PQC) studies the devolpment of cryptosystems, implemented on a classical computer infrastructure, secure against attacks by both classical and quantum computers. In response to advances in PQC research, the NIST initiated a standardization process for post-quantum cryptographic algorithms in December 2016 \cite{nist_timeline}. The standardization process is a competition, encouraging researches all over the world to submit proposals for two classes of asymetric cryptographic schemes: Key Encapsulation Mechanisms (KEMs) and Digital Signature Algorithms (DSAs).
 
-The initial round of submissions finished in November 2017, but in 2022 the process reopened for submissions to diversify the candidates for digital signature schemes. Based on the initial submissions, several standards have already been announced. In August 2024, the NIST released standards for three PQC algorithms:  CRYSTALS-Kyber (renamed as ML-KEM), CRYSTALS-Dilithium (renamed as ML-DSA) and SPHINCS+ (renamed as SLH-DSA). The algorithms FALCON and HQC have also been selected and their standards will be released soon.
+The initial round of submissions finished in November 2017, but in 2022 the process reopened for submissions to diversify the candidates for digital signature schemes. Based on the initial submissions, several standards have already been announced. In August 2024, the NIST released standards for three PQC algorithms:  CRYSTALS-Kyber (renamed as ML-KEM \cite{fipsMLKEM}), CRYSTALS-Dilithium (renamed as ML-DSA \cite{fipsMLDSA}) and SPHINCS+ (renamed as SLH-DSA \cite{fipsSLHDSA}). The algorithms FALCON and HQC have also been selected and their standards will be released soon.
 
 \begin{figure}[h!]
     \centering
@@ -347,5 +347,3 @@ The rest of this document is organized as follows:
     \item Chapter 5 starts by presenting the hardware architecture designed based on the project requirements, and then focuses on detailing the project's implementation phase. \textcolor{red}{escrever mais sobre a implementação no futuro}
     \item chapter 6 \textcolor{red}{escrever no futuro}
 \end{enumerate}
-
-I wish you a pleasant reading.
