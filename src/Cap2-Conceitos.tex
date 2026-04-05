@@ -286,9 +286,6 @@ The message chart for the ZK Proof of Quadratic Reciprocity is shown in Figure \
         };
 
         % MOVE 1: COMMITMENT
-        %\node[anchor=east] at (-0.2,-2) [protocolstep] {
-        %    $(u, \mathrm{cmt}) \xleftarrow{\$} \texttt{CommitGen}(x, w)$
-        %};
         \node[anchor=east, protocolstep] at (-0.2, -2) (commitment) {
             $u \xleftarrow{\$} \mathbb{Z}_x^\ast$\\
             $\mathrm{cmt} \gets u^2 \pmod{x}$
@@ -302,9 +299,6 @@ The message chart for the ZK Proof of Quadratic Reciprocity is shown in Figure \
         \draw[->] (6,-3.6) -- (0,-3.6) node[midway,above,font=\small] {$\mathrm{chall}$};
 
         % MOVE 3: RESPONSE
-        %\node[anchor=east] at (-0.2,-4.6) [protocolstep] {
-        %    $\mathrm{rsp} \gets \texttt{Respond}(x, w, u, \mathrm{cmt}, \mathrm{chall})$
-        %};
         \node[anchor=east, protocolstep] at (-0.2,-4.6) (respond) {
             \textbf{If} $\mathrm{chall} = 0$ \textbf{then} \\
                 $\quad \mathrm{rsp} \gets u \pmod{x}$\\
@@ -351,34 +345,62 @@ We recall that $\alpha \in \mathbb{Z}_p$ has order $q$ if $q$ is the smallest na
 
 The security of the proof relies on the one-way property of the function $w \mapsto w^u \pmod{p}$ where $u \in [1, q-1]$, in other words, we rely on the fact that discrete logarithms modulo $p$ are difficult to compute.
 
-In the setup for the proof, we suppose that both Alice and Bob are given the parameters $(p,q,\alpha,\lambda,h)$ and the public key $pk$ and Alice posesses the secret $sk$. The algorithm for the ZK proof follows the three-step $\Sigma$-protocol structure, with an integer challenge $\mathrm{chall} \in \mathcal{C} = [0, 2^\lambda-1]$ and the following triplet of functions:
+In the setup for the proof, we suppose that both Alice and Bob are given the parameters $(p,q,\alpha,\lambda,h)$ and the public key $pk$ and Alice posesses the secret $sk$.
 
-\begin{algorithm}[H]
-    \caption{Prover.\texttt{CommitGen} for the Schnorr Identification Protocol}
-    \textbf{Input}: primes $p$, $q$ \\
-    \textbf{Output}: random seed $u \in [1, q-1]$, commitment $\mathrm{cmt} \in \mathbb{Z}_x^\ast$ \\
+The message chart for the Schnorr Identification Protocol is shown in Figure \ref{fig:ZK_SchnorrID}. The algorithm for the ZK proof follows the 3-pass $\Sigma$-protocol structure, with an integer challenge $\mathrm{chall} \in \mathcal{C} = [0, 2^\lambda-1]$.
 
-    $u \xleftarrow{\$} [1, q-1]$\;
-    $\mathrm{cmt} \gets \alpha^u \pmod{p}$\;
-    \textbf{return} $(u, \mathrm{cmt})$\;
-\end{algorithm}
+\begin{figure}[h!]
+    \centering
+    \caption{Message chart for the Schnorr Identification Protocol}
+    \begin{tikzpicture}[
+            >=stealth,
+            thick,
+            protocolstep/.style={align=left, font=\small},
+            participant/.style={align=center}
+        ]
 
-\begin{algorithm}[H]
-    \caption{Prover.\texttt{Respond} for the Schnorr Identification Protocol}
-    \textbf{Input}: $p$, $u$, $sk$, challenge $\mathrm{chall} \in [0, 2^\lambda-1]$ \\
-    \textbf{Output}: response $\mathrm{rsp} \in \mathbb{Z}_p$ \\
+        % Participants
+        \node (prover) at (0,0) [participant] {
+            \textbf{Prover} ($\mathcal{P}$) \\
+            \includegraphics[width=1.1cm]{images/alice.png} \\
+            Holds secret key $sk$
+        };
+        \node (verifier) at (6,0) [participant] {
+            \textbf{Verifier} ($\mathcal{V}$) \\
+            \includegraphics[width=1.1cm]{images/bob.png} \\
+            Holds public key $pk$
+        };
 
-    $\mathrm{rsp} \gets u + sk \cdot \mathrm{chall} \pmod{p}$\;
-    \textbf{return} $rsp$\;
-\end{algorithm}
+        % MOVE 1: COMMITMENT
+        \node[anchor=east, protocolstep] at (-0.2, -2) (commitment) {
+            $u \xleftarrow{\$} [1, q-1]$ \\
+            $\mathrm{cmt} \gets \alpha^u \pmod{p}$
+        };
+        \draw[->] (0,-2.3) -- (6,-2.3) node[midway,above,font=\small] {$\mathrm{cmt}$};
 
-\begin{algorithm}[H]
-    \caption{Verifier.\texttt{Verify} for the Schnorr Identification Protocol}
-    \textbf{Input}: $p$, $\alpha$, $\mathrm{cmt}$, $\mathrm{chall}$, $\mathrm{rsp}$ \\
-    \textbf{Output}: $1$ if the proof is accepted, $0$ otherwise \\
+        % MOVE 2: CHALLENGE
+        \node[anchor=west] at (6.2,-3.3) [protocolstep] {
+            $\mathrm{chall} \xleftarrow{\$} [0, 2^\lambda-1]$
+        };
+        \draw[->] (6,-3.6) -- (0,-3.6) node[midway,above,font=\small] {$\mathrm{chall}$};
 
-    \textbf{return} $1$ if $\mathrm{cmt} \equiv \alpha^{\mathrm{rsp}} \cdot pk^{\mathrm{chall}} \pmod{p}$ else $0$\;
-\end{algorithm}
+        % MOVE 3: RESPONSE
+        \node[anchor=east, protocolstep] at (-0.2,-4.6) (respond) {
+            $\mathrm{rsp} \gets u + sk \cdot \mathrm{chall} \pmod{p}$
+        };
+        \draw[->] (0,-4.9) -- (6,-4.9) node[midway,above,font=\small] {$\mathrm{rsp}$};
+
+        % VERIFICATION
+        \node[anchor=west, protocolstep] at (6.2,-5.8) (verify) {
+            Accept proof \\
+            $\quad \iff \mathrm{cmt} \equiv \alpha^{\mathrm{rsp}} \cdot pk^{\mathrm{chall}} \pmod{p}$
+        };
+
+    \end{tikzpicture}
+    \label{fig:ZK_SchnorrID}
+    \par\vspace{0.01cm} % Adds a small gap before the source
+    {\footnotesize \raggedright Source: the author\par}
+\end{figure}
 
 Observe that $\alpha^{\mathrm{rsp}} \cdot pk^{\mathrm{chall}} \equiv (\alpha^u \cdot \alpha^{sk \cdot \mathrm{chall}}) (\alpha^{-sk})^{\mathrm{chall}} \equiv \alpha^u \equiv \mathrm{cmt} \pmod{p}$, so the scheme satifies the completeness property.
 
