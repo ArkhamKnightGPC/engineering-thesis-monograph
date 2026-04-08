@@ -102,9 +102,9 @@ Observe that $(E^n, \odot)$ is a commutative group. Given $m \leq n$ and a set o
 \]
 where $\mathbf{a_i}^{u_i} = g^{u_i \cdot \bar{\mathbf{a_i}}} = \bigl(g^{u_i \cdot \bar{a_{i,1}}}, \dots, g^{u_i \cdot \bar{a_{i,n}}} \bigr)$ for all $i \in [1,m]$. We write $\mathcal{G} = \langle \mathbf{a_1},...,\mathbf{a_m} \rangle$ and call $\{\mathbf{a_1},...,\mathbf{a_m} \}$ the generating set for group set.
 
-Let matrix $\bar{\mathbf{M}} = (\bar{a_{i,j}}) \in \mathbb{F}_z^{m \times n}$ be the matrix of exponents of $g$ composing the generating set for group $\mathcal{G}$. Observe that $\mathbf{a_i}^{u_i} = g^{u_i \cdot \bar{\mathbf{a_i}}} = g^{\mathbf{u} \cdot \bar{\mathbf{M}}}$ where vector $\mathbf{u} = (u_1, \dots, u_m) \in \mathbb{F}_z^m$.
+Let matrix $\bar{M} = (\bar{a_{i,j}}) \in \mathbb{F}_z^{m \times n}$ be the matrix of exponents of $g$ composing the generating set for group $\mathcal{G}$. Observe that $\mathbf{a_i}^{u_i} = g^{u_i \cdot \bar{\mathbf{a_i}}} = g^{\mathbf{u} \cdot \bar{M}}$ where vector $\mathbf{u} = (u_1, \dots, u_m) \in \mathbb{F}_z^m$.
 
-In the R-SDP(G) problem, we are given the parity-check matrix $H$,a syndrome $s$, a generator $g  \in \mathbb{F}_q^\ast$ defining a subspace $E = \{g,..., g^z\}^n \subset \mathbb{F}_q^n$ and a matrix $\bar{\mathbf{M}} = (\bar{a_{i,j}}) \in \mathbb{F}_q^{m \times n}$ built over the entries of the generating set $\{a_1,...,a_m\}$ with $a_i \in E^n$ defining a group $\mathcal{G} = \langle a_1,...,a_m \rangle $. We must find an error vector $e \in \mathcal{G}$ such that $\mathbf{s} = \mathbf{e}H^\intercal$.
+In the R-SDP(G) problem, we are given the parity-check matrix $H$,a syndrome $s$, a generator $g  \in \mathbb{F}_q^\ast$ defining a subspace $E = \{g,..., g^z\}^n \subset \mathbb{F}_q^n$ and a matrix $\bar{M} = (\bar{a_{i,j}}) \in \mathbb{F}_q^{m \times n}$ built over the entries of the generating set $\{a_1,...,a_m\}$ with $a_i \in E^n$ defining a group $\mathcal{G} = \langle a_1,...,a_m \rangle $. We must find an error vector $e \in \mathcal{G}$ such that $\mathbf{s} = \mathbf{e}H^\intercal$.
 
 Both R-SDP and R-SDP(G) are proven to be NP-hard. While the security hypothesis of R-SDP is considered more robust than that of R-SDP(G), working with a proper subgroup allows for smaller vector representations of size $m < n$ providing smaller signatures and a smaller run time for $\texttt{KeyGen}$, $\texttt{Sign}$ and $\texttt{Verify}$ \cite{cross_specs}. For this reason, the specification for CROSS proposes variants for both R-SDP and R-SDP(G).
 
@@ -411,20 +411,20 @@ This means Bob will accept the falsified proof with probability $\epsilon = \fra
 
 The Fiat-Shamir transform, introduced in a paper by Amos Fiat and Adi Shamir \cite{FiatShamir}, is a heuristic technique that converts an interactive ZK-ID protocol into a non-interactive digital signature scheme. To construct to a digital signature scheme we need to transform the interactive $\Sigma$-protocol in a ZK-ID protocol into a non-interactive $\texttt{Sign}$ algorithm with a signature that is both message-dependent and prover-dependant.
 
-It is important to note that the verifier's role in the ZK-ID protocol is important, but passive. The random challenge $\mathrm{chall}$ contains no information, but its unpredictability prevents cheating by a malicious third party that is forced to send the commitment $\mathrm{cmt}$ without any knowledge of the challenge $\mathrm{chall}$. In the Fiat-Shamir transform we replace Bob's verifier role by a function $\text{Hash}: (\mathrm{cmt}, msg) \mapsto \mathrm{chall} \in \mathcal{C}$ called a random oracle. A random oracle is a function with a random response for every query, this is a formal abstraction to represent an idealised cryptographic hash function. The security of the signature scheme relies on the one-way property of the random oracle.
+It is important to note that the verifier's role in the ZK-ID protocol is important, but passive. The random challenge $\mathrm{chall}$ contains no information, but its unpredictability prevents cheating by a malicious third party that is forced to send the commitment $\mathrm{cmt}$ without any knowledge of the challenge $\mathrm{chall}$. In the Fiat-Shamir transform we replace Bob's verifier role by a function $\mathrm{Hash}: (\mathrm{cmt}, msg) \mapsto \mathrm{chall} \in \mathcal{C}$ called a random oracle. A random oracle is a function with a random response for every query, this is a formal abstraction to represent an idealised cryptographic hash function. The security of the signature scheme relies on the one-way property of the random oracle.
 
 After computing $(sk,pk) \xleftarrow{\$} KeyGen(\lambda)$, the structure of the new $\texttt{Sign}$ algorithm for a message $msg$ is the following:
 
 \begin{itemize}
     \item the prover Alice computes $(u, \mathrm{cmt})$;
-    \item then generates a random challenge $\mathrm{chall} = \text{Hash}(\mathrm{cmt}, msg)$;
+    \item then generates a random challenge $\mathrm{chall} = \mathrm{Hash}(\mathrm{cmt}, msg)$;
     \item computes the response $\mathrm{rsp}$;
     \item and returns a signature $\mathrm{sgn} = (\mathrm{cmt}, \mathrm{rsp})$.
 \end{itemize}
 
 Observe that in this setup, the value of the challenge $\mathrm{chall}$ remains completely unpredictable to Alice when computing the value of the commitment $\mathrm{cmt}$.
 
-Also, observe that the signature $\mathrm{sgn}$ contains the pair $(\mathrm{cmt}, rsp)$ because in order to verify this proof, Bob will need the commitment $\mathrm{cmt}$ to independently generate the random challenge $\mathrm{chall} = \text{Hash}(\mathrm{cmt}, msg)$ using the same function $H$ and check that the response $\mathrm{rsp}$ satisfies the verification equations defined in the underlying identification protocol.
+Also, observe that the signature $\mathrm{sgn}$ contains the pair $(\mathrm{cmt}, rsp)$ because in order to verify this proof, Bob will need the commitment $\mathrm{cmt}$ to independently generate the random challenge $\mathrm{chall} = \mathrm{Hash}(\mathrm{cmt}, msg)$ using the same function $H$ and check that the response $\mathrm{rsp}$ satisfies the verification equations defined in the underlying identification protocol.
 
 %\subsubsection{Example: Schnorr Signature Scheme}
 
@@ -450,7 +450,7 @@ Let $m \in \mathcal{M}$ be a message in some message space $\mathcal{M}$ and let
     $u \xleftarrow{\$} [1, q-1]$\;
     $\mathrm{cmt} \gets \alpha^u \pmod{p}$\;
 
-    $\mathrm{chall} \gets \text{Hash}(\mathrm{cmt}, msg)$\;
+    $\mathrm{chall} \gets \mathrm{Hash}(\mathrm{cmt}, msg)$\;
 
     $\mathrm{rsp} \gets u + sk \cdot \mathrm{chall} \pmod{p}$\;
     \textbf{return} $\mathrm{sgn} \gets (\mathrm{cmt}, \mathrm{rsp})$\;
@@ -461,7 +461,7 @@ Let $m \in \mathcal{M}$ be a message in some message space $\mathcal{M}$ and let
     \textbf{Input}: $p$, $\alpha$, $pk$, $msg$, $\mathrm{sgn} = (\mathrm{cmt}, \mathrm{rsp})$ \\
     \textbf{Output}: $1$ if the signature is accepted, $0$ otherwise \\
 
-    $\mathrm{chall} \gets \text{Hash}(\mathrm{cmt}, msg)$\;
+    $\mathrm{chall} \gets \mathrm{Hash}(\mathrm{cmt}, msg)$\;
     \textbf{return} $1$ if $\mathrm{cmt} \equiv \alpha^{\mathrm{rsp}} \cdot pk^{\mathrm{chall}} \pmod{p}$ else $0$\;
 \end{algorithm}
 
@@ -469,13 +469,15 @@ Let $m \in \mathcal{M}$ be a message in some message space $\mathcal{M}$ and let
 
 Let $p \in \mathbb{N}$ be a prime number and $g \in \mathbb{F}_q$ be a generator of order $z | p-1$. The parameters $n,k \in \mathbb{N}$ used to sample a random $[n,k]$-linear code $C$ are also fixed.
 
-The private key $sk$ for CROSS is an error vector $\mathbf{e} \in \mathbb{F}_p^n$. To be more precise, in the R-SDP formulation, we have $\mathbf{e} \in E^n = \{g, \dots, g^z\}^n$ and, in the R-SDP(G) formulation, we have $\mathbf{e} \in \mathcal{G} = \langle \mathbf{a_1}, \dots, \mathbf{a_m}$. The entries of $\mathbf{e}$ are sampled deterministically from the output of a SHA-3 XOF with a small private random key.
+The private key $sk$ for CROSS is an error vector $\mathbf{e} \in \mathbb{F}_p^n$. To be more precise, in the R-SDP formulation, we have $\mathbf{e} \in E^n = \{g, \dots, g^z\}^n$ and, in the R-SDP(G) formulation, we have $\mathbf{e} \in \mathcal{G} = \langle \mathbf{a_1}, \dots, \mathbf{a_m} \rangle$. The entries of $\mathbf{e}$ are sampled deterministically from the output of a SHA-3 XOF with a small private random key.
 
-To sample a vector $\mathbf{e} \in E^n$, the SHA-3 XOF is used to sample coefficientes $\bar{e_1}, \dots, \bar{e_n} \in \mathbb{F}_z$ and then we set $\mathbf{e} = (g^{e_1}, \dots, g^{e_n})$. Now, in the R-SDP(G) formulation, to sample $\mathbf{e} \in \mathcal{G} = \langle \mathbf{a_1}, \dots, \mathbf{a_m} \rangle$, the SHA-3 XOF is used to sample a vector $\mathbf{u} = (u_1, \dots, u_m) \in \mathbb{F}_z^m$ and then we set $\mathbf{e} = \odot_{i=1}^m \mathbf{a_i}^{u_i} = \odot_{i=1}^m g^{u_i \cdot \bar{\mathbf{a_i}}} = g^{\mathbf{u} \cdot \bar{\mathbf{M}}}$.
+To sample a vector $\mathbf{e} \in E^n$, the SHA-3 XOF is used to sample coefficientes $\bar{e_1}, \dots, \bar{e_n} \in \mathbb{F}_z$ and then we set $\mathbf{e} = (g^{e_1}, \dots, g^{e_n})$. Now, in the R-SDP(G) formulation, to sample $\mathbf{e} \in \mathcal{G} = \langle \mathbf{a_1}, \dots, \mathbf{a_m} \rangle$, the SHA-3 XOF is used to sample a vector $\mathbf{u} = (u_1, \dots, u_m) \in \mathbb{F}_z^m$ and then we set $\mathbf{e} = \odot_{i=1}^m \mathbf{a_i}^{u_i} = \odot_{i=1}^m g^{u_i \cdot \bar{\mathbf{a_i}}} = g^{\mathbf{u} \cdot \bar{M}}$.
+
+To simplify notation of these sampling procedures, we establish the notation $(a, b) \gets XOF_{\mathrm{seed}}(\mathcal{A}, \mathcal{B})$ to denote the sequential deterministic sampling of objects $a \in \mathcal{A}$ and $b \in \mathcal{B}$ using an underlying SHA3-XOF.
 
 The public key $pk$ for CROSS is a tuple $(H, \mathbf{s})$ where $H \in \mathbb{F}_p^{(n-k) \times n}$ is a randomized parity-check matrix for some $[n,k]$-linear code $C$ and $\mathbf{s} = \mathbf{e} H^\intercal \in \mathbb{F}_p^{n-k}$ is a syndrome. The entries of $H$ are sampled deterministically from the output of a SHA-3 XOF with a small public random seed.
 
-In this section, like in the CROSS specification \cite{cross_specs}, we adopt the R-SDP(G) formulation to present CROSS. This is done without loss of generality, as R-SDP(G) can be reduced to R-SDP by considering $\mathcal{G} = E \implies m = n$ and $\bar{\mathbf{M}} = \mathbf{I}_n$.
+In this section, like in the CROSS specification \cite{cross_specs}, we adopt the R-SDP(G) formulation to present CROSS. This is done without loss of generality, as R-SDP(G) can be reduced to R-SDP by considering $\mathcal{G} = E \implies m = n$ and $\bar{M} = \mathbf{I}_n$.
 
 \subsection{CROSS-ID identification protocol}
 
@@ -487,12 +489,49 @@ where each message in the transcript is a vector os size $t$. This is done to re
 
 Without loss of generality, we present the algorithm with $t=1$ to simplify notation.
 
-\begin{itemize}[label=(\alph*)]
-    \item \textbf{Commitment}: the commitment object is a pair $\mathrm{cmt} = (\mathrm{cmt}_0, \mathrm{cmt}_1)$.
-    \item \textbf{First challenge and response}: the first challenge sample by the verifier is $\mathrm{chall}_1 \xleftarrow{\$} \mathbb{F}_p$.
-    \item \textbf{Second challenge and response}: the second challenge sample by the verifier is $\mathrm{chall}_2 \xleftarrow{\$} \{0, 1\}$.
-    \item \textbf{Verify}:
-\end{itemize}
+\begin{enumerate}[label=(\alph*)]
+    \item \textbf{Commitment}: The commitment object is a pair $\mathrm{cmt} = (\mathrm{cmt}_0, \mathrm{cmt}_1)$. First, the prover samples $\mathbf{e}^\prime \in \mathcal{G}$ and $\mathbf{u}^\prime \in \mathbb{F}_p^n$ from the output of a SHA-3 XOF using a random seed $\mathrm{seed}$ and computes vector $\mathbf{v} = \mathbf{e} \odot (\mathbf{e}^\prime)^{-1}$. Observe that $\mathbf{e} = \mathbf{v} \odot \mathbf{e}^\prime$, we also define $\mathbf{u} = \mathbf{v} \odot \mathbf{u}^\prime$. The commitments are defined as:
+    \begin{align*}
+        \begin{cases}
+            \mathrm{cmt}_0 &= \mathrm{Hash}\bigl( (\mathbf{v} \odot \mathbf{u}^\prime)H^\intercal \parallel \mathbf{v} \bigr) \\
+            \mathrm{cmt}_1 &= \mathrm{Hash}(\mathbf{u}^\prime \parallel \mathbf{e}^\prime)
+        \end{cases}
+    \end{align*}
+
+    \item \textbf{First challenge and response}: The first challenge sampled by the verifier is $\mathrm{chall}_1 \in \mathbb{F}_p$. The prover then computes:
+    \begin{align*}
+    \mathbf{y} &= \mathbf{u}^\prime + \mathrm{chall}_1 \cdot \mathbf{e}^\prime \\
+    &= \mathbf{v}^{-1} \odot \mathbf{u} + \mathrm{chall}_1 \cdot (\mathbf{v}^{-1} \odot \mathbf{e}) \\
+    &= \mathbf{v}^{-1}\bigl(\mathbf{u} + \mathrm{chall}_1 \cdot \mathbf{e}\bigr)
+    \end{align*}
+    and sends $\mathrm{rsp}_1 = \mathrm{Hash}(\mathbf{y})$ to the verifier.
+
+    \item \textbf{Second challenge and response}: The second challenge sampled by the verifier is $\mathrm{chall}_2 \in \{0, 1\}$. If $\mathrm{chall}_2 = 0$, the prover sends $\mathrm{rsp}_2 = (\mathbf{y}, \mathbf{v})$ to the verifier in order to verify $\mathrm{cmt}_0$. And if $\mathrm{chall}_2 = 1$, the prover sends $\mathrm{rsp}_2 = \mathrm{seed}$ to the verifier in order to verify $\mathrm{cmt}_1$.
+
+    \item \textbf{Verify}: If $\mathrm{chall}_2 = 0$, the verifier can independently compute
+    \begin{align*}
+        \mathrm{verify}_0 &= \mathbf{v} \odot \bigl( (\mathbf{v} \odot \mathbf{y}) \cdot H^\intercal - \mathrm{chall}_1 \cdot s \bigr)\\
+        &= \mathbf{v} \odot \bigl( (\mathbf{u} + \mathrm{chall}_1 \cdot e) \cdot H^\intercal - \mathrm{chall}_1 \cdot s \bigr) \\
+        &= \mathbf{v} \odot \bigl( \mathbf{u} \cdot H^\intercal + \mathrm{chall}_1 \cdot \mathrm{s} - \mathrm{chall}_1 \cdot s \bigr) \\
+        &= \mathbf{v} \odot \mathbf{u} \cdot H^\intercal \\
+        &= \mathbf{u}^\prime \cdot H^\intercal
+    \end{align*}
+    and assert that $\mathrm{Hash}(\mathbf{y}) = \mathrm{rsp}_1$, $\mathbf{v}\bar{M} = \mathbf{v} \implies \mathbf{v} \in \mathcal{G}$ and $\mathrm{Hash}(\mathrm{verify}_0 \parallel \mathbf{v}) = \mathrm{cmt}_0$. Now, if $\mathrm{chall}_2 = 0$, the verifier can sample $\mathbf{e}^\prime, \mathbf{u}^\prime$ to assert that $\mathrm{Hash}(\mathbf{u}^\prime \parallel \mathbf{e}^\prime) = \mathrm{cmt}_1$. This proves that the scheme satisfies the completeness property.
+\end{enumerate}
+
+Now, to compute the soundess error, let's again suppose a third party Eve is trying to impersonate the prover Alice in this proof.
+
+Observe that if Eve correctly guesses in advance that $\mathrm{chall}_2 = 1$, then, for any value of $\mathrm{chall}_1$, she can randomly sample $\mathrm{seed} \in \{0, 1\}^\lambda$, then deterministically sample $(\mathbf{e}^\prime, \mathbf{u}^\prime) = \mathrm{XOF}_{\mathrm{seed}}(\mathcal{G}, \mathbb{F}_p^n)$ and compute
+\begin{align*}
+    \begin{cases}
+        \mathrm{rsp}_1 &= \mathrm{Hash}(\mathbf{u}^\prime + \mathrm{chall}_1 \cdot \mathrm{e}^\prime) \\
+        \mathrm{rsp}_2 &= \mathrm{seed}
+    \end{cases}
+\end{align*}
+
+For $\mathrm{chall}_2 = 0$ the verification function is much stronger and unless Eve can find collisions for the hash function, a forgery attack is not possible.
+
+So Bob will accept a falsified proof with probabilisty $\epsilon = \frac{1}{2}$, thus the CROSS-ID zero-knowledge identification protocol has soundess error $\frac{1}{2}$.
 
 \begin{algorithm}[H]
 \DontPrintSemicolon
@@ -504,37 +543,31 @@ Without loss of generality, we present the algorithm with $t=1$ to simplify nota
     \hline
     $\mathrm{seed} \xleftarrow{\$} \{0, 1\}^\lambda$ & & \\
     \multicolumn{3}{c}{\dotfill Commitment \dotfill} \\
-    $(\mathbf{e}^\prime, \mathbf{u}^\prime) \leftarrow \text{SHA-3 XOF}_{\mathrm{seed}}(\mathcal{G}, \mathbb{F}_p^n)$ & & \\
-    $\mathbf{v} \leftarrow \mathbf{e} \odot (\mathbf{e}^\prime)^{-1}$ & & \\
-    $\mathbf{u} \leftarrow \mathbf{v} \odot \mathbf{u}^\prime$ & & \\
-    $\mathbf{s}^\prime \leftarrow \mathbf{uH}^\top$ & & \\
-    $cmt_0 \leftarrow \text{Hash}(\mathbf{s}^\prime \| \mathbf{v})$ & & \\
-    $cmt_1 \leftarrow \text{Hash}(\mathbf{u}^\prime \| \mathbf{e}^\prime)$ & & \\
-    & $\xrightarrow{cmt_0, cmt_1}$ & \\
-    & \scriptsize commitment & \\
+    $(\mathbf{e}^\prime, \mathbf{u}^\prime) \gets \text{XOF}_{\mathrm{seed}}(\mathcal{G}, \mathbb{F}_p^n)$ & & \\
+    $\mathbf{v} \gets \mathbf{e} \odot (\mathbf{e}^\prime)^{-1}$ & & \\
+    $\mathbf{u} \gets \mathbf{v} \odot \mathbf{u}^\prime$ & & \\
+    $\mathrm{cmt}_0 \gets \mathrm{Hash}\bigl( (\mathbf{v} \odot \mathbf{u}^\prime)H^\intercal \parallel \mathbf{v} \bigr)$ & & \\
+    $\mathrm{cmt}_1 \gets \mathrm{Hash}(\mathbf{u}^\prime \parallel \mathbf{e}^\prime)$ & & \\
+    $\mathrm{cmt} \gets (\mathrm{cmt}_0, \, , \mathrm{cmt}_1)$ & & \\
+    & $\xrightarrow{\mathrm{cmt}}$ & \\
     \multicolumn{3}{c}{\dotfill First challenge \dotfill} \\
-    & $\xleftarrow{chall_1}$ & $chall_1 \xleftarrow{\$} \mathbb{F}_p^\ast$ \\
-    & \scriptsize 1\textsuperscript{st} challenge & \\
-    $\mathbf{y} \leftarrow \mathbf{u}^\prime + chall_1\mathbf{e}^\prime$ & & \\
-    $dig_{\mathbf{y}} \leftarrow \text{HASH}(\mathbf{y})$ & & \\
-    & $\xrightarrow{dig_{\mathbf{y}}}$ & \\
-    & \scriptsize 1\textsuperscript{st} response & \\
+    & $\xleftarrow{\mathrm{chall}_1}$ & $\mathrm{chall}_1 \xleftarrow{\$} \mathbb{F}_p^\ast$ \\
+    $\mathbf{y} \gets \mathbf{u}^\prime + \mathrm{chall}_1\mathbf{e}^\prime$ & & \\
+    $\mathrm{rsp}_1 \gets \mathrm{Hash}(y)$ & & \\
+    & $\xrightarrow{\mathrm{rsp}_1}$ & \\
     \multicolumn{3}{c}{\dotfill Second challenge \dotfill} \\
-    & $\xleftarrow{chall_2}$ & $chall_2 \xleftarrow{\$} \{0,1\}$ \\
-    & \scriptsize 2\textsuperscript{nd} challenge & \\
-    \textbf{If} $chall_2 = 0$ \textbf{then} $resp \leftarrow \mathbf{y} \| \mathbf{v}$ & & \\
-    \textbf{Else then} $resp \leftarrow seed$ & & \\
-    & $\xrightarrow{resp}$ & \\
-    & \scriptsize 2\textsuperscript{nd} response & \\
+    & $\xleftarrow{\mathrm{chall}_2}$ & $\mathrm{chall}_2 \xleftarrow{\$} \{0,1\}$ \\
+    \textbf{If} $\mathrm{chall}_2 = 0$ \textbf{then} $\mathrm{rsp}_2 \gets (\mathbf{y}, \mathbf{v})$ & & \\
+    \textbf{Else then} $\mathrm{rsp}_2 \gets \mathrm{seed}$ & & \\
+    & $\xrightarrow{\mathrm{rsp}_2}$ & \\
     \multicolumn{3}{c}{\dotfill Verification \dotfill} \\
-    & & \textbf{If} $chall_2 = 0$ \textbf{then} \\
-    & & \quad $\mathbf{y}^\prime \leftarrow \mathbf{v} \odot \mathbf{y}$ \\
-    & & \quad $\mathbf{s}^\prime \leftarrow \mathbf{y}^\prime\mathbf{H}^\top - chall_1\mathbf{s}$ \\
-    & & \quad \textbf{If} $\text{HASH}(\mathbf{y}) \neq dig_{\mathbf{y}} \lor \text{HASH}(\mathbf{s}^\prime \| \mathbf{v}) \neq cmt_0 \lor \mathbf{v} \notin G$ \textbf{then} fail \\
+    & & \textbf{If} $\mathrm{chall}_2 = 0$ \textbf{then} \\
+    & & \quad $\mathrm{verify}_0 = \mathbf{v} \odot \bigl( (\mathbf{v} \odot \mathbf{y}) \cdot H^\intercal - \mathrm{chall}_1 \cdot s \bigr)$ \\
+    & & \quad \textbf{If} $\mathrm{Hash}(\mathbf{y}) \neq \mathrm{rsp}_1$ \textbf{or} $\mathrm{Hash}(\mathrm{verify}_0 \parallel \mathbf{v}) \neq \mathrm{cmt}_0$ \textbf{or} $\mathbf{v} \notin G$ \textbf{then} fail \\
     & & \textbf{Else then} \\
-    & & \quad $(\mathbf{e}^\prime, \mathbf{u}^\prime) \leftarrow \text{SHA-3 XOF}(seed, G \times \mathbb{F}_p^n)$ \\
-    & & \quad $\mathbf{y} \leftarrow \mathbf{u}^\prime + chall_1\mathbf{e}^\prime$ \\
-    & & \quad \textbf{If} $\text{HASH}(\mathbf{y}) \neq dig_{\mathbf{y}} \lor \text{HASH}(\mathbf{u}^\prime \| \mathbf{e}^\prime) \neq cmt_1$ \textbf{then} fail \\
+    & & \quad $(\mathbf{e}^\prime, \mathbf{u}^\prime) \gets \text{XOF}_{seed}(G, \mathbb{F}_p^n)$ \\
+    & & \quad $\mathbf{y} \gets \mathbf{u}^\prime + \mathrm{chall}_1\mathbf{e}^\prime$ \\
+    & & \quad \textbf{If} $\mathrm{Hash}(\mathbf{y}) \neq \mathrm{rsp}_1$ \textbf{or} $\mathrm{Hash}(\mathbf{u}^\prime \| \mathbf{e}^\prime) \neq \mathrm{cmt}_1$ \textbf{then} fail \\
     \end{tabular}
 }
 \end{algorithm}
@@ -578,9 +611,9 @@ The SHA-3 family consists of two different types of functions:
 All six SHA-3 functions are designed to satisfy the heuristic properties of cryptographic hash functions (in the following, let $H$ be a cryptographic hash function):
 
 \begin{enumerate}[label=(\alph*)]
-    \item \textbf{Resistance to collision}: finding a pair of messages $m_1,m_2$ with the same hash value $\text{Hash}(m_1)=\text{Hash}(m_2)$ is infeasible.
-    \item \textbf{Resistance to preimage attacks}: given a hash value $v$, it is infeasible to find a message $m$ such that $\text{Hash}(m)=v$.
-    \item \textbf{Resistance to second preimage attacks}: given a message $m_1$ with hash value $v=\text{Hash}(m_1)$, it is infeasible to find a different message $m_2$ such that $\text{Hash}(m_2)=v$.
+    \item \textbf{Resistance to collision}: finding a pair of messages $m_1,m_2$ with the same hash value $\mathrm{Hash}(m_1)=\mathrm{Hash}(m_2)$ is infeasible.
+    \item \textbf{Resistance to preimage attacks}: given a hash value $v$, it is infeasible to find a message $m$ such that $\mathrm{Hash}(m)=v$.
+    \item \textbf{Resistance to second preimage attacks}: given a message $m_1$ with hash value $v=\mathrm{Hash}(m_1)$, it is infeasible to find a different message $m_2$ such that $\mathrm{Hash}(m_2)=v$.
 \end{enumerate}
 
 Before we can present the construction of the SHA-3 hash functions and XOFs, there are two intermediary constructions that must be covered. All six SHA-3 functions are instantiations of the sponge function Keccak-$[r,c]$, a framework for building an arbitrary size output stream of random bits by iterating a random permutation function. In SHA-3 the permutation functions used are permutations from the Keccak-$f$ family, a specialized subset of the Keccak-$p$ family \cite{sha3}.
