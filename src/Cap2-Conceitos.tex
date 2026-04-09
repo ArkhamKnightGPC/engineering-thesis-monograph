@@ -130,8 +130,8 @@ In the model, we introduce a security parameter $\lambda \in \mathbb{N}$ that qu
 
 \begin{enumerate}[label=(\alph*)]
     \item $\texttt{KeyGen}(\lambda)$: the probabilistic key generation algorithm is run by the signer Alice. It outputs a pair of keys $(sk, pk)$. The key $pk$ is the public verification key, which is distributed openly, and $sk$ is the private signing key, which Alice must keep secret.
-    \item $\texttt{Sign}(sk, msg)$: signing algorithm takes Alice's secret key $sk$ and a message $msg$ as input. It outputs a digital signature $\mathrm{sgn}$.
-    \item $\texttt{Verify}(pk, msg, \mathrm{sgn})$: verification algorithm is run by the verifier Bob (or any third party). It takes the public key $pk$, the message $M$, and the signature $\sigma$. It outputs $1$ if the signature is valid, and $0$ otherwise.
+    \item $\texttt{Sign}(sk, \mathrm{msg})$: signing algorithm takes Alice's secret key $sk$ and a message $\mathrm{msg}$ as input. It outputs a digital signature $\mathrm{sgn}$.
+    \item $\texttt{Verify}(pk, \mathrm{msg}, \mathrm{sgn})$: verification algorithm is run by the verifier Bob (or any third party). It takes the public key $pk$, the message $M$, and the signature $\sigma$. It outputs $1$ if the signature is valid, and $0$ otherwise.
 \end{enumerate}
 
 \begin{figure}[h!]
@@ -157,11 +157,11 @@ In the model, we introduce a security parameter $\lambda \in \mathbb{N}$ that qu
     \draw[->] (0,-2) -- (6,-2) node[midway,above] {$pk$};
 
     % Signing (local to Alice)
-    \node at (0,-3) {$\mathrm{sgn} \gets \texttt{Sign}(sk, \, msg)$};
-    \draw[->] (0,-3.7) -- (6,-3.7) node[midway,above] {$(msg,\, \mathrm{sgn})$};
+    \node at (0,-3) {$\mathrm{sgn} \gets \texttt{Sign}(sk, \, \mathrm{msg})$};
+    \draw[->] (0,-3.7) -- (6,-3.7) node[midway,above] {$(\mathrm{msg},\, \mathrm{sgn})$};
 
     % Verify (local to Bob)
-    \node at (6,-5) {Accept $\iff \texttt{Verify}(pk, \, msg, \, \mathrm{sgn}) = 1$};
+    \node at (6,-5) {Accept $\iff \texttt{Verify}(pk, \, \mathrm{msg}, \, \mathrm{sgn}) = 1$};
 
     \end{tikzpicture}
     \label{fig:comm_model}
@@ -220,9 +220,9 @@ Instead of listing the various algorithms used to process the messages exchanged
         };
 
         % MOVE 1: COMMITMENT
-        %\node[anchor=east] at (-0.2,-2) [protocolstep] {
-        %    $(u, \mathrm{cmt}) \xleftarrow{\$} \texttt{CommitGen}(x, w)$
-        %};
+        \node[anchor=east] at (-0.2,-2) [protocolstep] {
+            commitment $\mathrm{cmt}$
+        };
         \draw[->] (0,-2.3) -- (6,-2.3) node[midway,above,font=\small] {$\mathrm{cmt}$};
 
         % MOVE 2: CHALLENGE
@@ -232,9 +232,9 @@ Instead of listing the various algorithms used to process the messages exchanged
         \draw[->] (6,-3.6) -- (0,-3.6) node[midway,above,font=\small] {$\mathrm{chall}$};
 
         % MOVE 3: RESPONSE
-        %\node[anchor=east] at (-0.2,-4.6) [protocolstep] {
-        %    $\mathrm{rsp} \gets \texttt{Respond}(x, w, u, \mathrm{cmt}, \mathrm{chall})$
-        %};
+        \node[anchor=east] at (-0.2,-4.6) [protocolstep] {
+            response $\mathrm{rsp}$
+        };
         \draw[->] (0,-4.9) -- (6,-4.9) node[midway,above,font=\small] {$\mathrm{rsp}$};
 
         % VERIFICATION
@@ -411,20 +411,71 @@ This means Bob will accept the falsified proof with probability $\epsilon = \fra
 
 The Fiat-Shamir transform, introduced in a paper by Amos Fiat and Adi Shamir \cite{FiatShamir}, is a heuristic technique that converts an interactive ZK-ID protocol into a non-interactive digital signature scheme. To construct to a digital signature scheme we need to transform the interactive $\Sigma$-protocol in a ZK-ID protocol into a non-interactive $\texttt{Sign}$ algorithm with a signature that is both message-dependent and prover-dependant.
 
-It is important to note that the verifier's role in the ZK-ID protocol is important, but passive. The random challenge $\mathrm{chall}$ contains no information, but its unpredictability prevents cheating by a malicious third party that is forced to send the commitment $\mathrm{cmt}$ without any knowledge of the challenge $\mathrm{chall}$. In the Fiat-Shamir transform we replace Bob's verifier role by a function $\mathrm{Hash}: (\mathrm{cmt}, msg) \mapsto \mathrm{chall} \in \mathcal{C}$ called a random oracle. A random oracle is a function with a random response for every query, this is a formal abstraction to represent an idealised cryptographic hash function. The security of the signature scheme relies on the one-way property of the random oracle.
+It is important to note that the verifier's role in the ZK-ID protocol is important, but passive. The random challenge $\mathrm{chall}$ contains no information, but its unpredictability prevents cheating by a malicious third party that is forced to send the commitment $\mathrm{cmt}$ without any knowledge of the challenge $\mathrm{chall}$. In the Fiat-Shamir transform we replace Bob's verifier role by a function $\mathrm{Hash}: (\mathrm{cmt}, \mathrm{msg}) \mapsto \mathrm{chall} \in \mathcal{C}$ called a random oracle. A random oracle is a function with a random response for every unique query, this is a formal abstraction to represent an idealised cryptographic hash function. The security of the signature scheme relies on the one-way property of the random oracle.
 
-After computing $(sk,pk) \xleftarrow{\$} KeyGen(\lambda)$, the structure of the new $\texttt{Sign}$ algorithm for a message $msg$ is the following:
+After computing $(sk,pk) \xleftarrow{\$} KeyGen(\lambda)$, the structure of the new $\texttt{Sign}$ algorithm for a message $\mathrm{msg}$ is the following:
 
 \begin{itemize}
     \item the prover Alice computes $(u, \mathrm{cmt})$;
-    \item then generates a random challenge $\mathrm{chall} = \mathrm{Hash}(\mathrm{cmt}, msg)$;
+    \item then generates a random challenge $\mathrm{chall} = \mathrm{Hash}(\mathrm{cmt}, \mathrm{msg})$;
     \item computes the response $\mathrm{rsp}$;
     \item and returns a signature $\mathrm{sgn} = (\mathrm{cmt}, \mathrm{rsp})$.
 \end{itemize}
 
 Observe that in this setup, the value of the challenge $\mathrm{chall}$ remains completely unpredictable to Alice when computing the value of the commitment $\mathrm{cmt}$.
 
-Also, observe that the signature $\mathrm{sgn}$ contains the pair $(\mathrm{cmt}, rsp)$ because in order to verify this proof, Bob will need the commitment $\mathrm{cmt}$ to independently generate the random challenge $\mathrm{chall} = \mathrm{Hash}(\mathrm{cmt}, msg)$ using the same function $H$ and check that the response $\mathrm{rsp}$ satisfies the verification equations defined in the underlying identification protocol.
+\begin{figure}[h!]
+    \centering
+    \caption{Digital signature via Fiat-Shamir transform on a 3-pass $\Sigma$-protocol}
+    \begin{tikzpicture}[
+            >=stealth,
+            thick,
+            protocolstep/.style={align=center, font=\small},
+            participant/.style={align=center}
+        ]
+
+        % Participants
+        \node (prover) at (0,0) [participant] {
+            \textbf{Prover} ($\mathcal{P}$) \\
+            \includegraphics[width=1.1cm]{images/alice.png} \\
+            Holds secret $sk$ and $\mathrm{msg}$
+        };
+        \node (verifier) at (6,0) [participant] {
+            \textbf{Verifier} ($\mathcal{V}$) \\
+            \includegraphics[width=1.1cm]{images/bob.png} \\
+            Holds public data $pk$ and $\mathrm{msg}$
+        };
+
+        % MOVE 1: COMMITMENT
+        \draw[->] (0,-2.3) -- (6,-2.3) node[midway,above,font=\small] {$\mathrm{cmt}$};
+
+        % MOVE 2: CHALLENGE
+        \node[anchor=east] at (0,-3.3) [protocolstep] {
+            $\mathrm{chall} \gets \mathrm{Hash}(\mathrm{cmt} \parallel \mathrm{msg})$
+        };
+        \node[anchor=west] at (6,-4.6) [protocolstep] {
+            $\mathrm{chall} \gets \mathrm{Hash}(\mathrm{cmt} \parallel \mathrm{msg})$
+        };
+
+        % MOVE 3: RESPONSE
+        \node[anchor=east] at (-0.2,-4.6) [protocolstep] {
+            response $\mathrm{rsp}$
+        };
+        \draw[->] (0,-4.9) -- (6,-4.9) node[midway,above,font=\small] {$\mathrm{sgn} = (\mathrm{cmt}, \mathrm{rsp})$};
+
+        % VERIFICATION
+        \node[anchor=west] at (6.2,-5.4) [protocolstep] {
+            Accept or Reject response
+        };
+
+    \end{tikzpicture}
+    \label{fig:fiat_shamir_structure}
+    \par\vspace{0.01cm} % Adds a small gap before the source
+    {\footnotesize \raggedright Source: the author\par}
+\end{figure}
+
+
+Also, observe that the signature $\mathrm{sgn}$ contains the pair $(\mathrm{cmt}, rsp)$ because in order to verify this proof, Bob will need the commitment $\mathrm{cmt}$ to independently generate the random challenge $\mathrm{chall} = \mathrm{Hash}(\mathrm{cmt}, \mathrm{msg})$ using the same function $H$ and check that the response $\mathrm{rsp}$ satisfies the verification equations defined in the underlying identification protocol.
 
 %\subsubsection{Example: Schnorr Signature Scheme}
 
@@ -434,8 +485,8 @@ Let $m \in \mathcal{M}$ be a message in some message space $\mathcal{M}$ and let
 
 \begin{algorithm}[H]
     \caption{Prover.\texttt{KeyGen} for the Schnorr Signature Scheme}
-    \textbf{Input}: $p$, $q$, $\alpha$ \\
-    \textbf{Output}: $pk$, $sk$ \\
+    \textbf{Input}: \\
+    \textbf{Output}: $sk$, $pk$ \\
 
     $sk \xleftarrow{\$} \mathbb{Z}_q^\ast$\;
     $pk \gets \alpha^{-sk} \pmod{p}$\;
@@ -444,13 +495,13 @@ Let $m \in \mathcal{M}$ be a message in some message space $\mathcal{M}$ and let
 
 \begin{algorithm}[H]
     \caption{Prover.\texttt{Sign} for the Schnorr Signature Scheme}
-    \textbf{Input}: $p$, $q$, $\alpha$, $sk$, message $msg$ \\
+    \textbf{Input}: secret key $sk$, message $\mathrm{msg}$ \\
     \textbf{Output}: signature $\mathrm{sgn} \in \mathbb{Z}_p \times \mathbb{Z}_p$ \\
 
     $u \xleftarrow{\$} [1, q-1]$\;
     $\mathrm{cmt} \gets \alpha^u \pmod{p}$\;
 
-    $\mathrm{chall} \gets \mathrm{Hash}(\mathrm{cmt}, msg)$\;
+    $\mathrm{chall} \gets \mathrm{Hash}(\mathrm{cmt}, \mathrm{msg})$\;
 
     $\mathrm{rsp} \gets u + sk \cdot \mathrm{chall} \pmod{p}$\;
     \textbf{return} $\mathrm{sgn} \gets (\mathrm{cmt}, \mathrm{rsp})$\;
@@ -458,10 +509,10 @@ Let $m \in \mathcal{M}$ be a message in some message space $\mathcal{M}$ and let
 
 \begin{algorithm}[H]
     \caption{Verifier.\texttt{Verify} for the Schnorr Signature Scheme}
-    \textbf{Input}: $p$, $\alpha$, $pk$, $msg$, $\mathrm{sgn} = (\mathrm{cmt}, \mathrm{rsp})$ \\
+    \textbf{Input}: public key $pk$, message $\mathrm{msg}$, signature $\mathrm{sgn} = (\mathrm{cmt}, \mathrm{rsp})$ \\
     \textbf{Output}: $1$ if the signature is accepted, $0$ otherwise \\
 
-    $\mathrm{chall} \gets \mathrm{Hash}(\mathrm{cmt}, msg)$\;
+    $\mathrm{chall} \gets \mathrm{Hash}(\mathrm{cmt}, \mathrm{msg})$\;
     \textbf{return} $1$ if $\mathrm{cmt} \equiv \alpha^{\mathrm{rsp}} \cdot pk^{\mathrm{chall}} \pmod{p}$ else $0$\;
 \end{algorithm}
 
@@ -473,7 +524,7 @@ The private key $sk$ for CROSS is an error vector $\mathbf{e} \in \mathbb{F}_p^n
 
 To sample a vector $\mathbf{e} \in E^n$, the SHA-3 XOF is used to sample coefficientes $\bar{e_1}, \dots, \bar{e_n} \in \mathbb{F}_z$ and then we set $\mathbf{e} = (g^{e_1}, \dots, g^{e_n})$. Now, in the R-SDP(G) formulation, to sample $\mathbf{e} \in \mathcal{G} = \langle \mathbf{a_1}, \dots, \mathbf{a_m} \rangle$, the SHA-3 XOF is used to sample a vector $\mathbf{u} = (u_1, \dots, u_m) \in \mathbb{F}_z^m$ and then we set $\mathbf{e} = \odot_{i=1}^m \mathbf{a_i}^{u_i} = \odot_{i=1}^m g^{u_i \cdot \bar{\mathbf{a_i}}} = g^{\mathbf{u} \cdot \bar{M}}$.
 
-To simplify notation of these sampling procedures, we establish the notation $(a, b) \gets XOF_{\mathrm{seed}}(\mathcal{A}, \mathcal{B})$ to denote the sequential deterministic sampling of objects $a \in \mathcal{A}$ and $b \in \mathcal{B}$ using an underlying SHA3-XOF.
+To simplify notation of these sampling procedures, we establish the notation $(a, b) \gets \mathrm{XOF}_{\mathrm{seed}}(\mathcal{A}, \mathcal{B})$ to denote the sequential deterministic sampling of objects $a \in \mathcal{A}$ and $b \in \mathcal{B}$ using an underlying SHA3-XOF.
 
 The public key $pk$ for CROSS is a tuple $(H, \mathbf{s})$ where $H \in \mathbb{F}_p^{(n-k) \times n}$ is a randomized parity-check matrix for some $[n,k]$-linear code $C$ and $\mathbf{s} = \mathbf{e} H^\intercal \in \mathbb{F}_p^{n-k}$ is a syndrome. The entries of $H$ are sampled deterministically from the output of a SHA-3 XOF with a small public random seed.
 
@@ -485,24 +536,25 @@ The CROSS-ID zero-knowledge identification protocol is a 5-pass protocol with tr
 \[
 T = (\mathrm{cmt}, \mathrm{chall}_1, \mathrm{rsp}_1, \mathrm{chall}_2, \mathrm{rsp}_2)
 \]
-where each message in the transcript is a vector os size $t$. This is done to reduce the soundness error $\epsilon$ to $\epsilon^t$ by perfoming $t \in \mathbb{N}$ parallel iterations of the ZK proof procedure. Note however that increasing the size $t$ of commitment and response vectors will also increases the signature size generated with the Fiat-Shamir transform.
+where each message in the transcript is a vector os size $t$. This is done to reduce the soundness error $\epsilon$ to $\epsilon^t$ by perfoming $t \in \mathbb{N}$ parallel iterations of the ZK proof procedure. Note however that increasing the size $t$ of commitment and response vectors will also increase the signature size generated by applying the Fiat-Shamir transform.
 
 Without loss of generality, we present the algorithm with $t=1$ to simplify notation.
 
 \begin{enumerate}[label=(\alph*)]
-    \item \textbf{Commitment}: The commitment object is a pair $\mathrm{cmt} = (\mathrm{cmt}_0, \mathrm{cmt}_1)$. First, the prover samples $\mathbf{e}^\prime \in \mathcal{G}$ and $\mathbf{u}^\prime \in \mathbb{F}_p^n$ from the output of a SHA-3 XOF using a random seed $\mathrm{seed}$ and computes vector $\mathbf{v} = \mathbf{e} \odot (\mathbf{e}^\prime)^{-1}$. Observe that $\mathbf{e} = \mathbf{v} \odot \mathbf{e}^\prime$, we also define $\mathbf{u} = \mathbf{v} \odot \mathbf{u}^\prime$. The commitments are defined as:
+    \item \textbf{Commitment}: The commitment object is a pair $\mathrm{cmt} = (\mathrm{cmt}_0, \mathrm{cmt}_1)$. First, the prover samples $\mathbf{e}^\prime \in \mathcal{G}$ and $\mathbf{u}^\prime \in \mathbb{F}_p^n$ from the output of a SHA-3 XOF using a random seed and computes vector $\mathbf{v} = \mathbf{e} \odot (\mathbf{e}^\prime)^{-1}$. Observe that $\mathbf{e} = \mathbf{v} \odot \mathbf{e}^\prime$, we also define $\mathbf{u} = \mathbf{v} \odot \mathbf{u}^\prime$ with syndrome $\mathbf{s}_{\mathbf{u}} = \mathbf{u}H^\intercal$. The commitments are defined as:
     \begin{align*}
         \begin{cases}
-            \mathrm{cmt}_0 &= \mathrm{Hash}\bigl( (\mathbf{v} \odot \mathbf{u}^\prime)H^\intercal \parallel \mathbf{v} \bigr) \\
+            \mathrm{cmt}_0 &= \mathrm{Hash}\bigl( \mathbf{s}_{\mathbf{u}} \parallel \mathbf{v} \bigr) \\
             \mathrm{cmt}_1 &= \mathrm{Hash}(\mathbf{u}^\prime \parallel \mathbf{e}^\prime)
         \end{cases}
     \end{align*}
+    we note that the parameters hashed into these two commitments are all related by an instance of the R-SDP(G) problem. During verification, Bob will independently compute one of these commitments, but the hardness of R-SDP(G) makes sure he has no information on the full set of parameters.
 
     \item \textbf{First challenge and response}: The first challenge sampled by the verifier is $\mathrm{chall}_1 \in \mathbb{F}_p$. The prover then computes:
     \begin{align*}
     \mathbf{y} &= \mathbf{u}^\prime + \mathrm{chall}_1 \cdot \mathbf{e}^\prime \\
     &= \mathbf{v}^{-1} \odot \mathbf{u} + \mathrm{chall}_1 \cdot (\mathbf{v}^{-1} \odot \mathbf{e}) \\
-    &= \mathbf{v}^{-1}\bigl(\mathbf{u} + \mathrm{chall}_1 \cdot \mathbf{e}\bigr)
+    &= \mathbf{v}^{-1} \odot \bigl(\mathbf{u} + \mathrm{chall}_1 \cdot \mathbf{e}\bigr)
     \end{align*}
     and sends $\mathrm{rsp}_1 = \mathrm{Hash}(\mathbf{y})$ to the verifier.
 
@@ -510,28 +562,14 @@ Without loss of generality, we present the algorithm with $t=1$ to simplify nota
 
     \item \textbf{Verify}: If $\mathrm{chall}_2 = 0$, the verifier can independently compute
     \begin{align*}
-        \mathrm{verify}_0 &= \mathbf{v} \odot \bigl( (\mathbf{v} \odot \mathbf{y}) \cdot H^\intercal - \mathrm{chall}_1 \cdot s \bigr)\\
-        &= \mathbf{v} \odot \bigl( (\mathbf{u} + \mathrm{chall}_1 \cdot e) \cdot H^\intercal - \mathrm{chall}_1 \cdot s \bigr) \\
-        &= \mathbf{v} \odot \bigl( \mathbf{u} \cdot H^\intercal + \mathrm{chall}_1 \cdot \mathrm{s} - \mathrm{chall}_1 \cdot s \bigr) \\
-        &= \mathbf{v} \odot \mathbf{u} \cdot H^\intercal \\
-        &= \mathbf{u}^\prime \cdot H^\intercal
+        \mathrm{verify}_0 &= (\mathbf{v} \odot \mathbf{y}) \cdot H^\intercal - \mathrm{chall}_1 \cdot s\\
+        &= \mathbf{u} + \mathrm{chall}_1 \cdot e \cdot H^\intercal - \mathrm{chall}_1 \cdot s \\
+        &= \mathbf{u} \cdot H^\intercal + \mathrm{chall}_1 \cdot \mathrm{s} - \mathrm{chall}_1 \cdot s \\
+        &= \mathbf{u} \cdot H^\intercal \\
+        &= \mathbf{s}_{\mathbf{u}}
     \end{align*}
-    and assert that $\mathrm{Hash}(\mathbf{y}) = \mathrm{rsp}_1$, $\mathbf{v}\bar{M} = \mathbf{v} \implies \mathbf{v} \in \mathcal{G}$ and $\mathrm{Hash}(\mathrm{verify}_0 \parallel \mathbf{v}) = \mathrm{cmt}_0$. Now, if $\mathrm{chall}_2 = 0$, the verifier can sample $\mathbf{e}^\prime, \mathbf{u}^\prime$ to assert that $\mathrm{Hash}(\mathbf{u}^\prime \parallel \mathbf{e}^\prime) = \mathrm{cmt}_1$. This proves that the scheme satisfies the completeness property.
+    and assert that $\mathrm{Hash}(\mathbf{y}) = \mathrm{rsp}_1$, $\mathbf{v} \in \mathcal{G}$ and $\mathrm{Hash}(\mathrm{verify}_0 \parallel \mathbf{v}) = \mathrm{cmt}_0$. Now, if $\mathrm{chall}_2 = 0$, the verifier can sample $\mathbf{e}^\prime, \mathbf{u}^\prime$ to assert that $\mathrm{Hash}(\mathbf{u}^\prime \parallel \mathbf{e}^\prime) = \mathrm{cmt}_1$. This proves that the scheme satisfies the completeness property.
 \end{enumerate}
-
-Now, to compute the soundess error, let's again suppose a third party Eve is trying to impersonate the prover Alice in this proof.
-
-Observe that if Eve correctly guesses in advance that $\mathrm{chall}_2 = 1$, then, for any value of $\mathrm{chall}_1$, she can randomly sample $\mathrm{seed} \in \{0, 1\}^\lambda$, then deterministically sample $(\mathbf{e}^\prime, \mathbf{u}^\prime) = \mathrm{XOF}_{\mathrm{seed}}(\mathcal{G}, \mathbb{F}_p^n)$ and compute
-\begin{align*}
-    \begin{cases}
-        \mathrm{rsp}_1 &= \mathrm{Hash}(\mathbf{u}^\prime + \mathrm{chall}_1 \cdot \mathrm{e}^\prime) \\
-        \mathrm{rsp}_2 &= \mathrm{seed}
-    \end{cases}
-\end{align*}
-
-For $\mathrm{chall}_2 = 0$ the verification function is much stronger and unless Eve can find collisions for the hash function, a forgery attack is not possible.
-
-So Bob will accept a falsified proof with probabilisty $\epsilon = \frac{1}{2}$, thus the CROSS-ID zero-knowledge identification protocol has soundess error $\frac{1}{2}$.
 
 \begin{algorithm}[H]
 \DontPrintSemicolon
@@ -541,14 +579,15 @@ So Bob will accept a falsified proof with probabilisty $\epsilon = \frac{1}{2}$,
     \textbf{PROVER} $\mathcal{P}$ & & \textbf{VERIFIER} $\mathcal{V}$ \\
     Holds secret $sk = \mathbf{e} \in  \mathbb{F}_p^n$ & & Holds public $pk = (H,\mathbf{s}) \in \mathbb{F}_p^{(n-k) \times n} \times  \mathbb{F}_p^{n-k}$ \\
     \hline
-    $\mathrm{seed} \xleftarrow{\$} \{0, 1\}^\lambda$ & & \\
     \multicolumn{3}{c}{\dotfill Commitment \dotfill} \\
-    $(\mathbf{e}^\prime, \mathbf{u}^\prime) \gets \text{XOF}_{\mathrm{seed}}(\mathcal{G}, \mathbb{F}_p^n)$ & & \\
+    $\mathrm{seed} \xleftarrow{\$} \{0, 1\}^\lambda$ & & \\
+    $(\mathbf{e}^\prime, \mathbf{u}^\prime) \gets \mathrm{XOF}_{\mathrm{seed}}(\mathcal{G}, \mathbb{F}_p^n)$ & & \\
     $\mathbf{v} \gets \mathbf{e} \odot (\mathbf{e}^\prime)^{-1}$ & & \\
     $\mathbf{u} \gets \mathbf{v} \odot \mathbf{u}^\prime$ & & \\
-    $\mathrm{cmt}_0 \gets \mathrm{Hash}\bigl( (\mathbf{v} \odot \mathbf{u}^\prime)H^\intercal \parallel \mathbf{v} \bigr)$ & & \\
+    $\mathbf{s}_{\mathbf{u}} \gets \mathbf{u} H^\intercal$ & & \\
+    $\mathrm{cmt}_0 \gets \mathrm{Hash}\bigl(\mathbf{s}_{\mathbf{u}}H^\intercal \parallel \mathbf{v} \bigr)$ & & \\
     $\mathrm{cmt}_1 \gets \mathrm{Hash}(\mathbf{u}^\prime \parallel \mathbf{e}^\prime)$ & & \\
-    $\mathrm{cmt} \gets (\mathrm{cmt}_0, \, , \mathrm{cmt}_1)$ & & \\
+    $\mathrm{cmt} \gets (\mathrm{cmt}_0, \, \mathrm{cmt}_1)$ & & \\
     & $\xrightarrow{\mathrm{cmt}}$ & \\
     \multicolumn{3}{c}{\dotfill First challenge \dotfill} \\
     & $\xleftarrow{\mathrm{chall}_1}$ & $\mathrm{chall}_1 \xleftarrow{\$} \mathbb{F}_p^\ast$ \\
@@ -562,28 +601,107 @@ So Bob will accept a falsified proof with probabilisty $\epsilon = \frac{1}{2}$,
     & $\xrightarrow{\mathrm{rsp}_2}$ & \\
     \multicolumn{3}{c}{\dotfill Verification \dotfill} \\
     & & \textbf{If} $\mathrm{chall}_2 = 0$ \textbf{then} \\
-    & & \quad $\mathrm{verify}_0 = \mathbf{v} \odot \bigl( (\mathbf{v} \odot \mathbf{y}) \cdot H^\intercal - \mathrm{chall}_1 \cdot s \bigr)$ \\
+    & & \quad $\mathrm{verify}_0 = (\mathbf{v} \odot \mathbf{y}) \cdot H^\intercal - \mathrm{chall}_1 \cdot s$ \\
     & & \quad \textbf{If} $\mathrm{Hash}(\mathbf{y}) \neq \mathrm{rsp}_1$ \textbf{or} $\mathrm{Hash}(\mathrm{verify}_0 \parallel \mathbf{v}) \neq \mathrm{cmt}_0$ \textbf{or} $\mathbf{v} \notin G$ \textbf{then} fail \\
     & & \textbf{Else then} \\
-    & & \quad $(\mathbf{e}^\prime, \mathbf{u}^\prime) \gets \text{XOF}_{seed}(G, \mathbb{F}_p^n)$ \\
+    & & \quad $(\mathbf{e}^\prime, \mathbf{u}^\prime) \gets \mathrm{XOF}_{seed}(G, \mathbb{F}_p^n)$ \\
     & & \quad $\mathbf{y} \gets \mathbf{u}^\prime + \mathrm{chall}_1\mathbf{e}^\prime$ \\
     & & \quad \textbf{If} $\mathrm{Hash}(\mathbf{y}) \neq \mathrm{rsp}_1$ \textbf{or} $\mathrm{Hash}(\mathbf{u}^\prime \| \mathbf{e}^\prime) \neq \mathrm{cmt}_1$ \textbf{then} fail \\
     \end{tabular}
 }
 \end{algorithm}
 
+It can be proved \cite{cross_security} that CROSS-ID has soundness error $\epsilon = \left(\frac{1}{2}\right)^t$.
+
 \subsection{CROSS digital signature}
 
+Now, we will apply the Fiat Shamir transform to the CROSS-ID protocol discussed in order to obtain a simplified version of the CROSS digital signature scheme. Keep in mind, there are security and size optimizations (randomized salts, Merkle Trees, GGM Trees and more) required on top of the simplified version presented here to obtain the algorithm in the CROSS specification \cite{cross_specs}.
+
+To reduce key sizes, the prover's secret key is a secret seed $sk = \mathrm{seed}_{sk}$ used to sample a seed $\mathrm{seed}_e$ that samples the error vector $\mathbf{e}$. Similarly, the verifier's public key is a pair $pk = (\mathrm{seed}_{pk}, \mathbf{s})$ where $\mathrm{seed}_{pk}$ is a seed used to sample the parity-check matrix $H$. As a result, the secret key $sk$ has size $2\lambda$ bits, while the public key has size $2\lambda + (n-k)\log_2(p)$ bits.
+
+To compensate for this size compression in the scheme's key pair, two auxiliary functions $\mathrm{ExpandSK}: sk \mapsto (\bar{\mathbf{e}}, \bar{\mathbf{e}}_G, \mathbf{e}, \mathbf{s}, V, H, \bar{M})$ and $\mathrm{ExpandPK}: pk \mapsto (V, \bar{W}, H, \bar{M})$ must be defined to recover the deterministically sampled data from the seeds at the prover and verifier, respectively. For simplicity, we present the description for these sub-routines nested inside the main triplet of algorithms.
+
+Note that the size of the response object $\mathrm{rsp}_2$ depends on the value of challenge $\mathrm{chall}_2$. In order to provide a constant size signature, the Hamming weight of the size $t$ vector $\mathrm{chall}_2$ must be fixed. In other words, exactly $w \in \mathbb{N}$ iterations have $\mathrm{chall}_2 = 1$ and the remaining $t - w$ iterations have $\mathrm{chall}_2 = 0$. Again, we adopt $t=1$ for convenience, sidestepping the sampling restrictions on $\mathrm{chall}_2$.
+
+Let $m \in \mathcal{M}$ be a message in some message space $\mathcal{M}$ and let $\mathrm{Hash}$ be a random oracle. We define the simplified CROSS Signature Scheme with the following triplet of algorithms:
+
+\begin{algorithm}[H]
+    \footnotesize
+    \caption{Prover.\texttt{KeyGen} for the simplified CROSS Signature Scheme}
+    \textbf{Input}: \\
+    \textbf{Output}: $sk$, $pk$ \\
+
+    $\mathrm{seed} \gets \{0, 1\}^{2\lambda}$\;
+    \textcolor{blue}{the public key can be computed with a call to sub-routine $\mathrm{ExpandSK}(sk = \mathrm{seed}_{sk})$} \\
+    $(\mathrm{seed}_{e}, \, \mathrm{seed}_{pk}) \gets \mathrm{XOF}_{\mathrm{seed}_{sk}}(\{0,1\}^{2\lambda}, \{0,1\}^{2\lambda})$\;
+    \textcolor{green}{obs: note that matrix entries are sampled in standard form representation} \\
+    $(\bar{W}, V) \gets \mathrm{XOF}_{\mathrm{seed}_{pk}}(\mathbb{F}_z^{m \times (n-m)}, \mathbb{F}_z^{(n-k) \times k})$\;
+    $H \gets \bigl(V \vert I_{n-k} \bigr)$\;
+    $\bar{M} \gets \bigl(\bar{W} \vert I_m\bigr)$\;
+    $\bar{\mathbf{e}} \gets \mathrm{XOF}_{\mathrm{seed}_e}(\mathbb{F}_z^m)$\;
+    $\bar{\mathbf{e}}_G \gets \bar{\mathbf{e}} \cdot \bar{M}$\;
+    $\mathbf{e} \gets g^{\bar{\mathbf{e}}_G}$\;
+    $\mathbf{s} \gets \mathbf{e} \cdot H^\intercal$\;
+    \textcolor{blue}{return key pair $(sk, pk)$} \\
+    $sk \gets \mathrm{seed}_{sk}$\;
+    $pk \gets (\mathrm{seed}_{pk}, \, \mathbf{s})$\;
+    \textbf{return} $(sk, pk)$\;
+\end{algorithm}
+
+\begin{algorithm}[H]
+    \footnotesize
+    \caption{Prover.\texttt{Sign} for the simplified CROSS Signature Scheme}
+    \textbf{Input}: secret key $sk$, message $\mathrm{msg}$ \\
+    \textbf{Output}: signature $\mathrm{sgn} = ((\mathrm{cmt}_0, \mathrm{cmt}_1), \mathrm{rsp}_1, \mathrm{rsp}_2)$ \\
+
+    $(\bar{\mathbf{e}}, \bar{\mathbf{e}}_G, \mathbf{e}, \mathbf{s}, V, H, \bar{M}) \gets \mathrm{ExpandSK}(sk)$\;
+    \textcolor{blue}{preparing mapping $\mathbf{v}$ to compute commitment} \\
+    $\mathrm{seed}_{\mathrm{cmt}} \xleftarrow{\$} \{0, 1\}^\lambda$\;
+    $(\mathbf{e}^\prime, \mathbf{u}^\prime) \gets \mathrm{XOF}_{\mathrm{seed}_{\mathrm{cmt}}}(\mathcal{G}, \mathbb{F}_p^n)$\;
+    $\mathbf{v} \gets \mathbf{e} \odot (\mathbf{e}^\prime)^{-1}$\;
+    \textcolor{blue}{compute commitment} \\
+    $\mathbf{u} \gets v \odot \mathbf{u}^\prime$\;
+    $\mathbf{s}_{\mathbf{u}}\gets u \cdot H^\intercal$\;
+    $\mathrm{cmt}_0 \gets \mathrm{Hash}(\mathbf{s}_{\mathbf{u}}\parallel \mathbf{v})$\;
+    $\mathrm{cmt}_1 \gets \mathrm{Hash}(\mathbf{e}^\prime \parallel \mathbf{u}^\prime)$\;
+    $\mathrm{cmt} \gets (\mathrm{cmt}_0, \mathrm{cmt}_1)$\;
+    \textcolor{blue}{generate first challenge, compute first response} \\
+    $\mathrm{chall}_1 \gets \mathrm{XOF}_{\mathrm{digest}_{\mathrm{chall}_1}}(\mathbb{F}_p^\ast)$\;
+    $\mathbf{y} \gets \mathbf{u}^\prime + \mathrm{chall}_1 \cdot \mathbf{e}^\prime$\;
+    $\mathrm{rsp}_1 \gets \mathrm{Hash}(\mathbf{y})$\;
+    \textcolor{blue}{generate second challenge, compute second response} \\
+    $\mathrm{digest}_{\mathrm{chall}_2} \gets \mathrm{Hash}(\mathrm{rsp}_1 \parallel \mathrm{digest}_{\mathrm{chall}_1})$\;
+    $\mathrm{chall}_2 \gets \mathrm{XOF}_{\mathrm{digest}_{\mathrm{chall}_2}}(\{0, 1\})$\;
+    $\mathrm{rsp}_2 \gets (\mathrm{rsp}_1, \mathbf{v})$ \textbf{if} $\mathrm{chall}_2 = 0$ \textbf{else} $\mathrm{seed}_{\mathrm{cmt}}$\;
+    \textcolor{blue}{return signature} \\
+    \textbf{return} $\mathrm{sgn} \gets (\mathrm{cmt}, \mathrm{rsp}_1, \mathrm{rsp}_2)$\;
+\end{algorithm}
+
+\begin{algorithm}[H]
+    \footnotesize
+    \caption{Verifier.\texttt{Verify} for the simplified CROSS Signature Scheme}
+    \textbf{Input}: public key $pk= (\mathrm{seed}_{pk}, s)$, message $\mathrm{msg}$, signature $\mathrm{sgn} = (\mathrm{cmt}, \mathrm{rsp}_1, \mathrm{rsp}_2)$ \\
+    \textbf{Output}: $1$ if the signature is accepted, $0$ otherwise \\
+
+    $(V, \bar{W}, H, \bar{M}) \gets \mathrm{ExpandPK}(pk)$\;
+    \textcolor{blue}{sample challenges}
+    $\mathrm{digest}_{\mathrm{cmt}} \gets \mathrm{Hash}(\mathrm{cmt}_0, \mathrm{cmt}_1)$\;
+    $\mathrm{digest}_{\mathrm{chall}_1} \gets \mathrm{Hash}(\mathrm{msg} \parallel \mathrm{digest}_{\mathrm{cmt}})$\;
+    $\mathrm{digest}_{\mathrm{chall}_2} \gets \mathrm{Hash}(\mathrm{rsp}_1 \parallel \mathrm{digest}_{\mathrm{chall}_1})$\;
+    $\mathrm{chall}_1 \gets \mathrm{XOF}_{\mathrm{digest}_{\mathrm{chall}_1}}(\mathbb{F}_p^\ast)$\;
+    $\mathrm{chall}_2 \gets \mathrm{XOF}_{\mathrm{digest}_{\mathrm{chall}_2}}(\{0, 1\})$\;
+    \textcolor{blue}{verify commitment digests independently} \\
+    \textbf{If} $\mathrm{chall}_2 = 0$ \textbf{then} \\
+        $ \quad (\mathrm{rsp}_1, \mathbf{v}) \gets \mathrm{rsp}_2$\;
+        $ \quad \mathrm{verify}_0 = (\mathbf{v} \odot \mathrm{resp}_1) \cdot H^\intercal - \mathrm{chall}_1 \cdot s$\;
+        $ \quad$ \textbf{return} $1$ \textbf{if} $\mathrm{Hash}(\mathrm{verify}_0 \parallel \mathbf{v}) = \mathrm{cmt}_0$ \textbf{Else} $0$\;
+    \textbf{Else then} \\
+        $ \quad \mathrm{seed}_{\mathrm{cmt}} \gets \mathrm{rsp}_2$\;
+        $ \quad (\mathbf{e}^\prime, \mathbf{u}^\prime) \gets \mathrm{XOF}_{\mathrm{seed}_{\mathrm{cmt}}}(\mathcal{G}, \mathbb{F}_p^n)$\;
+        $ \quad$ \textbf{return} $1$ \textbf{if} $\mathrm{Hash}(\mathbf{e}^\prime \parallel \mathbf{u}^\prime) = \mathrm{cmt}_1$ \textbf{and} $\mathrm{Hash}(\mathbf{y}) = \mathrm{rsp}_1$ \textbf{Else} $0$\;
+\end{algorithm}
+
 \subsection{Parameter sets and optimization corners}
-
-The CROSS specification defines three different optimization corners for both variants, R-SDP and R-SDP(G), of CROSS:
-\begin{enumerate}[label=(\alph*)]
-    \item \textbf{CROSS-fast}: small values of $t$ to reduce the signature and verification times.
-    \item \textbf{CROSS-small}: large values of $t$ to reduce signature sizes (in bytes).
-    \item \textbf{CROSS-balanced}: moderate values of $t$ to offer a trade-off between the fast and small variants.
-\end{enumerate}
-
-In total, the CROSS specification defines 18 different parameter sets (2 variants $\times$ 3 NIST security levels $\times$ 3 optimization corners). They are shown in Figure \ref{fig:cross_params}.
 
 \begin{figure}[h!]
     \centering
@@ -593,6 +711,17 @@ In total, the CROSS specification defines 18 different parameter sets (2 variant
     \par\vspace{0.01cm}
     {\footnotesize \raggedright Source: \cite{cross_specs}\par}
 \end{figure}
+
+The CROSS specification defines three different optimization corners for both variants, R-SDP and R-SDP(G), of CROSS:
+\begin{enumerate}[label=(\alph*)]
+    \item \textbf{CROSS-fast}: small values of $t$ to reduce the signature and verification times.
+    \item \textbf{CROSS-small}: large values of $t$ to reduce signature sizes (in bytes).
+    \item \textbf{CROSS-balanced}: moderate values of $t$ to offer a trade-off between the fast and small variants.
+\end{enumerate}
+
+In total, the CROSS specification defines 18 different parameter sets (2 variants $\times$ 3 NIST security levels $\times$ 3 optimization corners) shown in Figure \ref{fig:cross_params}.
+
+
 
 
 \section{LESS}
@@ -608,7 +737,7 @@ The SHA-3 family consists of two different types of functions:
     \item \textbf{Expandable-output functions}(XOFs): take a message bit string as input and the output can be extended to any arbitrary length.  An XOF can be used to sample a random bit string or to construct a cryptographic hash function with a non-standard digest length. The two XOFs in the SHA-3 family are SHAKE128 and SHAKE256. The suffixes 128 and 256 indicate a security parameter value used in each function.
 \end{enumerate}
 
-All six SHA-3 functions are designed to satisfy the heuristic properties of cryptographic hash functions (in the following, let $H$ be a cryptographic hash function):
+All six SHA-3 functions are designed to satisfy the heuristic properties of cryptographic hash functions (in the following, let $\mathrm{Hash}$ be a cryptographic hash function):
 
 \begin{enumerate}[label=(\alph*)]
     \item \textbf{Resistance to collision}: finding a pair of messages $m_1,m_2$ with the same hash value $\mathrm{Hash}(m_1)=\mathrm{Hash}(m_2)$ is infeasible.
