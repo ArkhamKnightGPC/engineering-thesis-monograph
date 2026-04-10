@@ -108,11 +108,11 @@ In the R-SDP(G) problem, we are given the parity-check matrix $H$,a syndrome $s$
 
 Both R-SDP and R-SDP(G) are proven to be NP-hard. While the security hypothesis of R-SDP is considered more robust than that of R-SDP(G), working with a proper subgroup allows for smaller vector representations of size $m < n$ providing smaller signatures and a smaller run time for $\texttt{KeyGen}$, $\texttt{Sign}$ and $\texttt{Verify}$ \cite{cross_specs}. For this reason, the specification for CROSS proposes variants for both R-SDP and R-SDP(G).
 
-Let $\mu: G \in {F}_q^{k \times n} \mapsto G^\prime \in {F}_q^{k \times n}$ be a linear mapping on the space of generator matrices and let $Q: {F}_q^{n \times n}$ be corresponding matrix satisfying $\mu(G) = GQ$. We say that $\mu$ is a monomial mapping if its matrix $Q$ has exactly one non-zero element in each row and column.
+Let $\mu: G \in {F}_q^{k \times n} \mapsto G^\prime \in {F}_q^{k \times n}$ be a linear mapping on the space of generator matrices and let $Q: {F}_q^{n \times n}$ be corresponding matrix satisfying $\mu(G) = GQ$. We say that $\mu$ is a monomial mapping if its matrix $Q$ has exactly one non-zero element in each row and column and we call matrix $Q$ a monomial matrix, or a generalized permutation matrix.
 
 In the LEP problem, we are given two generator matrices $G, G^\prime$ in systematic form and we must find a monomial mapping $\mu$ such that $\mu(G) = G^\prime$.
 
-While the LEP problem is not proven to be NP-complete, the most efficient algorithms known to compute the monomial mapping matrix $Q$ between two codes $G, G^\prime$ are exponential in complexity. The LEP construction of LESS is new from a theoretical point of view and will require more analysis as the standardization process continues to build confidence in the security of LESS \cite{less_specs}.
+While the LEP problem is not proven to be NP-complete, the most efficient algorithms known to compute the monomial matrix $Q$ for the map $\mu$ between two codes $G, G^\prime$ are exponential in complexity. The LEP construction of LESS is new from a theoretical point of view and will require more analysis as the standardization process continues to build confidence in the security of LESS \cite{less_specs}.
 
 \section{Digital Signature Algorithms}
 
@@ -131,7 +131,7 @@ In the model, we introduce a security parameter $\lambda \in \mathbb{N}$ that qu
 \begin{enumerate}[label=(\alph*)]
     \item $\texttt{KeyGen}(\lambda)$: the probabilistic key generation algorithm is run by the signer Alice. It outputs a pair of keys $(sk, pk)$. The key $pk$ is the public verification key, which is distributed openly, and $sk$ is the private signing key, which Alice must keep secret.
     \item $\texttt{Sign}(sk, \mathrm{msg})$: signing algorithm takes Alice's secret key $sk$ and a message $\mathrm{msg}$ as input. It outputs a digital signature $\mathrm{sgn}$.
-    \item $\texttt{Verify}(pk, \mathrm{msg}, \mathrm{sgn})$: verification algorithm is run by the verifier Bob (or any third party). It takes the public key $pk$, the message $M$, and the signature $\sigma$. It outputs $1$ if the signature is valid, and $0$ otherwise.
+    \item $\texttt{Verify}(pk, \mathrm{msg}, \mathrm{sgn})$: verification algorithm is run by the verifier Bob (or any third party). It takes the public key $pk$, the message $\mathrm{msg}$, and the signature $\mathrm{sgn}$. It outputs $1$ if the signature is valid, and $0$ otherwise.
 \end{enumerate}
 
 \begin{figure}[h!]
@@ -185,7 +185,7 @@ In the setup for a ZK proof, Alice (the prover) wishes to demonstrate to Bob (th
     \item \textbf{Zero-knowledge}: the protocol reveals no information about the secret beyond the fact that the prover knows it.
 \end{enumerate}
 
-It is important to note that the demonstration is probabilistic. To increase his confidence in the proof, Bob can perform multiple iterations of the proof procedure. Each iteration in a ZK proof can be modeled using a $\Sigma$-protocol, a class of interactive protocols constructed using a three-step commitment-challenge-response interaction structure:
+It is important to note that the demonstration is probabilistic. To increase his confidence in the proof, Bob can perform multiple iterations of the proof procedure. Each iteration in a ZK proof can be modeled using a Sigma protocol, a class of interactive protocols constructed using a three-step commitment-challenge-response interaction structure:
 
 \begin{enumerate}[label=(\alph*)]
     \item \textbf{Commitment}: Alice generates a random seed $u$ and a commitment object $\mathrm{cmt}$. Alice sends the commitment $\mathrm{cmt}$ to the verifier.
@@ -193,13 +193,13 @@ It is important to note that the demonstration is probabilistic. To increase his
     \item \textbf{Response}: Alice runs a deterministic algorithm to compute a response $\mathrm{rsp}$ to the challenge and sends it to Bob. Bob then runs a local verification algorithm and outputs $1$ (accept proof) or $0$ (reject proof).
 \end{enumerate}
 
-The ordered set of messages $T = \bigl( \mathrm{cmt}, \mathrm{chall}, \mathrm{rsp} \bigr)$ is called the transcript of the protocol. For a transcript of size $n$, we call the protocol a $n$-pass $\Sigma$-protocol.
+The ordered set of messages $T = \bigl( \mathrm{cmt}, \mathrm{chall}, \mathrm{rsp} \bigr)$ is called the transcript of the protocol. For a transcript of size $n$, we call the protocol a $n$-pass Sigma protocol.
 
 Instead of listing the various algorithms used to process the messages exchanged between the prover $\mathcal{P}$ and the verifier $\mathcal{V}$, ZK proofs and ZK-ID protocols are usually presented with message charts like the one in Figure \ref{fig:sigma_protocol}. In the figure, we use the $(sk, pk)$ notation for the secret and public data for convenience.
 
 \begin{figure}[h!]
     \centering
-    \caption{Message chart for a generic 3-pass $\Sigma$-protocol}
+    \caption{Message chart for a generic 3-pass Sigma protocol}
     \begin{tikzpicture}[
             >=stealth,
             thick,
@@ -258,7 +258,7 @@ The security of the proof relies on the one-way property of the function $w \map
 
 Suppose that both Alice and Bob are given $(x, y)$ and Alice knows the secret $w$. Now, Alice wants to prove to Bob that $y$ is a quadratic residue modulo $x$ without revealing any information about the secret $w$.
 
-The message chart for the ZK Proof of Quadratic Reciprocity is shown in Figure \ref{fig:ZK_quad}. The algorithm for the ZK proof follows the 3-pass $\Sigma$-protocol structure, with a single bit challenge $\mathrm{chall} \in \mathcal{C} = \{0,1\}$.
+The message chart for the ZK Proof of Quadratic Reciprocity is shown in Figure \ref{fig:ZK_quad}. The algorithm for the ZK proof follows the 3-pass Sigma protocol structure, with a single bit challenge $\mathrm{chall} \in \mathcal{C} = \{0,1\}$.
 
 \begin{figure}[h!]
     \centering
@@ -326,7 +326,7 @@ If $\mathrm{chall} = 1$, Eve can choose some known quadratic residue $y' = w'^2 
 
 However, because $\mathrm{chall}$ is random, Eve cannot know the challenge $\mathrm{chall}$ in advance. This means that Eve needs to try and guess the value of the challenge when she sends the commitment $\mathrm{cmt}$ to Bob. If Eve's guess is wrong, computing the response $\mathrm{rsp}$ requires solving an instance of the quadratic residuosity problem. Bob will accept the falsified proof only if Eve's guess is correct and this happens with probability $\epsilon = \frac{1}{2}$. Formally, we say this ZK proof has soundness error $\frac{1}{2}$.
 
-If Bob repeats $t$ rounds of this protocol, he will accept the falsified proof with probability $\epsilon^t = \left(\frac{1}{2}\right)^t$. So the number of rounds $t$ can be chosen artificially to make this probability as small as necessary to achieve a desired level of confidence in the proof. This $\Sigma$-protocol satisfies all the required properties for a ZK proof: completeness, soundness and zero-knowledge.
+If Bob repeats $t$ rounds of this protocol, he will accept the falsified proof with probability $\epsilon^t = \left(\frac{1}{2}\right)^t$. So the number of rounds $t$ can be chosen artificially to make this probability as small as necessary to achieve a desired level of confidence in the proof. This Sigma protocol satisfies all the required properties for a ZK proof: completeness, soundness and zero-knowledge.
 
 \subsection{Zero-Knowledge Identification Protocols}
 
@@ -344,7 +344,7 @@ The security of the proof relies on the one-way property of the function $w \map
 
 In the setup for the proof, we suppose that both Alice and Bob are given the parameters $(p,q,\alpha,\lambda,h)$ and the public key $pk$ and Alice posesses the secret $sk$.
 
-The message chart for the Schnorr Identification Protocol is shown in Figure \ref{fig:ZK_SchnorrID}. The algorithm for the ZK proof follows the 3-pass $\Sigma$-protocol structure, with an integer challenge $\mathrm{chall} \in \mathcal{C} = [0, 2^\lambda-1]$.
+The message chart for the Schnorr Identification Protocol is shown in Figure \ref{fig:ZK_SchnorrID}. The algorithm for the ZK proof follows the 3-pass Sigma protocol structure, with an integer challenge $\mathrm{chall} \in \mathcal{C} = [0, 2^\lambda-1]$.
 
 \begin{figure}[h!]
     \centering
@@ -409,7 +409,7 @@ This means Bob will accept the falsified proof with probability $\epsilon = \fra
 
 \subsection{Fiat-Shamir Transform}
 
-The Fiat-Shamir transform, introduced in a paper by Amos Fiat and Adi Shamir \cite{FiatShamir}, is a heuristic technique that converts an interactive ZK-ID protocol into a non-interactive digital signature scheme. To construct to a digital signature scheme we need to transform the interactive $\Sigma$-protocol in a ZK-ID protocol into a non-interactive $\texttt{Sign}$ algorithm with a signature that is both message-dependent and prover-dependant.
+The Fiat-Shamir transform, introduced in a paper by Amos Fiat and Adi Shamir \cite{FiatShamir}, is a heuristic technique that converts an interactive ZK-ID protocol into a non-interactive digital signature scheme. To construct to a digital signature scheme we need to transform the interactive Sigma protocol in a ZK-ID protocol into a non-interactive $\texttt{Sign}$ algorithm with a signature that is both message-dependent and prover-dependant.
 
 It is important to note that the verifier's role in the ZK-ID protocol is important, but passive. The random challenge $\mathrm{chall}$ contains no information, but its unpredictability prevents cheating by a malicious third party that is forced to send the commitment $\mathrm{cmt}$ without any knowledge of the challenge $\mathrm{chall}$. In the Fiat-Shamir transform we replace Bob's verifier role by a function $\mathrm{Hash}: (\mathrm{cmt}, \mathrm{msg}) \mapsto \mathrm{chall} \in \mathcal{C}$ called a random oracle. A random oracle is a function with a random response for every unique query, this is a formal abstraction to represent an idealised cryptographic hash function. The security of the signature scheme relies on the one-way property of the random oracle.
 
@@ -426,7 +426,7 @@ Observe that in this setup, the value of the challenge $\mathrm{chall}$ remains 
 
 \begin{figure}[h!]
     \centering
-    \caption{Digital signature via Fiat-Shamir transform on a 3-pass $\Sigma$-protocol}
+    \caption{Digital signature via Fiat-Shamir transform on a 3-pass Sigma protocol}
     \begin{tikzpicture}[
             >=stealth,
             thick,
@@ -530,13 +530,13 @@ The public key $pk$ for CROSS is a tuple $(H, \mathbf{s})$ where $H \in \mathbb{
 
 In this section, like in the CROSS specification \cite{cross_specs}, we adopt the R-SDP(G) formulation to present CROSS. This is done without loss of generality, as R-SDP(G) can be reduced to R-SDP by considering $\mathcal{G} = E \implies m = n$ and $\bar{M} = \mathbf{I}_n$.
 
-\subsection{CROSS-ID identification protocol}
+\subsection{CROSS-ID Identification Protocol}
 
 The CROSS-ID zero-knowledge identification protocol is a 5-pass protocol with transcript
 \[
 T = (\mathrm{cmt}, \mathrm{chall}_1, \mathrm{rsp}_1, \mathrm{chall}_2, \mathrm{rsp}_2)
 \]
-where each message in the transcript is a vector os size $t$. This is done to reduce the soundness error $\epsilon$ to $\epsilon^t$ by perfoming $t \in \mathbb{N}$ parallel iterations of the ZK proof procedure. Note however that increasing the size $t$ of commitment and response vectors will also increase the signature size generated by applying the Fiat-Shamir transform.
+where each message in the transcript is a vector os size $t$. This is done to reduce the soundness error $\epsilon = \frac{1}{2}$ to $\epsilon^t = \left(\frac{1}{2}\right)^t$ by perfoming $t \in \mathbb{N}$ parallel iterations of the ZK proof procedure where typically, we have $t=\lambda$ \cite{cross_security}. Note that increasing the size $t$ of commitment and response vectors will also increase the signature size generated by applying the Fiat-Shamir transform.
 
 Without loss of generality, we present the algorithm with $t=1$ to simplify notation.
 
@@ -548,7 +548,7 @@ Without loss of generality, we present the algorithm with $t=1$ to simplify nota
             \mathrm{cmt}_1 &= \mathrm{Hash}(\mathbf{u}^\prime \parallel \mathbf{e}^\prime)
         \end{cases}
     \end{align*}
-    we note that the parameters hashed into these two commitments are all related by an instance of the R-SDP(G) problem. During verification, Bob will independently compute one of these commitments, but the hardness of R-SDP(G) makes sure he has no information on the full set of parameters.
+    we note that the parameters hashed into these two commitments are all related by an instance of the R-SDP(G) problem. During verification, Bob will independently verify one of these commitments, but the hardness of R-SDP(G) makes sure he has no information on the full set of parameters. For this reason, the error $\mathbf{e}^\prime$ is called an ephemeral key.
 
     \item \textbf{First challenge and response}: The first challenge sampled by the verifier is $\mathrm{chall}_1 \in \mathbb{F}_p$. The prover then computes:
     \begin{align*}
@@ -611,8 +611,6 @@ Without loss of generality, we present the algorithm with $t=1$ to simplify nota
 }
 \end{algorithm}
 
-It can be proved \cite{cross_security} that CROSS-ID has soundness error $\epsilon = \left(\frac{1}{2}\right)^t$.
-
 \subsection{CROSS digital signature}
 
 Now, we will apply the Fiat Shamir transform to the CROSS-ID protocol discussed in order to obtain a simplified version of the CROSS digital signature scheme. Keep in mind, there are security and size optimizations (randomized salts, Merkle Trees, GGM Trees and more) required on top of the simplified version presented here to obtain the algorithm in the CROSS specification \cite{cross_specs}.
@@ -634,10 +632,10 @@ Let $m \in \mathcal{M}$ be a message in some message space $\mathcal{M}$ and let
     $\mathrm{seed} \gets \{0, 1\}^{2\lambda}$\;
     \textcolor{blue}{the public key can be computed with a call to sub-routine $\mathrm{ExpandSK}(sk = \mathrm{seed}_{sk})$} \\
     $(\mathrm{seed}_{e}, \, \mathrm{seed}_{pk}) \gets \mathrm{XOF}_{\mathrm{seed}_{sk}}(\{0,1\}^{2\lambda}, \{0,1\}^{2\lambda})$\;
-    \textcolor{green}{obs: note that matrix entries are sampled in standard form representation} \\
+    \textcolor{green}{obs: note that matrix entries are sampled in systematic form representation} \\
     $(\bar{W}, V) \gets \mathrm{XOF}_{\mathrm{seed}_{pk}}(\mathbb{F}_z^{m \times (n-m)}, \mathbb{F}_z^{(n-k) \times k})$\;
-    $H \gets \bigl(V \vert I_{n-k} \bigr)$\;
-    $\bar{M} \gets \bigl(\bar{W} \vert I_m\bigr)$\;
+    $H \gets \bigl(I_{n-k} \vert V \bigr)$\;
+    $\bar{M} \gets \bigl(I_m \vert \bar{W}\bigr)$\;
     $\bar{\mathbf{e}} \gets \mathrm{XOF}_{\mathrm{seed}_e}(\mathbb{F}_z^m)$\;
     $\bar{\mathbf{e}}_G \gets \bar{\mathbf{e}} \cdot \bar{M}$\;
     $\mathbf{e} \gets g^{\bar{\mathbf{e}}_G}$\;
@@ -701,7 +699,14 @@ Let $m \in \mathcal{M}$ be a message in some message space $\mathcal{M}$ and let
         $ \quad$ \textbf{return} $1$ \textbf{if} $\mathrm{Hash}(\mathbf{e}^\prime \parallel \mathbf{u}^\prime) = \mathrm{cmt}_1$ \textbf{and} $\mathrm{Hash}(\mathbf{y}) = \mathrm{rsp}_1$ \textbf{Else} $0$\;
 \end{algorithm}
 
-\subsection{Parameter sets and optimization corners}
+\subsection{Parameter Sets and Optimization Corners}
+
+The CROSS specification \cite{cross_specs} defines three different optimization corners for both variants, R-SDP and R-SDP(G), of CROSS:
+\begin{enumerate}[label=(\alph*)]
+    \item \textbf{CROSS-fast}: small values of $t$ to reduce the signature and verification times.
+    \item \textbf{CROSS-small}: large values of $t$ to reduce signature sizes (in bytes).
+    \item \textbf{CROSS-balanced}: moderate values of $t$ to offer a trade-off between the fast and small variants.
+\end{enumerate}
 
 \begin{figure}[h!]
     \centering
@@ -712,21 +717,102 @@ Let $m \in \mathcal{M}$ be a message in some message space $\mathcal{M}$ and let
     {\footnotesize \raggedright Source: \cite{cross_specs}\par}
 \end{figure}
 
-The CROSS specification defines three different optimization corners for both variants, R-SDP and R-SDP(G), of CROSS:
-\begin{enumerate}[label=(\alph*)]
-    \item \textbf{CROSS-fast}: small values of $t$ to reduce the signature and verification times.
-    \item \textbf{CROSS-small}: large values of $t$ to reduce signature sizes (in bytes).
-    \item \textbf{CROSS-balanced}: moderate values of $t$ to offer a trade-off between the fast and small variants.
-\end{enumerate}
-
 In total, the CROSS specification defines 18 different parameter sets (2 variants $\times$ 3 NIST security levels $\times$ 3 optimization corners) shown in Figure \ref{fig:cross_params}.
-
-
-
 
 \section{LESS}
 
-\textcolor{red}{PRECISAMOS EXPLICAR O LESS AQUI}
+Let $n,k \in \mathbb{N}$ be positive integers and $q \in \mathbb{N}$ a prime number. We define groups $S_n$, the group of permutations of length $n$, and $M_n$, the group of monomial maps of length $n$.
+
+In LESS, a $[n,k]$-linear code $C$ is represented by its generator matrix $G \in \mathbb{F}_q^{k \times n}$ in systematic form $G = (I_k P)$ where $P \in \mathbb{F}_q^{(n-k) \times k}$, also called Row-Reduced Echelon Form (RREF).
+
+The public key $pk$ for LESS is a pair of equivalent $[n,k]$-linear codes $C, C^\prime \subseteq \mathbb{F}_q^n$ represented by their generator matrices $G, G^\prime \in \mathbb{F}_q^{k \times n}$, respectively, in systematic form $G = (I_k P)$ and $G^\prime = (I_k P^\prime)$ with $P, P^\prime \in \mathbb{F}_q^{(n-k) \times n}$. The SHA-3 XOF is used to sample the entries of matrices $P, P^\prime$ that are then used to set $G, G^\prime$.
+
+The private key $sk$ for LESS is a monomial map $\mu \in M_n$ satisfying $\mu(G) = G^\prime$, represented by a pair of vectors $(\mathbf{\pi}, \mathbf{v}) \in S_n \times \mathbb{F}_q^n$. Recall that a mapping $\mu$ is called a monomial map if its matrix $Q \in \mathbb{F}_q^n$ satisfying $\mu(G) = GQ$ has exactly one non-zero element in each row and column. We can represent the non-zero elements of $Q$ with the vector pair $(\mathbf{\pi}, \mathbf{v})$ such that row $i \in [1,n]$ has element $v_i$ in column $\pi_i$. Observe that $\mu(G) = \mathbf{v} \cdot \mathbf{\pi}(G)^\intercal$ can be computed more efficiently than the product $\mu(G) = G \cdot Q$.
+
+Sampling $\mathbf{v} = (v_1,\dots, v_n) \in \mathbb{F}_q^n$ is simple because each entry in the vector is independent. However sampling a random permutation vector $\mathbf{\pi} \in S_n$ is trickier.
+
+In its first round specification \cite{less_specs_round1}, LESS used the Fisher-Yates algorithm. However, a simpler constant-time shuffling algorithm was later proposed in response to a side-channel vulnerability exploiting the Fisher-Yates algorithm \cite{less_even_more} and adopted in the second round specification \cite{less_specs}. In this simple sampling algorithm, we initialize $\mathbf{\pi} \gets (1,\dots,n)$ and for each $i \in [1,n]$ we sample a random index $x \in [1,n]$ and swap elements $\pi_i, \pi_x$.
+
+\subsection{LESS Sigma Protocol}
+
+The LESS zero-knowledge identification protocol is a 3-pass Sigma protocol with transcript
+\[
+T = (\mathrm{cmt}, \mathrm{chall}_1, \mathrm{rsp}_1)
+\]
+where once again, $t$ parallel iterations are performed to reduce the soundess error $\epsilon = \frac{1}{2}$ to $\epsilon^t = \left(\frac{1}{2}\right)^t$ with $t=\lambda$ \cite{less_specs}. Again, note that increasing the size $t$ of the commitment and response vectors will also increase the signature size generated by applying the Fiat-Shamir transform.
+
+Similar to our treatment of CROSS-ID, we present the LESS Sigma protocol with $t=1$ without loss of generality to simplify notation.
+
+\begin{enumerate}[label=(\alph*)]
+    \item \textbf{Commitment}: The prover samples a monomial map $\tilde{\mu}$ represented by the vector pair $(\tilde{\mathbf{\pi}, \tilde{\mathbf{v}}}) \in S_n \times \mathbb{F}_q^n$. Then, the prover computes a generator matrix $\tilde{G} = \tilde{\mu}(G)$ defining a $[n,k]$-linear code $\tilde{C}$. The commitment is given by
+    \[
+        \mathrm{cmt} = \mathrm{Hash}(\tilde{G})
+    \]
+    observe that similar to CROSS, the commitment defines a new instance of the underlying LEP problem. For this reason, the map $\tilde{\mu}$ is called an ephemeral key.
+    \item \textbf{Challenge and response}: the challenge sample by the verifier is $\mathrm{chall} \in \{0, 1\}$. If $\mathrm{chall} = 0$, the prover sends $\mathrm{rsp} = (\tilde{\mathbf{\pi}}, \tilde{\mathbf{v}})$ representing the monomial map $\tilde{\mu}$ to the verifier. And if $\mathrm{chall} = 0$, the prover sends $\mathrm{rsp} = (\tilde{\mathbf{\pi}} \circ \mathbf{\pi}^{-1}, \tilde{\mathbf{v}} \odot \mathbf{v}^{-1})$ representing the monomial map $\tilde{\mu} \circ \mu^{-1}$, to the verifier.
+    \item \textbf{Verification}: if $\mathrm{chall} = 0$, the verifier can compute
+    \[
+    \hat{G} = \tilde{\mathbf{v}} \cdot \tilde{\mathbf{pi}}(G)^\intercal
+    \]
+    and check that $\mathrm{Hash}(RREF(\hat{G})) = \mathrm{Hash}(\tilde{G}) = \mathrm{cmt}$. Now, if $\mathrm{chall} = 1$, the verifier can compute
+    \begin{align*}
+        \hat{G} &= (\tilde{\mathbf{v}} \odot \mathbf{v}^{-1}) \cdot \tilde{\mathbf{\pi}} \circ \mathbf{\pi}^{-1}(G^\prime)^\intercal \\
+        &= \tilde{\mathbf{v}} \cdot \tilde{\mathbf{\pi}} \bigl(\mathbf{v}^{-1} \cdot \mathbf{\pi}^{-1}(G^\prime)^\intercal\bigr) \\
+        &= \tilde{\mathbf{v}} \cdot \tilde{\mathbf{\pi}}(G)^\intercal \\
+        &= \tilde{G}
+    \end{align*}
+    and check that $\mathrm{Hash}(RREF(\hat{G})) = \mathrm{Hash}(\tilde{G}) = \mathrm{cmt}$. Observe that before computing the digest to verify the commitment, the RREF function is used to make sure that the generator matrix $\hat{G}$ is in systematic form.
+\end{enumerate}
+
+\begin{algorithm}[H]
+\DontPrintSemicolon
+\caption{LESS Sigma protocol}
+\resizebox{.95\textwidth}{!}{
+    \begin{tabular}{lcl}
+    \textbf{PROVER} $\mathcal{P}$ & & \textbf{VERIFIER} $\mathcal{V}$ \\
+    Holds secret $sk = (\mathbf{\pi}, \mathbf{v}) \in  S_n \times \mathbb{F}_q^n$ & & Holds public $pk = (G, G^\prime) \in \mathbb{F}_q^{k \times n} \times \mathbb{F}_q^{k \times n}$ \\
+    \hline
+    \multicolumn{3}{c}{\dotfill Commitment \dotfill} \\
+    $\mathrm{seed} \xleftarrow{\$} \{0,1\}^\lambda$ & & \\
+    $(\tilde{\mathbf{\pi}}, \tilde{\mathbf{v}}) \xleftarrow{\$} XOF_{\mathrm{seed}}(S_n, \mathbb{F}_q^n)$ & & \\
+    $\tilde{G} \gets \tilde{\mathbf{v}} \cdot \tilde{\mathbf{\pi}}(G)$ & & \\
+    & $\xrightarrow{\mathrm{cmt}}$ & \\
+    \multicolumn{3}{c}{\dotfill Challenge and response \dotfill} \\
+    & $\xleftarrow{\mathrm{chall}}$ & $\mathrm{chall} \xleftarrow{\$} \{0, 1\}$ \\
+    \textbf{If} $\mathrm{chall} = 0$ \textbf{then} & & \\
+    $\quad \mathrm{rsp} \gets (\tilde{\mathbf{\pi}}, \tilde{\mathbf{v}}) $ & & \\
+    \textbf{Else then} & & \\
+    $\quad \mathrm{rsp} \gets (\tilde{\mathbf{\pi}} \circ \mathbf{\pi}^{-1}, \tilde{\mathbf{v}} \odot \mathbf{v}^{-1})$ & & \\
+    & $\xrightarrow{\mathrm{rsp}}$ & \\
+    \multicolumn{3}{c}{\dotfill Verification \dotfill} \\
+    & & \textbf{If} $\mathrm{chall} = 0$ \textbf{then} \\
+    & & $\quad \hat{G} = \tilde{\mathbf{v}} \cdot \tilde{\mathbf{pi}}(G)^\intercal $\\
+    & & $\quad$\textbf{If} $\mathrm{Hash}(\mathrm{RREF}(\hat{G})) \neq \mathrm{cmt}$ \textbf{then} fail \\
+    & & \textbf{Else then}\\
+    & & $\quad \hat{G} \gets (\tilde{\mathbf{v}} \odot \mathbf{v}^{-1}) \cdot \tilde{\mathbf{\pi}} \circ \mathbf{\pi}^{-1}(G^\prime)^\intercal$ \\
+    & & $\quad$\textbf{If} $\mathrm{Hash}(\mathrm{RREF}(\hat{G})) \neq \mathrm{cmt}$ \textbf{then} fail \\
+    \end{tabular}
+}
+\end{algorithm}
+
+\subsection{LESS Digital Signature Scheme}
+
+\textcolor{red}{LESS QUASE ACABANDO!}
+
+\subsection{Parameter Sets and Optimization Corners}
+
+All parameter sets in the LESS specification use the prime modulus $q = 127$, so modular multiplication can done in constant time and each value in the scheme fits into one byte. Mersenne primes of the form $q = 2^M - 1$ are used across PQC schemes, the fact that $2^M \equiv 1 \pmod{q}$ allows a product $x = x_{\text{high}}x_{\text{low}}$ of size 16 bits to the reduced to 8 bits $x \equiv x_{\text{high}} + x_{\text{low}} \pmod{q}$ where $x_{\text{high}}, x_{\text{low}}$ represent the two 8 bit halves of $x$.
+
+The LESS parameter sets are named LESS-$n$-$t$ denoting the code length $n$ and number of parallel iterations $t$. In total, the LESS specification defines 7 different parameter sets (three for NIST security level 1 and two for NIST security levels 3 and 5 each) shown in Figure \ref{fig:less_params}.
+
+\begin{figure}[h!]
+    \centering
+    \caption{Parameter sets proposed in the LESS specification}
+    \includegraphics[width=.8\textwidth]{images/less_parameters.png}
+    \label{fig:less_params}
+    \par\vspace{0.01cm}
+    {\footnotesize \raggedright Source: \cite{less_specs}\par}
+\end{figure}
 
 \section{SHA-3 Standard}
 
@@ -1062,6 +1148,3 @@ First, the \texttt{start} signal acts as a synchronous trigger to clear the inte
 The internal logic automatically manages the accumulation of these input words into the \texttt{IO buffer}. When the buffer reaches size $r$, a new Keccak$[r,c]$ run begins. Then, the high-speed core executes $n_r = 12 + 2\log_2 w = 24$ rounds of the Keccak-$f$ permutation. During these 24 clock cycles, the round function block $R$ output updates the state register.
 
 Once the \texttt{ready} signal returns to '1', signaling the end of the absorbing phase, the squeezing phase begins. The core then asserts \texttt{dout\_valid} and serializes the resulting hash out through the 64-bit \texttt{dout} bus over multiple clock cycles.
-
-\section{Verification Methodology Manual for SystemVerilog}
-
