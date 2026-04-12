@@ -6,37 +6,37 @@
 %    \item Citar os trabalhos consultados no texto.
 %\end{itemize}
 
-\section{Notation}
-
-\begin{table}[h]
-\centering
-\caption{Mathematical notation used in this monograph.}
-\begin{tabular}{ll}
-\toprule
-\textbf{Notation} & \textbf{Semantics} \\
-\midrule
-$[i,j]$      & the set $\{i, \ldots, j-1\}$ \\
-$a$          & a scalar \\
-$\mathbf{a}$ & a vector \\
-$a_i$        & the $i$-th entry of a vector \\
-$a[i]$       & the $i$-th entry of a vector \\
-$\mathbf{a} \odot \mathbf{b}$ & the Hadamard (entry-wise) product of vectors $\mathbf{a},\mathbf{b}$ \\
-$A$          & a matrix \\
-$A^\intercal$ & a matrix transpose \\
-$A[i,j]$     & the entry at the $i$-th row and $j$-th column \\
-$I_n$        & the $n \times n$ identity matrix \\
-$\mathbb{Z}_n$ & the ring of integers modulo $n$ \\
-$\mathbb{F}_q$ & the finite field of order $q$ \\
-$\mathbb{F}_q^\ast$ & the multiplicative group of $\mathbb{F}_q$ \\
-$\mathbb{F}_q^{k \times n}$ & the set of matrices of size $k \times n$ over $\mathbb{F}_q$ \\
-$a \xleftarrow{\$} A$ & sampling $a$ uniformly at random from $A$ \\
-$a \xleftarrow{\$}f(\cdot)$ & sampling $a$ via a non-deterministic function $f$ \\
-$\lambda$     & a security parameter \\
-\bottomrule
-\end{tabular}
-\par\vspace{0.1cm}
-{\footnotesize \raggedright Source: the author\par}
-\end{table}
+%\section{Notation}
+%
+%\begin{table}[h]
+%\centering
+%\caption{Mathematical notation used in this monograph.}
+%\begin{tabular}{ll}
+%\toprule
+%\textbf{Notation} & \textbf{Semantics} \\
+%\midrule
+%$[i,j]$      & the set $\{i, \ldots, j-1\}$ \\
+%$a$          & a scalar \\
+%$\mathbf{a}$ & a vector \\
+%$a_i$        & the $i$-th entry of a vector \\
+%$a[i]$       & the $i$-th entry of a vector \\
+%$\mathbf{a} \odot \mathbf{b}$ & the Hadamard (entry-wise) product of vectors $\mathbf{a},\mathbf{b}$ \\
+%$A$          & a matrix \\
+%$A^\intercal$ & a matrix transpose \\
+%$A[i,j]$     & the entry at the $i$-th row and $j$-th column \\
+%$I_n$        & the $n \times n$ identity matrix \\
+%$\mathbb{Z}_n$ & the ring of integers modulo $n$ \\
+%$\mathbb{F}_q$ & the finite field of order $q$ \\
+%$\mathbb{F}_q^\ast$ & the multiplicative group of $\mathbb{F}_q$ \\
+%$\mathbb{F}_q^{k \times n}$ & the set of matrices of size $k \times n$ over $\mathbb{F}_q$ \\
+%$a \xleftarrow{\$} A$ & sampling $a$ uniformly at random from $A$ \\
+%$a \xleftarrow{\$}f(\cdot)$ & sampling $a$ via a non-deterministic function $f$ \\
+%$\lambda$     & a security parameter \\
+%\bottomrule
+%\end{tabular}
+%\par\vspace{0.1cm}
+%{\footnotesize \raggedright Source: the author\par}
+%\end{table}
 
 \section{Theory of Linear Codes}
 
@@ -120,14 +120,6 @@ In this chapter, we also present identification protocols. An identification pro
 
 We present a model to describe the general structure of a digital signature scheme. In the model, we have two parties called Alice (the signer) and Bob (the verifier). The digital signature scheme is defined by a triplet of probabilistic polynomial-time algorithms $(\texttt{KeyGen}, \, \texttt{Sign}, \, \texttt{Verify})$.
 
-In the model, we introduce a security parameter $\lambda \in \mathbb{N}$ that quantifies the level of security for a particular instance of the signature scheme. As we discussed in the introduction, following the NIST call for proposals \cite{NISTcriteria}, digital signature candidate schemes provide tunable parameter sets for NIST security levels 1, 3 and 5. This security level, and their corresponding $\lambda$ value, will determine the length of the public key $pk$ and the private key $sk$.
-
-\begin{enumerate}[label=(\alph*)]
-    \item $\texttt{KeyGen}(\lambda)$: the probabilistic key generation algorithm is run by the signer Alice. It outputs a pair of keys $(sk, pk)$. The key $pk$ is the public verification key, which is distributed openly, and $sk$ is the private signing key, which Alice must keep secret.
-    \item $\texttt{Sign}(sk, \mathrm{msg})$: signing algorithm takes Alice's secret key $sk$ and a message $\mathrm{msg}$ as input. It outputs a digital signature $\mathrm{sgn}$.
-    \item $\texttt{Verify}(pk, \mathrm{msg}, \mathrm{sgn})$: verification algorithm is run by the verifier Bob (or any third party). It takes the public key $pk$, the message $\mathrm{msg}$, and the signature $\mathrm{sgn}$. It outputs $1$ if the signature is valid, and $0$ otherwise.
-\end{enumerate}
-
 \begin{figure}[h!]
     \centering
     \caption{Communication chart for a digital signature algorithm}
@@ -162,6 +154,14 @@ In the model, we introduce a security parameter $\lambda \in \mathbb{N}$ that qu
     \par\vspace{0.01cm}
     {\footnotesize \raggedright Source: the author\par}
 \end{figure}
+
+In the model, we introduce a security parameter $\lambda \in \mathbb{N}$ that quantifies the level of security for a particular instance of the signature scheme. As we discussed in the introduction, following the NIST call for proposals \cite{NISTcriteria}, digital signature candidate schemes provide tunable parameter sets for NIST security levels 1, 3 and 5. This security level, and their corresponding $\lambda$ value, will determine the length of the public key $pk$ and the private key $sk$.
+
+\begin{enumerate}[label=(\alph*)]
+    \item $\texttt{KeyGen}(\lambda)$: the probabilistic key generation algorithm is run by the signer Alice. It outputs a pair of keys $(sk, pk)$. The key $pk$ is the public verification key, which is distributed openly, and $sk$ is the private signing key, which Alice must keep secret.
+    \item $\texttt{Sign}(sk, \mathrm{msg})$: signing algorithm takes Alice's secret key $sk$ and a message $\mathrm{msg}$ as input. It outputs a digital signature $\mathrm{sgn}$.
+    \item $\texttt{Verify}(pk, \mathrm{msg}, \mathrm{sgn})$: verification algorithm is run by the verifier Bob (or any third party). It takes the public key $pk$, the message $\mathrm{msg}$, and the signature $\mathrm{sgn}$. It outputs $1$ if the signature is valid, and $0$ otherwise.
+\end{enumerate}
 
 It is important to observe that a digital signature scheme relies on the secure distribution of the public key $pk$ to potential verifiers. In our model, Bob must be confident that $pk$ belongs to Alice and malicious attempts to impersonate Alice and distribute a public key must be rejected. However, note that once $pk$ is distributed, the digital signaure scheme guarantees the security of an unlimited number of messages and can even be used to ensure the reliable distribution of other public keys in the future.
 
@@ -330,16 +330,6 @@ A classical example of a digital signature scheme obtained by applying the Fiat-
 
 %\subsubsection{Example: Schnorr Identification Protocol}
 
-The construction of the Schnorr Identification Protocol uses the following parameters: two prime numbers $p$ and $q$ such that $q \mid p-1$, an integer $\alpha \in \mathbb{Z}_p^\ast$ with order $q$, a security parameter $\lambda \in \mathbb{N}$, the secret key $sk \in \mathbb{Z}_q^\ast$ and the public key $pk \in \mathbb{Z}_p^\ast$ satisfying $pk \equiv \alpha^{-sk} \pmod{p}$.
-
-We recall that $\alpha \in \mathbb{Z}_p^\ast$ has order $q$ if $q$ is the smallest natural exponent such that $\alpha^q \equiv 1 \pmod{p}$.
-
-The security of the proof relies on the one-way property of the function $w \mapsto w^u \pmod{p}$ where $u \in \mathbb{Z}_q^\ast$, in other words, we rely on the fact that discrete logarithms modulo $p$ are difficult to compute.
-
-In the setup for the proof, we suppose that both Alice and Bob are given the parameters $(p,q,\alpha,\lambda,h)$ and the public key $pk$ and Alice posesses the secret $sk$.
-
-The message chart for the Schnorr Identification Protocol is shown in Figure \ref{fig:ZK_SchnorrID}. The algorithm for the ZK proof follows the 3-pass Sigma protocol structure, with an integer challenge $\mathrm{chall} \in \mathcal{C} = [0, 2^\lambda-1]$.
-
 \begin{figure}[h!]
     \centering
     \caption{Message chart for the Schnorr Identification Protocol}
@@ -392,6 +382,16 @@ The message chart for the Schnorr Identification Protocol is shown in Figure \re
     \par\vspace{0.01cm} % Adds a small gap before the source
     {\footnotesize \raggedright Source: the author\par}
 \end{figure}
+
+The construction of the Schnorr Identification Protocol uses the following parameters: two prime numbers $p$ and $q$ such that $q \mid p-1$, an integer $\alpha \in \mathbb{Z}_p^\ast$ with order $q$, a security parameter $\lambda \in \mathbb{N}$, the secret key $sk \in \mathbb{Z}_q^\ast$ and the public key $pk \in \mathbb{Z}_p^\ast$ satisfying $pk \equiv \alpha^{-sk} \pmod{p}$.
+
+We recall that $\alpha \in \mathbb{Z}_p^\ast$ has order $q$ if $q$ is the smallest natural exponent such that $\alpha^q \equiv 1 \pmod{p}$.
+
+The security of the proof relies on the one-way property of the function $w \mapsto w^u \pmod{p}$ where $u \in \mathbb{Z}_q^\ast$, in other words, we rely on the fact that discrete logarithms modulo $p$ are difficult to compute.
+
+In the setup for the proof, we suppose that both Alice and Bob are given the parameters $(p,q,\alpha,\lambda,h)$ and the public key $pk$ and Alice posesses the secret $sk$.
+
+The message chart for the Schnorr Identification Protocol is shown in Figure \ref{fig:ZK_SchnorrID}. The algorithm for the ZK proof follows the 3-pass Sigma protocol structure, with an integer challenge $\mathrm{chall} \in \mathcal{C} = [0, 2^\lambda-1]$.
 
 Observe that $\alpha^{\mathrm{rsp}} \cdot pk^{\mathrm{chall}} \equiv (\alpha^u \cdot \alpha^{sk \cdot \mathrm{chall}}) (\alpha^{-sk})^{\mathrm{chall}} \equiv \alpha^u \equiv \mathrm{cmt} \pmod{p}$, so the scheme satifies the completeness property.
 

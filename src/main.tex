@@ -35,6 +35,7 @@
 \usepackage{amsmath}
 \usepackage{amssymb}
 \usepackage{amsfonts}
+\usepackage{mathtools}
 \usepackage{caption}
 \usepackage{subcaption}
 \usepackage{circuitikz}
@@ -401,9 +402,9 @@
 % ---
 % inserir lista de quadros
 % ---
-\pdfbookmark[0]{\listofquadrosname}{loq}
-\listofquadros*
-\cleardoublepage
+%\pdfbookmark[0]{\listofquadrosname}{loq}
+%\listofquadros*
+%\cleardoublepage
 % ---
 
 % ---
@@ -427,10 +428,23 @@
 % inserir lista de símbolos
 % ---
 \begin{simbolos}
-  \item[$ \Gamma $] Letra grega Gama
-  \item[$ \Lambda $] Lambda
-  \item[$ \zeta $] Letra grega minúscula zeta
-  \item[$ \in $] Pertence
+    \item[{$ [i,j] $}]                        The set $\{i, \ldots, j-1\}$
+    \item[{$ a $}]                            A scalar
+    \item[{$ \mathbf{a} $}]                   A vector
+    \item[{$ a_i $}]                         The $i$-th entry of a vector
+    \item[{$ a[i] $}]                         The $i$-th entry of a vector
+    \item[{$ \mathbf{a} \odot \mathbf{b} $}]  The Hadamard (entry-wise) product of vectors $\mathbf{a},\mathbf{b}$
+    \item[{$ A $}]                            A matrix
+    \item[{$ A^\intercal $}]                  A matrix transpose
+    \item[{$ A[i,j] $}]                       The entry at the $i$-th row and $j$-th column
+    \item[{$ I_n $}]                          The $n \times n$ identity matrix
+    \item[{$ \mathbb{Z}_n $}]                 The ring of integers modulo $n$
+    \item[{$ \mathbb{F}_q $}]                 The finite field of order $q$
+    \item[{$ \mathbb{F}_q^\ast $}]            The multiplicative group of $\mathbb{F}_q$
+    \item[{$ \mathbb{F}_q^{k \times n} $}]    The set of matrices of size $k \times n$ over $\mathbb{F}_q$
+    \item[{$ a \xleftarrow{\$} A $}]          Sampling $a$ uniformly at random from $A$
+    \item[{$ a \xleftarrow{\$} f(\cdot) $}]   Sampling $a$ via a non-deterministic function $f$
+    \item[{$ \lambda $}]                      A security parameter
 \end{simbolos}
 % ---
 
