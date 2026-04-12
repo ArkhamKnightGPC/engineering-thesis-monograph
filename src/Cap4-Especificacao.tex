@@ -2,9 +2,9 @@
 
 %Definir e descrever os requisitos do sistema.
 
-In this chapter, the functional and non-functional requirements for our hardware architecture are given.
+In this chapter, we provide a listing of system requirements for the project.
 
-\section{Functional Requirements}
+\section*{Functional Requirements}
 
 \begin{enumerate}[label=FR\arabic*:]
 
@@ -12,20 +12,26 @@ In this chapter, the functional and non-functional requirements for our hardware
 
 \item The hardware accelerator must implement the SHAKE128 and SHAKE256 extendable output functions, which are used in the CROSS and LESS reference implementations.
 
-\item The hardware accelerator must use the reference Keccak core to implement the \texttt{Keccak-f}[1600] permutation used by SHA3-256, SHAKE128 and SHAKE256.
-
-\item The hardware accelerator must provide an interface that allows a CPU to send input data to the accelerator, start computation, determine when computation has finished and receive the resulting hash output.
+\item The hardware accelerator must implement a standard memory-mapped interface that allows a CPU to send input data to the accelerator, start computation, determine when computation has finished and receive the resulting hash output.
 
 \item The hardware accelerator operation mode (SHA3-256, SHAKE128 or SHAKE256) must be defined in the application code by the CPU.
 
 \end{enumerate}
 
-\section{Non-Functional Requirements}
+\section*{Non-Functional Requirements}
 
 \begin{enumerate}[label=NFR\arabic*:]
 
-\item During FPGA testing, the hardware accelerator should be synthesizable on a target device with the Xilinx Artix-7 architecture (important to get publishable metrics).
+\item During FPGA testing, the hardware accelerator must be synthesizable on a target device with the Xilinx Artix-7 architecture (important to get publishable metrics).
 
-\item The hardware accelerator should use a loosely-coupled architecture in order to maintain flexibility and allow integration with different system configurations.
+\item The hardware accelerator must use a loosely-coupled architecture in order to maintain flexibility and allow integration with different system configurations.
+
+\end{enumerate}
+
+\section*{Design Constraints}
+
+\begin{enumerate}[label=DC\arabic*:]
+
+\item The hardware accelerator must integrate the reference VHDL Keccak core available on the Keccak Team's webpage.
 
 \end{enumerate}
