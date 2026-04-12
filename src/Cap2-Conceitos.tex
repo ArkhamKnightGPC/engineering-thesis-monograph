@@ -10,31 +10,25 @@
 
 \begin{table}[h]
 \centering
-\caption{Mathematical and cryptographic notation used in this monograph.}
+\caption{Mathematical notation used in this monograph.}
 \begin{tabular}{ll}
 \toprule
 \textbf{Notation} & \textbf{Semantics} \\
 \midrule
 $[i,j]$      & the set $\{i, \ldots, j-1\}$ \\
-$[j]$        & the set $[0, j]$ \\
 $a$          & a scalar \\
 $\mathbf{a}$ & a vector \\
-$\mathbf{a} \odot \mathbf{b}$ & the Hadamard (element-wise) product of vectors $\mathbf{a},\mathbf{b}$ \\
 $a_i$        & the $i$-th entry of a vector \\
 $a[i]$       & the $i$-th entry of a vector \\
-$\mathbf{a}_J$ & vector formed by the entries of $\mathbf{a}$ indexed by $J$ \\
+$\mathbf{a} \odot \mathbf{b}$ & the Hadamard (entry-wise) product of vectors $\mathbf{a},\mathbf{b}$ \\
 $A$          & a matrix \\
 $A^\intercal$ & a matrix transpose \\
 $A[i,j]$     & the entry at the $i$-th row and $j$-th column \\
-$A[i,:]$     & the $i$-th row \\
-$A[:,j]$     & the $j$-th column \\
-$A_J$        & matrix formed by columns of $A$ indexed by $J$ \\
 $I_n$        & the $n \times n$ identity matrix \\
 $\mathbb{Z}_n$ & the ring of integers modulo $n$ \\
 $\mathbb{F}_q$ & the finite field of order $q$ \\
 $\mathbb{F}_q^\ast$ & the multiplicative group of $\mathbb{F}_q$ \\
 $\mathbb{F}_q^{k \times n}$ & the set of matrices of size $k \times n$ over $\mathbb{F}_q$ \\
-$\mathcal{S}_{t,w}$ & set of strings of length $t$ and weight $w$ over $\mathbb{Z}_s$ \\
 $a \xleftarrow{\$} A$ & sampling $a$ uniformly at random from $A$ \\
 $a \xleftarrow{\$}f(\cdot)$ & sampling $a$ via a non-deterministic function $f$ \\
 $\lambda$     & a security parameter \\
@@ -611,9 +605,9 @@ Without loss of generality, we present the algorithm with $t=1$ to simplify nota
 }
 \end{algorithm}
 
-\subsection{CROSS digital signature}
+\subsection{CROSS Digital Signature Scheme}
 
-Now, we will apply the Fiat Shamir transform to the CROSS-ID protocol discussed in order to obtain a simplified version of the CROSS digital signature scheme. Keep in mind, there are security and size optimizations (randomized salts, Merkle Trees, GGM Trees and more) required on top of the simplified version presented here to obtain the algorithm in the CROSS specification \cite{cross_specs}.
+Now, we will apply the Fiat Shamir transform to the CROSS-ID protocol discussed in order to obtain a simplified version of the CROSS digital signature scheme. Note that there are important security and performance optimizations (randomized salts, Merkle Trees, GGM Trees and more) required on top of the simplified version presented here to obtain the algorithm in the CROSS specification \cite{cross_specs}.
 
 To reduce key sizes, the prover's secret key is a secret seed $sk = \mathrm{seed}_{sk}$ used to sample a seed $\mathrm{seed}_e$ that samples the error vector $\mathbf{e}$. Similarly, the verifier's public key is a pair $pk = (\mathrm{seed}_{pk}, \mathbf{s})$ where $\mathrm{seed}_{pk}$ is a seed used to sample the parity-check matrix $H$. As a result, the secret key $sk$ has size $2\lambda$ bits, while the public key has size $2\lambda + (n-k)\log_2(p)$ bits.
 
@@ -629,7 +623,7 @@ Let $m \in \mathcal{M}$ be a message in some message space $\mathcal{M}$ and let
     \textbf{Input}: \\
     \textbf{Output}: $sk$, $pk$ \\
 
-    $\mathrm{seed} \gets \{0, 1\}^{2\lambda}$\;
+    $\mathrm{seed} \xleftarrow{\$} \{0, 1\}^{2\lambda}$\;
     \textcolor{blue}{the public key can be computed with a call to sub-routine $\mathrm{ExpandSK}(sk = \mathrm{seed}_{sk})$} \\
     $(\mathrm{seed}_{e}, \, \mathrm{seed}_{pk}) \gets \mathrm{XOF}_{\mathrm{seed}_{sk}}(\{0,1\}^{2\lambda}, \{0,1\}^{2\lambda})$\;
     \textcolor{green}{obs: note that matrix entries are sampled in systematic form representation} \\
@@ -682,7 +676,7 @@ Let $m \in \mathcal{M}$ be a message in some message space $\mathcal{M}$ and let
     \textbf{Output}: $1$ if the signature is accepted, $0$ otherwise \\
 
     $(V, \bar{W}, H, \bar{M}) \gets \mathrm{ExpandPK}(pk)$\;
-    \textcolor{blue}{sample challenges}
+    \textcolor{blue}{sample challenges} \\
     $\mathrm{digest}_{\mathrm{cmt}} \gets \mathrm{Hash}(\mathrm{cmt}_0, \mathrm{cmt}_1)$\;
     $\mathrm{digest}_{\mathrm{chall}_1} \gets \mathrm{Hash}(\mathrm{msg} \parallel \mathrm{digest}_{\mathrm{cmt}})$\;
     $\mathrm{digest}_{\mathrm{chall}_2} \gets \mathrm{Hash}(\mathrm{rsp}_1 \parallel \mathrm{digest}_{\mathrm{chall}_1})$\;
@@ -696,7 +690,7 @@ Let $m \in \mathcal{M}$ be a message in some message space $\mathcal{M}$ and let
     \textbf{Else then} \\
         $ \quad \mathrm{seed}_{\mathrm{cmt}} \gets \mathrm{rsp}_2$\;
         $ \quad (\mathbf{e}^\prime, \mathbf{u}^\prime) \gets \mathrm{XOF}_{\mathrm{seed}_{\mathrm{cmt}}}(\mathcal{G}, \mathbb{F}_p^n)$\;
-        $ \quad$ \textbf{return} $1$ \textbf{if} $\mathrm{Hash}(\mathbf{e}^\prime \parallel \mathbf{u}^\prime) = \mathrm{cmt}_1$ \textbf{and} $\mathrm{Hash}(\mathbf{y}) = \mathrm{rsp}_1$ \textbf{Else} $0$\;
+        $ \quad$ \textbf{return} $1$ \textbf{if} $\mathrm{Hash}(\mathbf{e}^\prime \parallel \mathbf{u}^\prime) = \mathrm{cmt}_1$ \textbf{and} $\mathrm{Hash}(\mathbf{\mathbf{u^\prime} + \mathrm{chall}_1 \cdot \mathbf{e^\prime}}) = \mathrm{rsp}_1$ \textbf{Else} $0$\;
 \end{algorithm}
 
 \subsection{Parameter Sets and Optimization Corners}
@@ -776,6 +770,7 @@ Similar to our treatment of CROSS-ID, we present the LESS Sigma protocol with $t
     $\mathrm{seed} \xleftarrow{\$} \{0,1\}^\lambda$ & & \\
     $(\tilde{\mathbf{\pi}}, \tilde{\mathbf{v}}) \xleftarrow{\$} XOF_{\mathrm{seed}}(S_n, \mathbb{F}_q^n)$ & & \\
     $\tilde{G} \gets \tilde{\mathbf{v}} \cdot \tilde{\mathbf{\pi}}(G)$ & & \\
+    $\mathrm{cmt} \gets \mathrm{Hash}(\tilde{G})$\;
     & $\xrightarrow{\mathrm{cmt}}$ & \\
     \multicolumn{3}{c}{\dotfill Challenge and response \dotfill} \\
     & $\xleftarrow{\mathrm{chall}}$ & $\mathrm{chall} \xleftarrow{\$} \{0, 1\}$ \\
@@ -797,11 +792,71 @@ Similar to our treatment of CROSS-ID, we present the LESS Sigma protocol with $t
 
 \subsection{LESS Digital Signature Scheme}
 
-\textcolor{red}{LESS QUASE ACABANDO!}
+Now, we will apply the Fiat Shamir transform to the LESS Sigma protocol discussed in order to obtain a simplified version of the LESS digital signature scheme. Again, note that there are important security and performance optimizations (canonic forms to reduce secret key size, RREF pivot reuse, GGM trees and more) required on top of the simplified version presented here to obtain the algorithm in the LESS specification \cite{less_specs}.
+
+The algorithm $\mathrm{RREF}: G_{\mathrm{RREF}} \mapsto ((I_k P_{\mathrm{RREF}}), \mathbf{\pi}_{\mathrm{RREF}})$ used to convert generator matrices into their systematic form is implemented with Gaussian elimination. As in Gaussian elimination, applying a permutation to the columns of $G$ is sometimes necessary, so the algorithm also returns the permutation used $\mathbf{\pi}_{\mathrm{RREF}}$.
+
+Similar to CROSS, the key pair $(sk, pk)$ in LESS is compressed to seed for the SHA-3 XOF. This implies that functions $\mathrm{ExpandSK}: \mathrm{sk} = \mathrm{seed}_{sk} \mapsto (\mathbf{\pi}, \mathbf{v})$ and $\mathrm{ExpandPK}: \mathrm{pk} = \mathrm{seed}_{pk} \mapsto (G, G^\prime) = ((I_k P), (I_k P^\prime))$ are necessary to recover the information stored in the seeds. Again the secret seed $\mathrm{seed}_{sk}$ is used to sample the public seed $\mathrm{seed}_{pk}$, so $\mathrm{ExpandPK}$ is a sub-procedure for the bigger $\mathrm{ExpandSK}$.
+
+Also similar to CROSS, the response object $\mathrm{rsp}$ also has different lenghts for each value of $\mathrm{chall}_2 \in \{0,1\}$. For $\mathrm{chall}_2 = 0$, we send as a response $\tilde{\mu} = (\tilde{\mathbf{\pi}}, \tilde{\mathbf{v}})$ which can be compressed to the seed $\mathrm{rsp}_2 = \mathrm{seed}_{\tilde{\mu}}$ used to sample the ephemeral key from the SHA-3 XOF (because $\tilde{\mu}$ is sampled in $\mathrm{ExpandSK}$, its seed must include a random salt to protect the secret key). However, if $\mathrm{chall}_2 = 0$, we send as a response $\tilde{\mu} \circ \mu^{-1}$ which is not a sample map and since the SHA-3 XOF is non-invertible there is no way to compress this reponse to a seed so we must have $\mathrm{rsp}_2 = (\tilde{\mathbf{\pi}} \circ \mathbf{\pi}^{-1}, \tilde{\mathbf{v}} \odot \mathbf{v}^{-1})$. For this reason, getting a fixed size signature with $t > 1$ requires constraining the Hamming weight of the size $t$ vector $\mathrm{chall}_2$ to a fixed $w < t$.
+
+\begin{algorithm}[H]
+    \footnotesize
+    \caption{Prover.\texttt{KeyGen} for the simplified LESS Signature Scheme}
+    \textbf{Input}: \\
+    \textbf{Output}: $sk$, $pk$ \\
+
+    $\mathrm{seed}_{sk} \xleftarrow{\$} \{0, 1\}^{2\lambda}$\;
+    $\mathrm{seed}_{pk} \gets \mathrm{XOF}_{\mathrm{seed}_{sk}}(\{0, 1\}^{\lambda}) $\;
+    \textbf{return} $(sk, pk)$\;
+\end{algorithm}
+
+\begin{algorithm}[H]
+    \footnotesize
+    \caption{Prover.\texttt{Sign} for the simplified LESS Signature Scheme}
+    \textbf{Input}: secret key $sk$, message $\mathrm{msg}$ \\
+    \textbf{Output}: signature $\mathrm{sgn} = (\mathrm{cmt}, \mathrm{rsp})$ \\
+
+    \textcolor{blue}{first, call $\mathrm{ExpandSK}(sk = \mathrm{seed}_{sk})$} \\
+    $\mathrm{seed}_{pk} \gets \mathrm{XOF}_{\mathrm{seed}_{sk}}(\{0, 1\}^{\lambda}) $\;
+    $P \gets \mathrm{XOF}_{\mathrm{seed}_{pk}}(\mathbb{F}_q^{(n-k) \times k})$\;
+    $G \gets (I_k P)$\;
+    $(\mathbf{\pi}, \mathbf{v}) \gets XOF_{\mathrm{seed}_{sk}}(S_n, \mathbb{F}_q^n)$\;
+    \textcolor{blue}{generate commitment}\;
+    $(\tilde{\mathbf{\pi}}, \tilde{\mathbf{v}}) \gets XOF_{\mathrm{seed}_{sk}}(S_n, \mathbb{F}_q^n)$\;
+    $(\tilde{G}, \mathbf{\pi}_{\mathrm{RREF}}) \gets \mathrm{RREF}(\tilde{\mathbf{v}} \cdot \tilde{\mathbf{\pi}}(G))$\;
+    $\mathrm{cmt} \gets \mathrm{Hash}(\tilde{G} \parallel \mathrm{msg})$\;
+    \textcolor{blue}{generate challenge, compute response} \\
+    $\mathrm{chall} \gets \mathrm{XOF}_{\mathrm{cmt}}(\{0, 1\})$\;
+    $\mathrm{rsp} \gets (\tilde{\mathbf{\pi}}, \tilde{\mathbf{v}}) $ \textbf{if} $\mathrm{chall} = 0$  \textbf{else} $(\tilde{\mathbf{\pi}} \circ \mathbf{\pi}^{-1}, \tilde{\mathbf{v}} \odot \mathbf{v}^{-1})$\;
+    \textcolor{blue}{return signature} \\
+    \textbf{return} $\mathrm{sgn} \gets (\mathrm{cmt}, \mathrm{rsp})$\;
+\end{algorithm}
+
+\begin{algorithm}[H]
+    \footnotesize
+    \caption{Verifier.\texttt{Verify} for the simplified LESS Signature Scheme}
+    \textbf{Input}: public key $pk$, message $\mathrm{msg}$, signature $\mathrm{sgn} = (\mathrm{cmt}, \mathrm{rsp})$ \\
+    \textbf{Output}: $1$ if the signature is accepted, $0$ otherwise \\
+
+    \textcolor{blue}{first, call $\mathrm{ExpandPK}(pk = \mathrm{seed}_{pk})$} \\
+    $P \gets \mathrm{XOF}_{\mathrm{seed}_{pk}}(\mathbb{F}_q^{(n-k) \times k})$\;
+    $G \gets (I_k P)$\;
+    \textcolor{blue}{sample challenge} \\
+    $\mathrm{chall} \gets \mathrm{XOF}_{\mathrm{cmt}}(\{0, 1\})$\;
+    \textbf{If} $\mathrm{chall} = 0$ \textbf{then} \\
+    $\quad (\tilde{\mathbf{\pi}}, \tilde{\mathbf{v}}) \gets \mathrm{rsp}$\;
+    $\quad (\hat{G}, \mathbf{\pi}_{\mathrm{RREF}}) \gets RREF(\tilde{\mathbf{v}} \cdot \tilde{\mathbf{\pi}}(G))$\;
+    $\quad$\textbf{return} $1$ \textbf{if} $\mathrm{Hash}(\hat{G} \parallel \mathrm{msg}) = \mathrm{cmt}$ \textbf{else} $0$\;
+    \textbf{Else then} \\
+    $\quad (\tilde{\mathbf{\pi}} \circ \mathbf{\pi}^{-1}, \tilde{\mathbf{v}} \odot \mathbf{v}^{-1}) \gets \mathrm{rsp}$\;
+    $\quad \hat{G} \gets (\tilde{\mathbf{v}} \odot \mathbf{v}^{-1}) \cdot \tilde{\mathbf{\pi}} \circ \mathbf{\pi}^{-1}(G^\prime)^\intercal$\;
+    $\quad$\textbf{return} $1$ \textbf{if} $\mathrm{Hash}(\hat{G} \parallel \mathrm{msg}) = \mathrm{cmt}$ \textbf{else} $0$\;
+\end{algorithm}
 
 \subsection{Parameter Sets and Optimization Corners}
 
-All parameter sets in the LESS specification use the prime modulus $q = 127$, so modular multiplication can done in constant time and each value in the scheme fits into one byte. Mersenne primes of the form $q = 2^M - 1$ are used across PQC schemes, the fact that $2^M \equiv 1 \pmod{q}$ allows a product $x = x_{\text{high}}x_{\text{low}}$ of size 16 bits to the reduced to 8 bits $x \equiv x_{\text{high}} + x_{\text{low}} \pmod{q}$ where $x_{\text{high}}, x_{\text{low}}$ represent the two 8 bit halves of $x$.
+In all parameter sets in the LESS specification, observe that the same prime modulus $q = 127$ is used. This is done for two reasons: so modular multiplication can done in constant time and so each value in the scheme fits into one byte. In fact, Mersenne primes of the form $q = 2^M - 1$ are used across PQC schemes to make modular reduction a constant-time operation. The fact that $2^M \equiv 1 \pmod{q}$ allows a product $x = x_{\text{high}} \parallel x_{\text{low}}$ of size 16 bits to the reduced to 8 bits with a simple sum $x \equiv x_{\text{high}} + x_{\text{low}} \pmod{q}$ where $x_{\text{high}}, x_{\text{low}}$ represent the two 8 bit halves of $x$.
 
 The LESS parameter sets are named LESS-$n$-$t$ denoting the code length $n$ and number of parallel iterations $t$. In total, the LESS specification defines 7 different parameter sets (three for NIST security level 1 and two for NIST security levels 3 and 5 each) shown in Figure \ref{fig:less_params}.
 
