@@ -66,6 +66,7 @@ The initial round of submissions finished in November 2017, but in 2022 the proc
         \includegraphics{images/nist_timeline.png}
     }
     \label{fig:nist_timeline}
+    \par\vspace{0.1cm}
     {\footnotesize \raggedright Source: \cite{nist_timeline} \par}
 \end{figure}
 
@@ -272,6 +273,33 @@ Co-processors represent a compromise between the loosely-coupled and tightly-cou
 The fundamental building blocks of PQC algorithms, where bottlenecks common to different algorithms are typically found, are called PQC primitives. We can distinguish between two types of primitives: security primitives, which include hash functions and random sampling (SHA-3 functions), and computational primitives, which include specialized mathematical operations from different algorithm families.
 
 The SHA-3 (Secure Hash Algorithm-3) NIST standard \cite{sha3} defines a family of four cryptographic hash functions (SHA3-224, SHA3-256, SHA3-384 and SHA3-512) and two extendable-output functions (XOFs) used for sampling random numbers (SHAKE128 and SHAKE256). All of these functions are based on Keccak permutations, a family of mathematical permutations designed to allow for efficient hardware implementations.
+
+\section{C-code profiling}
+
+According to Amdahl's law the overall performance improvement gained by our hardware accelerator, which will target a single part of the CROSS and LESS algorithms, is limited by the fraction of time that the improved part is actually used. For this reason, it is necessary to profile the C-code for each algorithm's reference implementation and understand which are the viable and interesting acceleration target.
+
+\begin{figure}[h!]
+    \centering
+    \caption{Profiling for the CROSS reference benchmark}
+    \includegraphics[width=.9\textwidth]{images/profiling_CROSS_RSDP.png}
+    \label{fig:cross_profiling}
+    \par\vspace{0.01cm}
+    {\footnotesize \raggedright Source: the author\par}
+\end{figure}
+
+\begin{figure}[h!]
+    \centering
+    \caption{Profiling for the LESS reference benchmark}
+    \includegraphics[width=.9\textwidth]{images/profiling_LESS.png}
+    \label{fig:less_profiling}
+    \par\vspace{0.01cm}
+    {\footnotesize \raggedright Source: the author\par}
+\end{figure}
+
+The profiling data presented in Figures \ref{fig:cross_profiling} and \ref{fig:less_profiling} was collected using Linux's \texttt{perf} profiling tool on the reference benchmarks for CROSS and LESS. The benchmark for both algorithms supports different parameter sets and optimization corners. For this analysis, we focused on the balanced configuration for each NIST security level (and fixed the R-SDP variant for CROSS). The data represents self-overhead, isolating the clock cycles spent within the code specific to each function and not inside its function calls.
+
+
+We observe in Figure \ref{fig:cross_profiling} that, for CROSS, SHA-3 functions represent the algorithm's main bottleneck which provides strong motivation for integrating a SHA-3 hardware accelerator on applications using CROSS. While LESS also uses SHA-3, we observe in Figure \ref{fig:less_profiling} that its performance is primarily limited by the complexity of gaussian elimination (RREF function) and matrix canonical form computations. For LESS, a SHA-3 accelerator provides helpful but modest gains compared to the speedups we can expect in CROSS.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Objectives}

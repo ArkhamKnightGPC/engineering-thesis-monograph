@@ -469,7 +469,7 @@ Observe that in this setup, the value of the challenge $\mathrm{chall}$ remains 
 \end{figure}
 
 
-Also, observe that the signature $\mathrm{sgn}$ contains the pair $(\mathrm{cmt}, rsp)$ because in order to verify this proof, Bob will need the commitment $\mathrm{cmt}$ to independently generate the random challenge $\mathrm{chall} = \mathrm{Hash}(\mathrm{cmt}, \mathrm{msg})$ using the same function $H$ and check that the response $\mathrm{rsp}$ satisfies the verification equations defined in the underlying identification protocol.
+Also, observe that the signature $\mathrm{sgn}$ contains the pair $(\mathrm{cmt}, \mathrm{rsp})$ because in order to verify this proof, Bob will need the commitment $\mathrm{cmt}$ to independently generate the random challenge $\mathrm{chall} = \mathrm{Hash}(\mathrm{cmt}, \mathrm{msg})$ using the same function $H$ and check that the response $\mathrm{rsp}$ satisfies the verification equations defined in the underlying identification protocol.
 
 %\subsubsection{Example: Schnorr Signature Scheme}
 
@@ -1037,7 +1037,9 @@ A Keccak$[r,c]$ sponge function is specified by two parameters: the number of in
     {\footnotesize \raggedright Source: \cite{inside_keccak} \par}
 \end{figure}
 
-Figure \ref{fig:sponge} shows the structure of a Keccak$[r,c]$ execution. Observe that the bits in the inner part never interact with the input string $M$ and are not used to produce the output string $Z$. The construction of Keccak$[r,c]$ is compared to a sponge because first input bits are absorbed into the internal state of the function, and than output bits are squeezed out of the state. There is no relation between the size of the input string $M$ and the size of the output string $Z$ (and consequently, the number of Keccak-$f$ permutation blocks in the absorbing and squeezing stages). Note that for any fixed size input string $M$, a Keccak$[r,c]$ sponge function can produce an arbitrarily long output string $Z$.
+Figure \ref{fig:sponge} shows the structure of a Keccak$[r,c]$ execution. Note that the input string $M$ is padded so that it's length becomes a multiple of the bit-rate $r$. All functions in the Keccak family used the same padding rule, called $\mathrm{pad}10*1$ or multi-rate padding \cite{sha3}. This rule generates a padding with a single 1 bit, followed by a (possibly empty) string of $n$ 0 bits, followed by a 1 bit. The number of zero bits $n$ is the smallest natural number satisfying $|\mathrm{pad}(M)| \equiv 0 \pmod{r}$.
+
+Observe in Figure \ref{fig:sponge}, that the bits in the inner part never interact with the input string $M$ and are not used to produce the output string $Z$. The construction of Keccak$[r,c]$ is compared to a sponge because first input bits are absorbed into the internal state of the function, and than output bits are squeezed out of the state. There is no relation between the size of the input string $M$ and the size of the output string $Z$ (and consequently, the number of Keccak-$f$ permutation blocks in the absorbing and squeezing stages). Note that for any fixed size input string $M$, a Keccak$[r,c]$ sponge function can produce an arbitrarily long output string $Z$.
 
 Observe that all $b$ bits in the sponge's internal state are initialized to zero. Keccak$[r,c]$ takes an input bit string $M$ that is padded with a padding rule pad$[r]$ and cut into blocks of $r$ bits. Then, the sponge construction proceeds iteratively in two phases:
 
@@ -1054,8 +1056,7 @@ Remember that the Keccak-$f[b]$ permutation blocks in the algorithm correspond t
     \textbf{Output}: bit string $Z$ \\
 
     $\triangleright$ padding rule \\
-    $P \leftarrow M \parallel 0\text{x}01 \parallel 0\text{x}00 \parallel \dots \parallel 0\text{x}00$\;
-    $P \leftarrow P \oplus (0\text{x}00 \parallel \dots \parallel 0\text{x}00 \parallel 0\text{x}80)$\;
+    $P \leftarrow  \mathrm{pad}10*1(M)$\;
 
     $\triangleright$ state initialization \\
     $S \leftarrow 00 \dots 0$\;
@@ -1081,7 +1082,10 @@ Remember that the Keccak-$f[b]$ permutation blocks in the algorithm correspond t
 
 Now that we have constructed the Keccak$[r,c]$ sponge function and the underlying Keccak-$f[b]$ permutation algorithm, we can specify the construction of the SHA-3 hash functions (SHA3-224, SHA3-256, SHA3-384, SHA3-512) and XOFs (SHAKE128, SHAKE256).
 
-In table \ref{tab:sha3_par}, we can see the $r,c$ parameters for each Keccak$[r,c]$ instance in the SHA-3 family of functions. In the two XOFs (SHAKE128, SHAKE256) a four bit suffix is added to the input string $M \leftarrow M \parallel 1111$ before applying the padding rule \cite{sha3}. Observe that $b = 1600$ for all the functions, so Keccak-$f[1600]$ is the permutation used for all SHA-3 security primitives.
+In table \ref{tab:sha3_par}, we can see the $r,c$ parameters for each Keccak$[r,c]$ instance in the SHA-3 family of functions. Observe that in all six SHA-3 functions, a small suffix string is concatenated to the input string $M$. In the four hash functions (SHA3-224, SHA3-256, SHA3-384, SHA3-512) a two bit suffix $01$ is added and in two XOFs (SHAKE128, SHAKE256) a four bit suffix $1111$ is added to the input string. This suffix is added before applying the padding rule $\mathrm{pad}10*1$. This suffix is used for domain separation \cite{making_keccak}, that is to distinguish the inputs for the two classes of functions, so that applications using each class have unrelated outputs.
+
+Observe that $b = 1600$ for all the functions, so Keccak-$f[1600]$ is the permutation used for all SHA-3 security primitives.
+
 \begin{table}[h!]
     \centering
     \caption{Keccak$[r,c]$ parameters for the SHA-3 functions}
@@ -1089,21 +1093,21 @@ In table \ref{tab:sha3_par}, we can see the $r,c$ parameters for each Keccak$[r,
     \setlength{\tabcolsep}{10pt}
     \rowcolors{2}{gray!5}{white}
     \resizebox{0.99\textwidth}{!}{
-    \begin{tabular}{|c|c|c|c|c|}
+    \begin{tabular}{|c|c|c|c|c|c|}
         \hline
-        SHA-3 function & bitrate $r$ & capacity $c$ & width $b = r+c$ & output size \\
+        SHA-3 function & input string & bitrate $r$ & capacity $c$ & width $b = r+c$ & output size \\
         \hline
-        SHA-224 & 1152 & 448 & 1600 & 224 \\
+        SHA-224 & $M \parallel 01$ & 1152 & 448 & 1600 & 224 \\
         \hline
-        SHA-256 & 1088 & 512 & 1600 & 256 \\
+        SHA-256 & $M \parallel 01$ & 1088 & 512 & 1600 & 256 \\
         \hline
-        SHA-384 & 832 & 768 & 1600 & 384 \\
+        SHA-384 & $M \parallel 01$ & 832 & 768 & 1600 & 384 \\
         \hline
-        SHA-512 & 576 & 1024 & 1600 & 512 \\
+        SHA-512 & $M \parallel 01$ & 576 & 1024 & 1600 & 512 \\
         \hline
-        SHAKE128 & 1344 & 256 & 1600 & unlimited \\
+        SHAKE128 & $M \parallel 1111$ & 1344 & 256 & 1600 & unlimited \\
         \hline
-        SHAKE256 & 1088 & 512 & 1600 & unlimited \\
+        SHAKE256 & $M \parallel 1111$ & 1088 & 512 & 1600 & unlimited \\
         \hline
     \end{tabular}
     \label{tab:sha3_par}}

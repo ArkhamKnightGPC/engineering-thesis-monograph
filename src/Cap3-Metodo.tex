@@ -23,7 +23,7 @@ This project adopts the waterfall development methodology \cite{royce1970}. In t
 
     \node {Bibliographical study}; % A-1
     \node {Requirements};
-    \node {Architecture design};
+    \node {Modelling and Design};
     \node {Implementation};
     \node {FPGA testing};
     \node {Final \\ monograph};
@@ -43,7 +43,7 @@ This project adopts the waterfall development methodology \cite{royce1970}. In t
 \begin{enumerate}
     \item \textbf{Bibliographical study}: first, it is important to conduct a bibliographical study on the field of post-quantum cryptography including SHA-3 security primitives, Keccak permutations, zero-knowledge proofs and the Fiat-Shamir transform. For this project it is important to study code-based cryptography in more detail including the theory of linear error correcting codes, the linear equivalence problem and the syndrome decoding problem. Finally, it is important to study the specifics of the CROSS and LESS digital signature schemes and study current state-of-the-art implementations of hardware accelerators for CROSS and LESS.
     \item \textbf{Requirements}: in the waterfall model, requirements engineering is the first phase of the system development process. With a good understanding of the selected field of study, the project's scope is well defined and system requirements can be specified.
-    \item \textbf{Architecture design}: in RTL development, it is important to design diagrams for the datapath and control unit before starting implementation.
+    \item \textbf{Modelling and Design}: in RTL development, it is important to the corresponding concurrent hardware models before implementation. This allows better control over the complexity of the overall design and delimitation of responsabilities for each individual component in the design.
     \item \textbf{Implementation}: once the design is well specified, we can translate architecture diagrams into HDL code and testbenches.
     \item \textbf{FPGA testing}: after good functional verification of our HDL code with testbenches, it is important to test the code on an FPGA both for functional verification with real-world delays and for collecting metrics.
     \item \textbf{Final monograph}: by the end of the year, the project needs to be concluded and presented with a finalized version of this monograph.
@@ -67,7 +67,7 @@ The Gantt diagram below presents a timeline for the executing of the phases we e
         \hline
         Requirements & \cellcolor{green!40} & & & \\
         \hline
-        Architecture design &  & \cellcolor{orange!40} & & \\
+        Modelling and Design &  & \cellcolor{orange!40} & & \\
         \hline
         Implementation &  &  \cellcolor{orange!40} & \cellcolor{purple!40} &\\
         \hline
