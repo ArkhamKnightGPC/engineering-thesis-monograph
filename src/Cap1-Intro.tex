@@ -57,7 +57,15 @@ The transition to post-quantum cryptography is a highly relevant engineering cha
 
 The field of Post-Quantum Cryptography (PQC) studies the devolpment of cryptosystems, implemented on a classical computer infrastructure, secure against attacks by both classical and quantum computers. In response to advances in PQC research, the NIST initiated a standardization process for post-quantum cryptographic algorithms in December 2016 \cite{nist_timeline}. The standardization process is a competition, encouraging researches all over the world to submit proposals for two classes of asymetric cryptographic schemes: Key Encapsulation Mechanisms (KEMs) and Digital Signature Algorithms (DSAs).
 
-The initial round of submissions finished in November 2017, but in 2022 the process reopened for submissions to diversify the candidates for digital signature schemes. Based on the initial submissions, several standards have already been announced. In August 2024, the NIST released standards for three PQC algorithms:  CRYSTALS-Kyber (renamed as ML-KEM \cite{fipsMLKEM}), CRYSTALS-Dilithium (renamed as ML-DSA \cite{fipsMLDSA}) and SPHINCS+ (renamed as SLH-DSA \cite{fipsSLHDSA}). The algorithms FALCON and HQC have also been selected and their standards will be released soon.
+Each of the candidate schemes can be categorized based on the mathematical problem used in its construction. There are five major classes of post-quantum cryptographic algorithms:
+
+\begin{enumerate}[label=(\alph*)]
+    \item \textbf{Lattice-based algorithms}: based on the hardness of lattice-based computational problems. These algorithms provide very efficient hardware implementations, even on constrained devices and have relatively small key sizes.
+    \item \textbf{Code-based algorithms}: based on the hardness of problems based on linear error-correcting codes. The first code-based signature scheme was proposed by Robert McEliece in 1978 \cite{mceliece1978}. The main drawback for these algorithms is the typically large key sizes.
+    \item \textbf{Multivariate polynomial algorithms}: based on the hardness of solving systems of multivariate polynomial equations over finite fields. One of the main advantages of multivariate cryptography is the speed of encryption and signature verification \cite{multivariate}.
+    \item \textbf{Elliptic-curve isogeny-based algorithms}: based maps called isogenies between supersingular elliptic curves. Isogeny-based schemes are known for small key and signature sizes \cite{isogeny}.
+    \item \textbf{Hash-based algorithms}: relies only on the security of cryptographic hash functions, a very strong security assumption. These schemes are known for large signature sizes and complex key management requirements \cite{hashcrypto}.
+\end{enumerate}
 
 \begin{figure}[h!]
     \centering
@@ -70,17 +78,18 @@ The initial round of submissions finished in November 2017, but in 2022 the proc
     {\footnotesize \raggedright Source: \cite{nist_timeline} \par}
 \end{figure}
 
-Each of the candidate schemes can be categorized based on the mathematical problem used in its construction. Here, there are five major classes of post-quantum cryptographic algorithms:
+The initial round of submissions finished in November 2017. Based on these initial submissions, several standards have already been announced. In August 2024, the NIST released standards for three PQC algorithms:  CRYSTALS-Kyber (renamed as ML-KEM \cite{fipsMLKEM}), CRYSTALS-Dilithium (renamed as ML-DSA \cite{fipsMLDSA}) and SPHINCS+ (renamed as SLH-DSA \cite{fipsSLHDSA}). The algorithms FALCON and HQC have also been selected and their standards will be released soon.
 
-\begin{enumerate}[label=(\alph*)]
-    \item \textbf{Lattice-based algorithms}: based on the hardness of lattice-based computational problems. These algorithms provide very efficient hardware implementations, even on constrained devices and have relatively small key sizes. Examples include ML-KEM, Falcon, ML-DSA and HAWK.
-    \item \textbf{Code-based algorithms}: based on the hardness of problems based on linear error-correcting codes. The first code-based signature scheme was proposed by Robert McEliece in 1978 \cite{mceliece1978}. The main drawback for these algorithms is the typically large key sizes. Examples include Classic McEliece, HQC, CROSS and LESS.
-    \item \textbf{Multivariate polynomial algorithms}: based on the hardness of solving systems of multivariate polynomial equations over finite fields. One of the main advantages of multivariate cryptography is the speed of encryption and signature verification \cite{multivariate}. In 2022, Rainbow, a candidate on the NIST standardization process, was broken on round 3 of the competition \cite{rainbow}. Other examples include MAYO, QR-UOV and SNOVA.
-    \item \textbf{Elliptic-curve isogeny-based algorithms}: based maps called isogenies between supersingular elliptic curves. Isogeny-based schemes are known for small key and signature sizes \cite{isogeny}. Examples include SIKE, a KEM that was broken on round 3 of the competition \cite{SIKEround4}, and SQIsign, a signature scheme currently on of NIST's standardization process \cite{SQIsign}.
-    \item \textbf{Hash-based algorithms}: relies only on the security of cryptographic hash functions, a very strong security assumption. These schemes are known for large signature sizes and complex key management requirements \cite{hashcrypto}. Some examples are: XMSS and SLH-DSA.
-\end{enumerate}
+In 2022 the process reopened for submissions to diversify the candidates for digital signature schemes. In this second wave of submissions for new digital signature schemes, the NIST has established two important criteria to evaluate the submitted schemes \cite{nist_status}. First, lattice-based schemes should provide at least one large performance advantage over the ML-DSA and Falcon standards. And second, non-lattice-based algorithms should provide at least one advantage over the hash-based SLH-DSA standard.
 
-In this second wave of submissions for new digital signature schemes, the NIST has established two important criteria to evaluate the submitted schemes \cite{nist_status}. First, lattice-based schemes should provide at least one large performance advantage over both ML-DSA and Falcon. And second, non-lattice-based algorithms should provide at least one large performance advantage over SLH-DSA.
+In May 2026, after two rounds of selection several of these new candidates were eliminated from the standardization process. Unfortunately, CROSS was one of the eliminated schemes. Currently, there are nine candidate signature schemes remaining:
+
+\begin{itemize}
+    \item lattice-based scheme HAWK \cite{HAWK_Spec};
+    \item Multi-Party Computation (MPC) based schemes FAEST \cite{FAEST_Spec}, MQOM \cite{MQOM_Spec} and SDitH \cite{SDitH_Spec};
+    \item multivariate based schemes UOV \cite{UOV_Spec}, MAYO \cite{MAYO_Spec}, QR-UOV \cite{QRUOV_Spec}, SNOVA \cite{SNOVA_Spec};
+    \item and the isogeny based scheme SQIsign \cite{SQIsign}.
+\end{itemize}
 
 The diversity in the types of mathematical problems used to design PQC schemes is important. The NIST call for proposals \cite{NISTcriteria} highlights that different PQC schemes may have completely different design attributes and mathematical foundations, so a direct comparison of candidates is very difficult in a general setting because each algorithm offers different trade-offs in performance, key sizes, ciphertext size, side-channel resistance.
 
@@ -90,7 +99,7 @@ In Figures \ref{fig:pqc_keysizes} and \ref{fig:pqc_latencies}, it is possible to
 
 We observe that there are multiple measurements for each scheme in Figures \ref{fig:pqc_keysizes} and \ref{fig:pqc_latencies}. Each point in the plot corresponds to a NIST security level $\lambda$ with a specific parameter set and an optimization corner defined for a specific class of compute platforms \cite{PQSORT}.
 
-The NIST security levels $\lambda \in \{1,2,3,4,5\}$ are based on the range of security strenghts offered by previously existing NIST symmetric cryptography standards \cite{NISTcriteria}. In other words, an attack to break the security of a PQC scheme with parameters at security level $\lambda$ must require computational resources equivalent to a brute-force attack to some symmetric cryptography standard. Following the NIST call for proposals \cite{NISTcriteria}, the digital signature candidate schemes in the standardization process provide tunable parameter sets for $\lambda \in \{1, 3, 5\}$.
+The NIST security levels $\lambda \in \{1,2,3,4,5\}$ are based on the range of security strenghts offered by previously existing NIST symmetric cryptography standards \cite{NISTcriteria}. In other words, an attack to break the security of a PQC scheme with parameters at security level $\lambda$ must require computational resources equivalent to a brute-force attack to some symmetric cryptography standard. Following the NIST call for proposals \cite{NISTcriteria}, the digital signature candidate schemes in the standardization process must provide tunable parameter sets for $\lambda \in \{1, 3, 5\}$.
 
 \begin{table}[h!]
     \centering
@@ -137,15 +146,11 @@ The NIST security levels $\lambda \in \{1,2,3,4,5\}$ are based on the range of s
 
 For the candidate schemes, obtaining improved performance over the other candidates and over the currently standardized algorithms often requires hardware acceleration. Generally speaking, PQC schemes are based on complex mathematical constructions that require larger key sizes, longer messages and more computationally intensive primtives than classical cryptosystems. For general-purpose processors on constrained embedded systems, the high requirements in both memory and computing power present a challenge for the deployment of PQC algorithms \cite{dolmeta_thesis}.
 
-In this work, we focus on the code-based digital signature schemes CROSS and LESS as good candidates for hardware acceleration. Not only do CROSS and LESS need to offer at least one advantage over the already standardized SLH-DSA, they also need to be competitive with the other signature schemes currently in the standardization process. For LESS in particular, we observe that while the signature sizes are competitive, latencies in both signature generation and verification are not when compared to the other post-quantum signature schemes executed purely in software.
-
-Another good argument for the hardware acceleration of CROSS and LESS is that code-based cryptography requires vector and matrix operations among small byte-sized elements which offer opportunities for exploiting hardware based paralelism.
-
-\subsection{Strategies for cryptographic hardware implementations}
+\subsection{Strategies for Cryptographic Hardware Implementations}
 
 The algorithm submissions in the NIST competition contain reference software implementations in the C programming language that can be used in applications implementing these algorithms in many general-purpose systems. However, depending on the specific application, there are several reasons for implementing cryptographic algorithms in hardware. The first reason is that hardware platforms are typically more energy efficient than software platforms, this is particularly important in battery powered embedded systems. Hardware implementations can also typically achieve lower latencies and higher throughput than software implementations, this higher performance can be important in specialized hardware solutions. Finally, hardware implementations are generally less vulnerable to attacks than software implementations. It is important to point out here that side-channel attacks and hardware trojans are active research areas, but in general hardware implementations are harder to tamper and modify for attacks.
 
-There are four distinct approaches in the literature for hardware cryptography implementations \cite{tryca}: purely hardware-based, loosely-coupled to the CPU, tightly-coupled to the CPU, and co-processors.
+There are four distinct approaches in the literature for hardware cryptography implementations \cite{TYRCA}: purely hardware-based, loosely-coupled to the CPU, tightly-coupled to the CPU, and co-processors.
 
 \begin{figure}[h!]
     \centering
@@ -256,7 +261,7 @@ There are four distinct approaches in the literature for hardware cryptography i
     \label{fig:hw_acc_arqs}
 \end{figure}
 
-In purely hardware-based implementations, the methodology adopted is to fully encapsulate the algorithms into hardware blocks independent of the CPU. This approach offers the greatest performance gain but consumes significant circuit area, and its flexibility is quite limited. As the standardization process for many PQC algorithms is still ongoing, it is important to propose acceleration approaches with a high level of flexibility that can be adapted as the protocols change and their parameters evolve \cite{dolmeta_thesis}.
+In purely hardware-based implementations, the methodology adopted is to fully encapsulate the algorithms into hardware blocks independent of the CPU. This approach offers the greatest performance gain but consumes significant circuit area, and its flexibility is quite limited. The literature has progressively moved from full-function protocol implementation toward more specialized acceleration strategies \cite{keccakDMA}. As the standardization process for many PQC algorithms is still ongoing, it is important to propose acceleration approaches with a high level of flexibility that can be adapted as the protocols change and their parameters evolve \cite{dolmeta_thesis}.
 
 Furthermore, it is important to point out that the development effort for a purely hardware-based implementation is quite high. For this reason, hardware/software co-design strategies, where hardware accelerators are assisted by a general-purpose core, are very popular \cite{schaumont2012}. These approaches combine the adaptability of software with the efficiency of specialized hardware. In this approach, most tasks are executed in software, and only the compute-dominant primitives representing performance bottlenecks of the algorithm are implemented and executed in hardware.
 
@@ -268,38 +273,37 @@ In the tightly-coupled approach, the bottlenecks are implemented as new instruct
 
 Co-processors represent a compromise between the loosely-coupled and tightly-coupled implementations. The co-processor is implemented as a separate peripheral connected to the CPU via a dedicated interface. When the CPU needs to call the co-processor to execute a customized instruction, this call is done via the dedicated interface by a dispatcher connected directly to the CPU's ID (instruction decode) stage. The co-processor approach minimizes the implementation's impact on the CPU's pipelined and also avoids the communication latency of using the central bus.
 
-\subsection{PQC primitives}
+\subsection{PQC Primitives}
 
 The fundamental building blocks of PQC algorithms, where bottlenecks common to different algorithms are typically found, are called PQC primitives. We can distinguish between two types of primitives: security primitives, which include hash functions and random sampling (SHA-3 functions), and computational primitives, which include specialized mathematical operations from different algorithm families.
 
 The SHA-3 (Secure Hash Algorithm-3) NIST standard \cite{sha3} defines a family of four cryptographic hash functions (SHA3-224, SHA3-256, SHA3-384 and SHA3-512) and two extendable-output functions (XOFs) used for sampling random numbers (SHAKE128 and SHAKE256). All of these functions are based on Keccak permutations, a family of mathematical permutations designed to allow for efficient hardware implementations.
 
-\section{C-code profiling}
+\section{C-code Profiling}
 
-According to Amdahl's law the overall performance improvement gained by our hardware accelerator, which will target a single part of the CROSS and LESS algorithms, is limited by the fraction of time that the improved part is actually used. For this reason, it is necessary to profile the C-code for each algorithm's reference implementation and understand which are the viable and interesting acceleration target.
+According to Amdahl's law the overall performance improvement gained by our hardware accelerator, which will target a single part of the CROSS algorithm, is limited by the fraction of time that the improved part is actually used. For this reason, it is necessary to profile the reference C-code for CROSS and understand which are the viable and interesting acceleration targets.
 
 \begin{figure}[h!]
     \centering
-    \caption{Profiling for the CROSS reference benchmark}
+    \caption{Profiling for the CROSS R-SDP variant reference benchmark}
     \includegraphics[width=.9\textwidth]{images/profiling_CROSS_RSDP.png}
-    \label{fig:cross_profiling}
+    \label{fig:cross_rsdp_profiling}
     \par\vspace{0.01cm}
     {\footnotesize \raggedright Source: the author\par}
 \end{figure}
 
 \begin{figure}[h!]
     \centering
-    \caption{Profiling for the LESS reference benchmark}
-    \includegraphics[width=.9\textwidth]{images/profiling_LESS.png}
-    \label{fig:less_profiling}
+    \caption{Profiling for the CROSS R-SDP(G) variant reference benchmark}
+    \includegraphics[width=.9\textwidth]{images/profiling_CROSS_RSDPG.png}
+    \label{fig:cross_rsdpg_profiling}
     \par\vspace{0.01cm}
     {\footnotesize \raggedright Source: the author\par}
 \end{figure}
 
-The profiling data presented in Figures \ref{fig:cross_profiling} and \ref{fig:less_profiling} was collected using Linux's \texttt{perf} profiling tool on the reference benchmarks for CROSS and LESS. The benchmark for both algorithms supports different parameter sets and optimization corners. For this analysis, we focused on the balanced configuration for each NIST security level (and fixed the R-SDP variant for CROSS). The data represents self-overhead, isolating the clock cycles spent within the code specific to each function and not inside its function calls.
+The profiling data presented in Figures \ref{fig:cross_rsdp_profiling} and \ref{fig:cross_rsdpg_profiling} was collected using Linux's \texttt{perf} profiling tool on the reference benchmark for CROSS. The benchmark for CROSS supports the different parameter sets and optimization corners defined in its specification. For this analysis, we focused on the balanced configuration for each NIST security level. The data represents self-overhead, isolating the clock cycles spent within the code specific to each function and not inside its function calls.
 
-
-We observe in Figure \ref{fig:cross_profiling} that, for CROSS, SHA-3 functions represent the algorithm's main bottleneck which provides strong motivation for integrating a SHA-3 hardware accelerator on applications using CROSS. While LESS also uses SHA-3, we observe in Figure \ref{fig:less_profiling} that its performance is primarily limited by the complexity of gaussian elimination (RREF function) and matrix canonical form computations. For LESS, a SHA-3 accelerator provides helpful but modest gains compared to the speedups we can expect in CROSS.
+We observe for both the R-SDP and R-SDP(G) variants that, for CROSS, SHA-3 functions represent the algorithm's main bottleneck which provides strong motivation for integrating a SHA-3 hardware accelerator on applications using CROSS.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Objectives}
@@ -311,16 +315,21 @@ We observe in Figure \ref{fig:cross_profiling} that, for CROSS, SHA-3 functions 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%
 
-The primary goal of this work is to design and implement a hardware accelerator for the SHA-3 family of cryptographic primitives, specifically to improve the performance of code-based digital signature schemes CROSS and LESS.
+There are two primary objectives in this work:
 
-The project seeks to develop a flexible, loosely-coupled hardware accelerator for the SHA3 hash functions and SHAKE XOFs, integrated into a RISC-V SoC (System-on-Chip) using an open-source framework, ensuring full compatibility with the NIST second round submissions of the CROSS and LESS digital signature schemes and their reference implementations in C code.
+\begin{enumerate}[label=(\alph*)]
+    \item First, to design and implement a hardware accelerator for CROSS digital signature algorithm targeting the SHAKE128 and SHAKE256 functions in the SHA-3 family of cryptographic primitives used in the algorithm.
+    \item Second, to integrate the proposed accelerator in a LiteX-based SoC environment with LiteX's native Wishbone DMA controllers and modify the CROSS reference implementation for the customized SoC to study the accelerator's impact on the algorithm's various performance metrics.
+\end{enumerate}
 
-In the context of the \textit{Programa de Pré-Mestrado}, it is important to mention that this project can be extended in the future to implement computational primitives for CROSS and LESS. This way, more and more operations can be progressively offloaded from software in the RISC-V core to hardware in custom specialized accelerator modules.
+This project seeks to develop a flexible, loosely-coupled hardware accelerator for SHAKE128 and SHAKE256, integrated into a RISC-V SoC (System-on-Chip) using the LiteX open-source framework, ensuring full compatibility with the NIST second round submission of the CROSS digital signature schemes and it's C reference implementation
 
-With this idea in mind, the flexibility and modularity of each accelerator block is very important. Unlike some related works that provide full hardware implementations, or an accelerator tightly coupled to a specific CPU design; this project adopts a loosely-coupled design philosophy and aims to differentiate itself by keeping accelerator blocks independent, flexible, open-source and easy to configure and use from software.
+Prior works have demonstrated the value of SHA-3 hardware acceleration. However, there is an important communication overhead to be considered when loosely-coupled SHA-3 accelerators are integrated into a specific algorithm. First, because SHA-3 inputs and outputs transmitted via the system bus have arbitrarily large sizes and second, because they are processed in parallel to the accelerator's datapath computations. Managing these data transfers via the CPU can limit the end-to-end performance of the accelerator, a natural solution to this problem is the use of DMA transfers. However, FPGA and IP vendors often provide proprietary DMA controllers integrated with vendor-specific toolchains and IP for their computing platforms \cite{fastvdma}. The main distinction of this work is the implementation and validation of a LiteX-based loosely-coupled SHA-3 hardware accelerator.
+
+Observe that the performance of our DMA-based memory-mapped SHA-3 accelerator is evaluated not only in one-shot calculations but also in the context of a larger algorithm. The CROSS digital signature scheme is particularly interesting because it represents a real use case that makes intensive use of SHAKE128 and SHAKE256 that can be handled by the accelerator.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Related works}
+\section{Related Works}
 
 %\begin{itemize}
 %    \item Apresentar porque o trabalho desenvolvido é importante (importância e necessidade para a sociedade, comparação com trabalhos relevantes consultados etc.).
@@ -328,7 +337,7 @@ With this idea in mind, the flexibility and modularity of each accelerator block
 %    \item Por que o trabalho é importante?
 %\end{itemize}
 
-It is important to highlight that all hardware implementation works targeting FPGAs use a Xilinx Artix-7 device because this is the FPGA platform recommended by the NIST for metrics collection. Similarly, the ARM Cortex-M4 is recommended by the NIST for evaluation on a microcontroller platform. It is also important to highlight that hardware oriented optimizations do not necessarily include custom hardware blocks coded in an HDL, but can also include software modifications targeting vector ISA extensions and other ISA specific optimizations for microcontrollers.
+Figure \ref{fig:trend} shows that the number of publications on hardware implementations for PQC has increased substantially during the NIST standardization process. This shows the rising interest in the field of cryptographic hardware, a trend likely to continue as the transition to PQC advances.
 
 \begin{figure}[h!]
     \centering
@@ -339,23 +348,9 @@ It is important to highlight that all hardware implementation works targeting FP
     {\footnotesize \raggedright Source: \cite{dolmeta_thesis}\par}
 \end{figure}
 
-It is also important to point out that the number of publications on hardware implementations for PQC has increased substantially during the NIST standardization process. This shows the rising interest in the field of cryptographic hardware, a trend likely to continue as the transition to PQC advances.
+We note that there are important publications with purely hardware-based and tightly-coupled accelerators for CROSS on FPGA. The reference hardware implementation cited in the CROSS specification \cite{cross_fpga} is a purely hardware-based constant time implementation that covers the \texttt{KeyGen}, \texttt{Sign} and \texttt{Verify} functions with support for all security levels and parameter sets and full compatibility with the C reference implementation in the NIST submission.
 
-The most relevant works that accelerate CROSS on hardware are summarized below:
-
-\begin{enumerate}[label=(\alph*)]
-    \item \cite{cross_light} targets ARM Cortex-M4 microcontrollers as a representative small resource-constrained hardware platform. The authors propose several memory optimization techniques to reduce the memory footprint of the CROSS reference code targeting matrix multiplication, SHA3 hash evaluations and the Merkle Tree and GGM Tree data structures. %The implementation reduces the memory consumption of the \texttt{KeyGen}, \texttt{Sign} and \texttt{Verify} functions by 61-95\%, 48-92\%, and 71-85\%.
-    \item \cite{cross_const} also targets ARM Cortex-M4 microcontrollers and provides incremental improvements with two optimized open-source implementations in C/Assembly. The first implementation targets the minimal possible stack size while the second one increases memory consumption for arithmetic performance optimizations. This work highlights the trade-off between lowering the memory footprint of the algorithm and increasing the resulting latency.
-    \item \cite{cross_fpga} is the first hardware design of CROSS targeting a Xilinx Artix-7 FPGA. The implementation is constant time and covers the \texttt{KeyGen}, \texttt{Sign} and \texttt{Verify} functions with support for all security levels and parameter sets and full compatibility with the C reference implementation in the NIST submission. % According to the latency measurements presented, the implementation can generate a key pair in 8 to 148 µs, sign a message in 338 µs to 4.62 ms, and verify a signature in 303 µs to 3.27 ms.
-    \item \cite{cross_avx} is a vectorized implementation targeting the AVX2 ISA extension in Intel microprocessors. Because code-based cryptography relies on intensive matrix operations, vectorization is a common optimization strategy.
-\end{enumerate}
-
-And here we list the most relevant works that accelerate LESS on hardware:
-
-\begin{enumerate}[label=(\alph*)]
-    \item \cite{less_hw} presents the first high-performance FPGA implementation of the round 1 version of the LESS scheme targeting a Xilinx Artix-7 FPGA. The authors optimize the Gaussian matrix elimination procedure, named Reduced Row Echelon Form (RREF) computation in the LESS specification. The design achieves constant-time operations, which is beneficial for security against timing attacks.
-    \item \cite{less_hw_canonical} provides incremental improvements for the round 2 version of the LESS scheme also targeting a Xilinx Artix-7 FPGA. The authors implement the novel matrix Canonical Form (CF) procedure in hardware, introduced in the round 2 version to significantly reduce signature sizes. The contribution is a single hardware unit supporting all security levels and parameter sets.
-\end{enumerate}
+However, because in this work we focus on loosely-coupled accelerators for SHA-3 primitives, we use this section specifically to present previous works of the same nature.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Organisation}
@@ -364,14 +359,14 @@ And here we list the most relevant works that accelerate LESS on hardware:
 %Lembre-se de colocar rótulos nos capítulos e seções (com label{} ) e depois utilizar o ref{}
 %Por exemplo, o Capítulo \ref{cap:conceitos} apresenta conceitos....
 
-In this monograph, we document the development of a dedicated loosely-coupled hardware implementation of the SHA3 hash functions and SHAKE XOFs for code-based digital signature schemes CROSS and LESS.
+In this monograph, we document the development of a dedicated loosely-coupled hardware implementation of the SHA3 SHAKE XOFs for code-based digital signature scheme CROSS.
 
 The rest of this document is organized as follows:
 
 \begin{enumerate}[label=(\alph*)]
-    \item Chapter 2 presents the essential preliminary concepts explored during the bibliographical study phase of the project. The goal of this chapter is to develop a good understanding of the CROSS and LESS digital signature schemes, the underlying SHA-3 security primitives to be implemented in hardware and the Verification Methodology Manual for SystemVerilog (VMM) used as reference for the testbenches designed in this project.
+    \item Chapter 2 presents the essential preliminary concepts explored during the bibliographical study phase of the project. The goal of this chapter is to develop a good understanding of the CROSS digital signature scheme and the underlying SHA-3 security primitives to be implemented in hardware used as reference for the testbenches designed in this project.
     \item Chapter 3 presents the methodology used during the development of the project. The project's development process is presented as a list of linear, independent phases following Royce's waterfall methodology. We also present a timeline used for the execution of the project.
     \item Chapter 4 presents functional and non-functional requirements established to guide the implementation phase of the project.
-    \item Chapter 5 starts by presenting the hardware architecture designed based on the project requirements, and then focuses on detailing the project's implementation phase. \textcolor{red}{escrever mais sobre a implementação no futuro}
-    \item chapter 6 \textcolor{red}{escrever no futuro}
+    \item Chapter 5 documents the implementation phase of the project. We present the technology and tools, both in terms of software and hardware, used during the project's development. We detail the organization of the project's code repository and design decisions made during implementation. Finally, we present our experimental setup and the performance metrics obtained on FPGA.
+    \item chapter 6 \textcolor{red}{write about conclusions in the future}
 \end{enumerate}

@@ -38,10 +38,10 @@
 \usepackage{mathtools}
 \usepackage{caption}
 \usepackage{subcaption}
-\usepackage{circuitikz}
+\usepackage[siunitx]{circuitikz}
 \usepackage{algorithm2e}
 \RestyleAlgo{ruled}
-\usetikzlibrary{chains, positioning, shadows, arrows.meta, calc, shapes.geometric}
+\usetikzlibrary{chains, positioning, shadows, arrows.meta, calc, shapes.geometric, fit}
 \tikzset{
     block/.style={
         rectangle,
@@ -56,6 +56,35 @@
 
 \usepackage[table]{xcolor}
 % ---
+
+\usepackage{listings}
+\usepackage{xcolor}
+
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=5pt,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=2
+}
+
+\lstset{style=mystyle}
 
 % ---
 % Pacotes adicionais, usados apenas no âmbito do Modelo Canônico do abnteX2
@@ -96,8 +125,7 @@
 % ---
 % Informações de dados para CAPA e FOLHA DE ROSTO
 % ---
-%\titulo{Hardware accelerators for post-quantum code-based digital signatures}
-\titulo{Hardware implementation of SHA-3 security primitives for code-based digital signatures}
+\titulo{Hardware implementation of SHA-3 security primitives for the CROSS digital signature scheme}
 \autor{Gabriel Pereira de Carvalho}
 \local{São Paulo, SP}
 \data{2026}
@@ -321,9 +349,7 @@
    \vspace*{\fill}
    \centering
    \noindent
-   \textit{"The prize is in the pleasure of finding the thing out."} \\ \raggedleft{\textit{Richard P. Feynman}} \vspace*{\fill}
-   %\textit{"I saw the angel in the marble and carved until I set him free."} \\ \raggedleft{\textit{Michelangelo}} \vspace*{\fill}
-   %\textit{"Maybe I had a secret identity, but then when you think about it, don't we all? A part of ourselves very few people ever get to see. The part we think of as "me". The part that deals with the big stuff. Makes the real choices. The part everything else is a reflection of."} \\ \raggedleft{\textit{Kurt Busiek, Superman - Secret Identity \#4}} \vspace*{\fill}
+   \textit{"I may not be the smartest designer in the world,\\ but I'm dumb enough to stick with it to the end."} \\ \vspace{0.5cm} \raggedleft{\textit{Ed Rasala, quoted in The Soul of a New Machine by Tracy Kidder}} \vspace*{\fill}
 \end{dedicatoria}
 % ---
 
@@ -331,7 +357,12 @@
 % Agradecimentos
 % ---
 \begin{agradecimentos}
-...
+I have nothing but gratitude for everyone that has touched my life during my school years.
+
+I would like to thank Professors Bruno ALBERTINI and Thales PAIVA for their supervision and attention during this project. I am very grateful for the opportunity to work on this project during my final year at Poli. I would like to thank Professors Victor HAYASHI, Antônio NETO, Magno SILVA, Edson MIDORIKAWA and Jorge KINOSHITA for their teaching and help defining my career plan. I would also like to thank my colleagues and friends for making my years at Poli such a fulfulling experience: Guilherme FRANCISCO, Paulo DINIZ, Carlos THIERSCH, Eduardo THOMAZ, Gabriel KENJI, Lucas CUPERTINO, Agatha FREITAS, Leonardo KIMURA, Gabriel ZOCAL, Felipe RODRIGUES, Ygor ACÁCIO and Henrique GREGORY. Finally, I would like to thank the university's international relations office CRInt for the opportunity of participating in a double degree program with Ecole polytechnique.
+
+On a more personal note, I would also like to thank my parents José and Regina. Nothing in my life would be possible without them.
+
 \end{agradecimentos}
 % ---
 
@@ -353,23 +384,32 @@
 % resumo em português
 \setlength{\absparsep}{18pt} % ajusta o espaçamento dos parágrafos do resumo
 \begin{resumo}[Resumo]
- O resumo deve ressaltar o  objetivo, o método, os resultados e as conclusões do documento.
- Deve ser escrito em parágrafo única, e tipicamente é menor do que uma página.(\ldots)
- As palavras-chave devem figurar logo abaixo do resumo, antecedidas da expressão Palavras-chave:, separadas entre si por ponto e finalizadas também por ponto.
+Assim que o acesso a computadores quânticos práticos estiver disponível, os algoritmos criptográficos assimétricos clássicos se tornarão vulneráveis. A transição para a criptografia pós-quântica é um desafio de engenharia altamente relevante, com o National Institute of Standards and Technology (NIST) trabalhando em direção a padrões para a criptografia pós-quântica e os países da União Europeia planejando fazer a transição de todos os seus sistemas de segurança até 2035. Nesse contexto, a transferência de rotinas de código do programa para arquiteturas de hardware dedicadas é frequentemente necessário para atender aos requisitos de aplicações em tempo real em sistemas embarcados com restrição de recursos. Devido ao grande número de dispositivos inteligentes, arquiteturas de hardware voltadas para primitivas criptográficas, como o Secure Hash Algorithm-3 (SHA-3), surgiram como um compromisso eficaz entre a flexibilidade das implementações em software e a alta vazão de dados das implementações em hardware.
 
- \textbf{Palavras-chave}: latex. abntex. editoração de texto.
+As funções de saída estendida do SHA-3 são primitivas importantes no esquema de assinatura digital CROSS e o seu principal gargalo computacional. Nesta monografia, apresentamos o HADES, uma arquitetura de hardware para funções de saída estendida do SHA-3 com estágios de processamento de Entrada/Saída desacoplados, fornecendo uma implementação de código aberto flexível e adequada para explorar diferentes técnicas de otimização do fluxo de dados. Utilizando a ferramenta de síntese de código aberto Yosys e o analisador de temporização estática OpenSTA, avaliamos a área no silício e a frequência máxima de clock alcançável para a arquitetura HADES em comparação com arquiteturas de hardware semelhantes de código aberto para o SHA-3. Também realizamos testes em FPGA na placa de desenvolvimento DE10-Lite da Altera.
+
+O HADES alcança \textcolor{red}{completar com principais resultados depois}
+%O resumo deve ressaltar o  objetivo, o método, os resultados e as conclusões do documento.  Deve ser escrito em parágrafo única, e tipicamente é menor do que uma página.(\ldots) As palavras-chave devem figurar logo abaixo do resumo, antecedidas da expressão Palavras-chave:, separadas entre si por ponto e finalizadas também por ponto.
+\vspace{\onelineskip}
+
+\noindent
+\textbf{Palavras-chave}: Hardware, ASIC, FPGA, SHA-3, Criptografia Pós-Quântica.
 \end{resumo}
 
 % resumo em inglês
 \begin{resumo}[Abstract]
- \begin{otherlanguage*}{english}
-   This is the english abstract.
+\begin{otherlanguage*}{english}
+Once the access to practical quantum computers becomes available, classical asymmetric cryptographic algorithms will become vulnerable. The transition to post-quantum cryptography is a highly relevant engineering challenge with the National Institute of Standards and Technology (NIST) working towards standards for post-quantum cryptography and European Union countries planning to transition all of their security systems by 2035. In this context, offloading tasks from program code into dedicated hardware architectures is often necessary to meet real-time application requirements in resource constrained embedded systems. Due to large deployments of smart devices, hardware architectures targeting cryptographic primitives, such as the Secure Hash Algorithm-3 (SHA-3), have emerged as an effective compromise between the flexibility of software implementations and the high data throughputs of hardware implementations.
 
-   \vspace{\onelineskip}
+The SHA-3 extendable-output functions are important primitives in the CROSS digital signature scheme and its main computational bottleneck. In this monograph, we present HADES, a hardware architecture for SHA-3 extendable-output functions with decoupled I/O processing stages providing a flexible open-source implementation suitable for exploring different datapath optimization techniques. Using the Yosys open-source synthesis tool and the OpenSTA static timing analyser, we evaluate the area on silicon and maximum achievable clock frequency for the HADES architecture against similar SHA-3 open-source hardware architectures. We also perform FPGA tests on Altera's DE10-Lite development board.
 
-   \noindent
-   \textbf{Keywords}: latex. abntex. text editoration.
- \end{otherlanguage*}
+HADES achieves \textcolor{red}{completar com principais resultados depois}
+
+\vspace{\onelineskip}
+
+\noindent
+\textbf{Keywords}: Hardware, ASIC, FPGA, SHA-3, Post-Quantum Cryptography.
+\end{otherlanguage*}
 \end{resumo}
 
 % % resumo em francês
@@ -431,7 +471,7 @@
     \item[{$ [i,j] $}]                        The set $\{i, \ldots, j-1\}$
     \item[{$ a $}]                            A scalar
     \item[{$ \mathbf{a} $}]                   A vector
-    \item[{$ a_i $}]                         The $i$-th entry of a vector
+    \item[{$ a_i $}]                          The $i$-th entry of a vector
     \item[{$ a[i] $}]                         The $i$-th entry of a vector
     \item[{$ \mathbf{a} \odot \mathbf{b} $}]  The Hadamard (entry-wise) product of vectors $\mathbf{a},\mathbf{b}$
     \item[{$ A $}]                            A matrix
@@ -465,7 +505,7 @@
 % Capítulo 1. Introdução
 \include{Cap1-Intro}
 
-% Capítulo 2. Aspectos Conceituais
+% Capítulo 2. Aspectos Conceituais (background de criptografia e SHA-3)
 \include{Cap2-Conceitos}
 
 % Capítulo 3. Metodologia do Trabalho

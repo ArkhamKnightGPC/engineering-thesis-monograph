@@ -23,18 +23,12 @@
   abstract =  {This Glossary provides abbreviations and explanations of teminology for information system security.}
 }
 
-@Inbook{encyclopedia,
-  author="Petitcolas, Fabien A. P.",
-  editor="van Tilborg, Henk C. A.
-  and Jajodia, Sushil",
-  title="Kerckhoffs' Principle",
-  bookTitle="Encyclopedia of Cryptography and Security",
-  year="2011",
-  publisher="Springer US",
-  address="Boston, MA",
-  isbn="978-1-4419-5906-5",
-  doi="10.1007/978-1-4419-5906-5_487",
-  url="https://doi.org/10.1007/978-1-4419-5906-5_487"
+@book{encyclopedia,
+  author = {Petitcolas, Fabien A. P.},
+  publisher = {Springer US},
+  title = {Encyclopedia of Cryptography and Security},
+  year = {2011},
+  url = {"https://doi.org/10.1007/978-1-4419-5906-5_487"}
 }
 
 @techreport{fipsAES,
@@ -71,6 +65,23 @@
   year = {2024},
   number = {FIPS 204},
   url = {https://doi.org/10.6028/NIST.FIPS.204}
+}
+
+@misc{FALCON,
+  author = {Pierre-Alain Fouque
+and Jeffrey Hoffstein
+and Paul Kirchner
+and Vadim Lyubashevsky
+and Thomas Pornin
+and Thomas Prest
+and Thomas Ricosset
+and Gregor Seiler
+and William Whyte
+and Zhenfei Zhang},
+  howpublished = {falcon-sign.info},
+  title = {Falcon: Fast-Fourier Lattice-based Compact Signatures over NTRU},
+  year = {2020},
+  url = {https://falcon-sign.info/falcon.pdf}
 }
 
 @techreport{fipsSLHDSA,
@@ -123,7 +134,7 @@
   url         = {https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-56Br2.pdf}
 }
 
-@ARTICLE{tryca,
+@ARTICLE{TYRCA,
   author={Dolmeta, Alessandra
 and Di Matteo, Stefano
 and Valea, Emanuele
@@ -133,7 +144,7 @@ and Martina, Maurizio
 and Masera, Guido},
   journal={Design, Automation and Test in Europe Conference DATE},
   year = {2025},
-  title={TYRCA: A RISC-V Tightly-coupled accelerator for Code-based Cryptography}
+  title={{TYRCA: A RISC-V Tightly-coupled accelerator for Code-based Cryptography}}
 }
 
 @misc{dolmeta_thesis,
@@ -142,6 +153,20 @@ and Masera, Guido},
   title = {A Post-Quantum Secure RISC-V application core for IoT: from hardware design to applications},
   year = {2025},
   url = {https://tesidottorato.depositolegale.it/bitstream/20.500.14242/353220/1/final_thesis_noack_converted.pdf}
+}
+
+
+@Article{SHA3implementations,
+AUTHOR = {Dolmeta, Alessandra and Martina, Maurizio and Masera, Guido},
+TITLE = {Comparative Study of Keccak SHA-3 Implementations},
+JOURNAL = {Cryptography},
+VOLUME = {7},
+YEAR = {2023},
+NUMBER = {4},
+ARTICLE-NUMBER = {60},
+URL = {https://www.mdpi.com/2410-387X/7/4/60},
+ISSN = {2410-387X},
+DOI = {10.3390/cryptography7040060}
 }
 
 @misc{sha3,
@@ -189,6 +214,30 @@ and Noah Waller},
   institution =  {{National Institute of Standards and Technology}},
   title = {Status Report on the First Round of the Additional Digital Signature Schemes for the NIST Post-Quantum Cryptography Standardization Process},
   year = {2024},
+  url = {https://csrc.nist.gov/pubs/ir/8528/final}
+}
+
+@techreport{nist_status_round2,
+  author = {Gorjan Alagic
+and Maxime Bros
+and Pierre Ciadoux
+and David Cooper
+and Quynh Dang
+and Thinh Dang
+and John Kelsey
+and Jacob Lichtinger
+and Yi-Kai Liu
+and Carl Miller
+and Dustin Moody
+and Rene Peralta
+and Ray Perlner
+and Angela Robinson
+and Hamilton Silberg
+and Daniel Smith-Tone
+and Noah Waller},
+  institution =  {{National Institute of Standards and Technology}},
+  title = {Status Report on the Second Round of the Additional Digital Signature Schemes for the NIST Post-Quantum Cryptography Standardization Process},
+  year = {2026},
   url = {https://csrc.nist.gov/pubs/ir/8528/final}
 }
 
@@ -370,6 +419,14 @@ and Van Keer, Ronny},
   year = {2012},
   url = {https://keccak.team/files/Keccak-implementation-3.2.pdf}
 }
+
+@misc{XKCP,
+  author = {Guido Bertoni and Joan Daemen and Michaël Peeters and Gilles Van Assche and Ronny Van Keer},
+  title = {The {eXtended Keccak Code Package}},
+  howpublished = {\url{https://github.com/XKCP/XKCP}},
+  year = {2024}
+}
+
 
 %%%%%%%%%%%%%%%%%% CROSS %%%%%%%%%%%%%%%%%%
 
@@ -721,4 +778,244 @@ url = {https://keccak.team/files/MakingOfKeccak.pdf}
   title = {What happens when chip-design complexity outpaces development productivity?},
   year = {2013},
   url = {https://www.mckinsey.com/~/media/mckinsey/dotcom/client_service/semiconductors/issue%203%20autumn%202013/pdfs/4_chipdesign.ashx}
+}
+
+@article{chipyard,
+  author={Amid, Alon and Biancolin, David and Gonzalez, Abraham and Grubb, Daniel and Karandikar, Sagar and Liew, Harrison and Magyar, Albert and Mao, Howard and Ou, Albert and Pemberton, Nathan and Rigge, Paul and Schmidt, Colin and Wright, John and Zhao, Jerry and Shao, Yakun Sophia and Asanović, Krste and Nikolić, Borivoje},
+  journal={IEEE Micro},
+  title={Chipyard: Integrated Design, Simulation, and Implementation Framework for Custom SoCs},
+  year={2020},
+  volume={40},
+  number={4},
+  pages={10-21},
+  keywords={Generators;Open source software;Computational modeling;IP networks;Hardware;Physical design;Computer architecture},
+  doi={10.1109/MM.2020.2996616}}
+
+
+@article{litex,
+  author = {Florent Kermarrec
+and Sébastien Bourdeauducq
+and Hannah Badier
+and Jean-Christophe Le Lann},
+  journal = {{Open-Source Design Automation (OSDA)}},
+  title = {{LiteX: an open-source SoC builder and library based on Migen Python DSL}},
+  year = {2019},
+  url = {https://hal.science/hal-02088044v1/document}
+}
+
+@book{bulic,
+  author = {Patricio Bulic},
+  publisher = {Springer Nature Switzerland AG},
+  title = {Understanding Computer Organization},
+  year = {2024}
+}
+
+@article{dma,
+  author = {Thomas Benz
+and Michael Rogenmorser
+and Paul Scheffler
+and Samuel Riedel
+and Alessandro Ottaviano
+and Andreas Kurth
+and Torsten Hoefler
+and Luca Benini},
+  journal = {{IEEE Transactions on Computers}},
+  number = {01},
+  title = {{A High-Performance, Energy-Efficient Modular DMA Engine Architecture}},
+  volume = {73},
+  year = {2024}
+}
+
+@misc{fastvdma,
+  author = {Antmicro},
+  url = {antmicro.com/blog/2019/09/fastvdma-open-dma-controller},
+  title = {{Antmicro's Fast Versatile DMA: an open, portable and vendor-neutral DMA controller}},
+  year = {2019}
+}
+
+@Inbook{bfm,
+author="Mittra, Swapnajit",
+title="Writing Bus Functional Model",
+bookTitle="Principles of Verilog PLI",
+year="1999",
+publisher="Springer US",
+address="Boston, MA",
+pages="227--256",
+isbn="978-1-4615-5161-4",
+doi="10.1007/978-1-4615-5161-4_6",
+url="https://doi.org/10.1007/978-1-4615-5161-4_6"
+}
+
+
+%%%%%%%%%%%%%%%%%% CANDIDATOS REMANESCENTES %%%%%%%%%%%%%%%%%%
+
+@misc{FAEST_Spec,
+  author       = {Carsten Baum and Lennart Braun and Cyprien Delpech de Saint Guilhem and Lorenzo Grassi and Christian Majenz and Reeve M. Schnitzer and Peter Scholl and Greg Zaverucha},
+  title        = {{FAEST}: {F}iat-{S}hamir Signatures from {AES} Encryption},
+  howpublished = {NIST Post-Quantum Cryptography Standardization Process},
+  year         = {2025},
+  note         = {Round 2 Specification Document},
+  url          = {https://csrc.nist.gov/Projects/pqc-dig-sig/round-2-candidates}
+}
+
+@inproceedings{HAWK_Spec,
+  author       = {Léo Ducas and Eamonn W. Postlethwaite and Ludo Pulles and Wessel P. J. van Woerden},
+  title        = {{HAWK}: {M}odule {L}ip Makes Lattice Signatures Fast, Compact and Simple},
+  booktitle    = {Advances in Cryptology -- ASIACRYPT 2022},
+  series       = {Lecture Notes in Computer Science},
+  volume       = {13794},
+  pages        = {65--94},
+  publisher    = {Springer},
+  year         = {2022},
+  doi          = {10.1007/978-3-031-22972-5_3}
+}
+
+@misc{MAYO_Spec,
+  author       = {Ward Beullens and Fabio Campos and Sofía Celi and Basil Hess and Matthias J. Kannwischer},
+  title        = {{MAYO}: {A} Multivariate Quadratic Signature Scheme},
+  howpublished = {Cryptology ePrint Archive, Report 2023/528},
+  year         = {2023},
+  note         = {NIST PQC Additional Digital Signatures Submission},
+  url          = {https://eprint.iacr.org/2023/528}
+}
+
+@misc{MQOM_Spec,
+  author       = {Shahram Khazaei and Thomas Attema and Thibauld Feneuil and Matthieu Rivain and Damien Vergnaud},
+  title        = {{MQOM}: {M}ultivariate {Q}uadratic Over {M}ultiparty Computation Signature Scheme},
+  howpublished = {NIST Post-Quantum Cryptography Standardization Process},
+  year         = {2025},
+  note         = {Round 2 Specification Document},
+  url          = {https://csrc.nist.gov/Projects/pqc-dig-sig/round-2-candidates}
+}
+
+@misc{QRUOV_Spec,
+  author       = {Hiroki Furue and Yasuhiko Ikematsu and Yutaka Sueyoshi},
+  title        = {{QR-UOV} Specification Document -- Round 2},
+  howpublished = {NIST Computer Security Resource Center},
+  year         = {2025},
+  note         = {Quotient Ring Unbalanced Oil and Vinegar Proposal},
+  url          = {https://csrc.nist.gov/csrc/media/Projects/pqc-dig-sig/documents/qruov-spec-round2-web.pdf}
+}
+
+@misc{SDitH_Spec,
+  author       = {Carlos Aguilar-Melchor and Nicolas Aragon and Slim Bettaieb and Loïc Bidoux and Olivier Blazy and Jean-Christophe Deneuville and Philippe Gaborit and Edoardo Persichetti and Gilles Zémor},
+  title        = {Syndrome Decoding in the Head ({SDitH})},
+  howpublished = {Cryptology ePrint Archive, Report 2023/344},
+  year         = {2023},
+  note         = {NIST PQC Additional Digital Signatures Submission},
+  url          = {https://eprint.iacr.org/2023/344}
+}
+
+@misc{SNOVA_Spec,
+  author       = {Jintai Ding and Lih-Chung Wang and Bo-Yin Yang and others},
+  title        = {{SNOVA}: {A} Signature Scheme based on Non-commutative Multivariate Quadratic Equations},
+  howpublished = {NIST Post-Quantum Cryptography Standardization Process},
+  year         = {2025},
+  note         = {Round 2 Specification Document},
+  url          = {https://csrc.nist.gov/Projects/pqc-dig-sig/round-2-candidates}
+}
+
+@article{SQIsign_Spec,
+  author       = {Luca De Feo and David Kohel and Antonin Leroux and Christophe Petit and Benjamin Wesolowski},
+  title        = {{SQIsign}: {S}pace-efficient {Q}uandary {I}sogeny {S}ignatures},
+  journal      = {Journal of Cryptology},
+  volume       = {37},
+  number       = {1},
+  pages        = {4},
+  year         = {2024},
+  doi          = {10.1007/s00145-023-09484-x}
+}
+
+@misc{UOV_Spec,
+  author       = {Ward Beullens and Jintai Ding and Alan Szepieniec and Hiroki Furue and Dieter Schmidt},
+  title        = {Unbalanced Oil and Vinegar ({UOV})},
+  howpublished = {NIST Post-Quantum Cryptography Standardization Process},
+  year         = {2025},
+  note         = {Round 2 Specification Document},
+  url          = {https://csrc.nist.gov/Projects/pqc-dig-sig/round-2-candidates}
+}
+
+%%%%%%%%%%%%%%%%%% SHA-3 Hardware Implementations %%%%%%%%%%%%%%%%%%
+
+@misc{keccakDMA,
+  author = {Teng Lin},
+  howpublished = {{Master's Thesis Lund University}},
+  title = {{Keccak Acceleration for Post-Quantum Cryptography: A DMA-Enhanced RISC-V Architecture}},
+  year = {2026}
+}
+
+@article{sha3_hw1,
+author = {Kahri, Fatma and Mestiri, Hassen and Bouallegue, Belgacem and Machhout, Mohsen},
+title = {High Speed FPGA Implementation of Cryptographic KECCAK Hash Function Crypto-Processor},
+journal = {Journal of Circuits, Systems and Computers},
+volume = {25},
+number = {04},
+pages = {1650026},
+year = {2016},
+doi = {10.1142/S0218126616500262},
+URL = {https://doi.org/10.1142/S0218126616500262}
+}
+
+@InProceedings{sha3_hw2,
+author="Latif, Kashif
+and Rao, M. Muzaffar
+and Mahboob, Athar
+and Aziz, Arshad",
+editor="Choy, Oliver C. S.
+and Cheung, Ray C. C.
+and Athanas, Peter
+and Sano, Kentaro",
+title="Novel Arithmetic Architecture for High Performance Implementation of SHA-3 Finalist Keccak on FPGA Platforms",
+booktitle="Reconfigurable Computing: Architectures, Tools and Applications",
+year="2012",
+publisher="Springer Berlin Heidelberg",
+isbn="978-3-642-28365-9"
+}
+
+@INPROCEEDINGS{sha3_hw3,
+  author={Assad, F. and Elotmani, F. and Fettach, M. and Tragha, A.},
+  booktitle={2019 International Conference on Systems of Collaboration Big Data, Internet of Things & Security (SysCoBIoTS)},
+  title={An optimal hardware implementation of the KECCAK hash function on virtex-5 FPGA},
+  year={2019},
+  volume={},
+  number={},
+  pages={1-5},
+  keywords={Field programmable gate arrays;Hardware;Throughput;Cryptography;Clocks;NIST;Logic gates;SHA-3;KECCAK;Cryptographic Hash Functions;Hardware Implementation;FSM;FPGA},
+  doi={10.1109/SysCoBIoTS48768.2019.9028020}}
+
+@article{sha3_hw4,
+author = {Rao, Muzaffar and Newe, Thomas and Grout, Ian and Mathur, Avijit},
+title = {High Speed Implementation of a SHA-3 Core on Virtex-5 and Virtex-6 FPGAs},
+journal = {Journal of Circuits, Systems and Computers},
+volume = {25},
+number = {07},
+pages = {1650069},
+year = {2016},
+doi = {10.1142/S0218126616500699},
+URL = {https://doi.org/10.1142/S0218126616500699}
+}
+
+@INPROCEEDINGS{sha3_hw5,
+  author={Honda, Tatsuya and Guntur, Hendra and Satoh, Akashi},
+  booktitle={2014 IEEE 3rd Global Conference on Consumer Electronics (GCCE)},
+  title={FPGA implementation of new standard hash function Keccak},
+  year={2014},
+  volume={},
+  number={},
+  pages={275-279},
+  keywords={Field programmable gate arrays;Clocks;Throughput;Table lookup;Registers;Hardware;Wiring;Hash Function;Keccak;Cryptographic Circuit;SHA-3;FPGA implementation},
+  doi={10.1109/GCCE.2014.7031105}}
+
+@Article{sha3_hw6,
+AUTHOR = {Mestiri, Hassen and Barraj, Imen},
+TITLE = {High-Speed Hardware Architecture Based on Error Detection for KECCAK},
+JOURNAL = {Micromachines},
+VOLUME = {14},
+YEAR = {2023},
+NUMBER = {6},
+ARTICLE-NUMBER = {1129},
+URL = {https://www.mdpi.com/2072-666X/14/6/1129},
+PubMedID = {37374714},
+ISSN = {2072-666X},
+DOI = {10.3390/mi14061129}
 }

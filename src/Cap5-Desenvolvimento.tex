@@ -1,10 +1,99 @@
 \chapter{Project Development} \label{cap:desenvolvimento}
 
-\section{Tools used}
-Durante o desenvolvimento do trabalho, são utilizadas tecnologias e ferramentas adequadas. Essa seção deve apresentar as tecnologias e ferramentas mais relevantes, utilizadas no desenvolvimento.
+In order to integrate specialized hardware into a pure software implementation, the parts of the application code targeted for acceleration need to be modified in order to swap the original code for calls to the new hardware component.
+
+The approach chosen in this work is to select the SHA-3 related functions used in the CROSS reference implementation and provide modified versions where calls to our loosely-coupled hardware accelerator are used. The functions to be modified are listed in a \texttt{sha3.h} header file in the C reference implementation. It is important to note that while we are re-implementing multiple different software functions, we always reuse the same hardware block in order to economize on the utilization of FPGA resources.
+
+In Table \ref{tab:list_func} we observe that the targeted functions can be clustered into four distinct groups. First, there are \texttt{init} functions that set the Keccak state register to zero at the beggining of a SHA-3 mode evaluation. Second, there are \texttt{absorb} functions that compute Keccak permutation rounds to consume the input string in the absorbing stage. Third, there are \texttt{finalize} functions that ????. And finally, there are \texttt{squeeze} functions that compute multiple Keccak permutation rounds to produce the desired output string in the squeeze stage.
+
+\begin{table}[htbp]
+\centering
+\caption{List of SHA-3 related functions targeted for hardware acceleration}
+\label{tab:list_func}
+\begin{tabularx}{\textwidth}{l X}
+\toprule
+\textbf{Sponge Phase} & \textbf{SHA-3 software function} \\
+\midrule
+\textbf{1. Initialization} & \texttt{shake128\_inc\_init()} \newline \texttt{shake256\_inc\_init()} \\
+\addlinespace
+\textbf{2. Absorbing Stage} & \texttt{shake128\_inc\_absorb()} \newline \texttt{shake256\_inc\_absorb()} \\
+\addlinespace
+\textbf{3. Finalization} & \texttt{shake128\_inc\_finalize()} \newline \texttt{shake256\_inc\_finalize()} \\
+\addlinespace
+\textbf{4. Squeezing Stage} & \texttt{shake128\_inc\_squeeze()} \newline \texttt{shake256\_inc\_squeeze()} \\
+\bottomrule
+\end{tabularx}
+\par\vspace{0.01cm}
+{\footnotesize \raggedright Source: the author \par}
+\end{table}
+
+\section{Tools}
+
+\subsection{GHDL Simulator}
+
+\subsection{ASIC Synthesis Tools}
+
+\subsection{LiteX Framework}
+
+\subsection{Direct Memory Access}
+
+In a system on chip architecture, the only way the CPU can read or write data outside its register bank is using STORE and LOAD instructions to interact with the system's memory. Therefore, in order to exchange data with the CPU via the system bus, peripherals must use a portion of the system's memory address space which is accessible to the CPU.
+
+Each memory word in this portion of the system memory corresponds to an internal registers in the peripheral called a memory-mapped register. So the CPU can read and write values to the peripheral's memory-mapped registers by accessing their corresponding positions in the system's memory with LOAD and STORE instructions.
+
+In this monograph, we are particularly interested in mechanisms to perform data transfers between the system memory and our SHA-3 core that must manipulate input and output data streams for strings of indeterminate size.
+
+The input message $M$ is stored during the C code execution to some contiguous region in the system memory. Over multiple clock cycles, each memory word in this regions must be provided to the Keccak core via a memory mapped register in our SHA3 core interface. Similarly, the output string $Z$ which spans multiple words and can have arbitrary size for the SHA-3 SHAKE functions, must be written to some contiguous region in the system memory so that when execution resumes in the CPU, the output can be manipulated as an ordinary string.
+
+There are three main I/O techniques for handling data transfers between peripherals and system memory \cite{bulic}:
+
+\begin{enumerate}[label=(\alph*)]
+    \item \textbf{Programmed I/O (PIO)} is the technique that requires the least specialised hardware. In PIO, the CPU is responsible for the reception and transmission of all data between the peripheral and the system memory. Because the CPU operates at a higher clock frequency than the peripheral, it is often necessary for the CPU to wait in an idle state checking the peripheral's status until a transfer can be completed, this is called pooling or busy-waiting.
+    \item \textbf{Interrupt-Driven I/O} handles the context switch from the peripheral to the CPU via interrupts. The data transfer routine is executed as an interrupt service program and the CPU no longer needs to pool the peripheral's status. There are drawbacks for the peripheral's performance as an interrupt request can be deferred in case another interrupt with a higher priority occurs or a critical process is executing and cannot be interrupted.
+    \item \textbf{Direct Memory Access (DMA)} allows the peripheral to access the main memory without any LOAD or STORE instruction being executed by the CPU. During a DMA transfer, the main memory's address and data buses are driven by a specialised device called a DMA controller. This controller usually contains a FIFO buffer to store the received data temporarily in order to account for the different speeds of the peripheral and the memory.
+\end{enumerate}
+
+It is important to note that FPGA and IP vendors provide proprietary DMA controllers for their computing platforms. For this reason, DMA-based designs tend to be integrated with vendor-specific toolchains and IP \cite{fastvdma}. In our experimental setup, we use a Wishbone DMA controller provided by the LiteX framework.
+
+LiteX provides separate controllers for read and write data transfers. In the SHA-3 core design presented in this monograph, a customized DMA controller was developed that performs both read and write transfers and is connected directly to the SHA-3 core interface as the input and output data streams provide important triggers for the control unit's logic.
+
+\subsection{???? FPGA}
 
 \section{Project Implementation}
-Descrever os resultados do projeto e da implementação do trabalho, com justificativas das decisões tomadas.
+
+The SHA-3 core is the key element of our SoC. The SHA-3 core is designed to operate with input and output strings of indeterminate size. This requires consuming the input string, computing the Keccak-$[r,c]$ sponge function and writing the output string all simultaneously with the use of buffers to interact with the DMA. In this section, we present an overview of the core components of our SHA-3 core design, shown in Figure ???:
+
+\begin{itemize}
+    \item customized DMA controller;
+    \item input and output FIFO buffers;
+    \item padding module;
+    \item Serial Input Parallel Output (SIPO) shift register;
+    \item XORing and mode selection module;
+    \item customized Keccak core;
+    \item control unit;
+    \item and a Parallel Input Serial Output (PISO) shift register.
+\end{itemize}
+
+[ADD FIGURE WITH COMPLETE DESIGN HERE]
 
 \section{Tests and Evaluations}
-Descrever o procedimento da avaliação do trabalho (teste de hardware, teste de software, teste de módulo, teste de integração, teste de validação), de acordo com o tipo do sistema, com o apoio do orientador, se necessário.
+
+\subsection{Area Report and Static Timing Analysis for the SHA-3 Core}
+
+\subsection{LiteX SoC and FPGA Platform}
+
+\subsection{Results}
+
+%%%%%%%%%% SEÇÕES DO TEMPLATE %%%%%%%%%%
+
+% Criei um capítulo extra para falar da construção gate-level do nosso SHA-3 core
+% nesse capítulo, podemos focar no desenvolvimento do código, ferramentas/frameworks utilizados e testes/resultados!!
+
+%\section{Tools used}
+%Durante o desenvolvimento do trabalho, são utilizadas tecnologias e ferramentas adequadas. Essa seção deve apresentar as tecnologias e ferramentas mais relevantes, utilizadas no desenvolvimento.
+%
+%\section{Project Implementation}
+%Descrever os resultados do projeto e da implementação do trabalho, com justificativas das decisões tomadas.
+%
+%\section{Tests and Evaluations}
+%Descrever o procedimento da avaliação do trabalho (teste de hardware, teste de software, teste de módulo, teste de integração, teste de validação), de acordo com o tipo do sistema, com o apoio do orientador, se necessário.
