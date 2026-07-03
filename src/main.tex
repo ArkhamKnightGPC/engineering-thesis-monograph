@@ -384,7 +384,7 @@ On a more personal note, I would also like to thank my parents José and Regina.
 % resumo em português
 \setlength{\absparsep}{18pt} % ajusta o espaçamento dos parágrafos do resumo
 \begin{resumo}[Resumo]
-Assim que o acesso a computadores quânticos práticos estiver disponível, os algoritmos criptográficos assimétricos clássicos se tornarão vulneráveis. A transição para a criptografia pós-quântica é um desafio de engenharia altamente relevante, com o National Institute of Standards and Technology (NIST) trabalhando em direção a padrões para a criptografia pós-quântica e os países da União Europeia planejando fazer a transição de todos os seus sistemas de segurança até 2035. Nesse contexto, a transferência de rotinas de código do programa para arquiteturas de hardware dedicadas é frequentemente necessário para atender aos requisitos de aplicações em tempo real em sistemas embarcados com restrição de recursos. Devido ao grande número de dispositivos inteligentes, arquiteturas de hardware voltadas para primitivas criptográficas, como o Secure Hash Algorithm-3 (SHA-3), surgiram como um compromisso eficaz entre a flexibilidade das implementações em software e a alta vazão de dados das implementações em hardware.
+Assim que o acesso a computadores quânticos práticos estiver disponível, os algoritmos criptográficos assimétricos clássicos se tornarão vulneráveis. A transição para a criptografia pós-quântica é um desafio de engenharia altamente relevante, com o National Institute of Standards and Technology (NIST) trabalhando em direção a padrões para a criptografia pós-quântica e os países da União Europeia planejando fazer a transição de todos os seus sistemas de segurança até 2035. Nesse contexto, a transferência de rotinas de código para arquiteturas de hardware dedicadas é por vezes necessária para atender aos requisitos de aplicações em tempo real em sistemas embarcados com restrição de recursos. Devido ao grande número de dispositivos inteligentes, arquiteturas de hardware voltadas para primitivas criptográficas, como o Secure Hash Algorithm-3 (SHA-3), surgiram como um compromisso eficaz entre a flexibilidade das implementações em software e a alta vazão de dados das implementações em hardware.
 
 As funções de saída estendida do SHA-3 são primitivas importantes no esquema de assinatura digital CROSS e o seu principal gargalo computacional. Nesta monografia, apresentamos o HADES, uma arquitetura de hardware para funções de saída estendida do SHA-3 com estágios de processamento de Entrada/Saída desacoplados, fornecendo uma implementação de código aberto flexível e adequada para explorar diferentes técnicas de otimização do fluxo de dados. Utilizando a ferramenta de síntese de código aberto Yosys e o analisador de temporização estática OpenSTA, avaliamos a área no silício e a frequência máxima de clock alcançável para a arquitetura HADES em comparação com arquiteturas de hardware semelhantes de código aberto para o SHA-3. Também realizamos testes em FPGA na placa de desenvolvimento DE10-Lite da Altera.
 
@@ -506,7 +506,8 @@ HADES achieves \textcolor{red}{completar com principais resultados depois}
 \include{Cap1-Intro}
 
 % Capítulo 2. Aspectos Conceituais (background de criptografia e SHA-3)
-\include{Cap2-Conceitos}
+\include{Cap2-SHA3}
+\include{Cap2-HardwareBackground}
 
 % Capítulo 3. Metodologia do Trabalho
 \include{Cap3-Metodo}
@@ -540,6 +541,10 @@ HADES achieves \textcolor{red}{completar com principais resultados depois}
 % Referências bibliográficas
 % ----------------------------------------------------------
 \bibliography{abntex2-modelo-references}
+
+\begin{apendicesenv}
+\include{APPENDIX-CryptographyBackground}
+\end{apendicesenv}
 
 %---------------------------------------------------------------------
 % INDICE REMISSIVO

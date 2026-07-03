@@ -1,0 +1,257 @@
+\chapter{SHA-3 Standard} \label{cap:sha3Background}
+
+%\begin{itemize}
+%    \item Definir as seções representativas em função do trabalho.
+%    \item Apresentar os conceitos empregados e a revisão da literatura.
+%    \item Citar os trabalhos consultados no texto.
+%\end{itemize}
+
+The SHA-3 standard describes two different types of functions:
+
+\begin{enumerate}[label=(\alph*)]
+    \item \textbf{Cryptographic hash functions}: take a message bit string as input and output a fixed length bit string called the message digest or hash value. The four cryptographic hash functions in the SHA-3 family are SHA3-224, SHA3-256, SHA3-384 and SHA3-512. The numerical suffix indicates the fixed length of the digest.
+    \item \textbf{Expandable-output functions}(XOFs): take a message bit string as input and the output can be extended to any arbitrary length.  An XOF can be used to sample a random bit string or to construct a cryptographic hash function with a non-standard digest length. The two XOFs in the SHA-3 family are SHAKE128 and SHAKE256. The suffixes 128 and 256 indicate a security parameter value used in each function.
+\end{enumerate}
+
+All six SHA-3 functions are designed to satisfy the heuristic properties of cryptographic hash functions (in the following, let $\mathrm{Hash}$ be a cryptographic hash function):
+
+\begin{enumerate}[label=(\alph*)]
+    \item \textbf{Resistance to collision}: finding a pair of messages $m_1,m_2$ with the same hash value $\mathrm{Hash}(m_1)=\mathrm{Hash}(m_2)$ is infeasible.
+    \item \textbf{Resistance to preimage attacks}: given a hash value $v$, it is infeasible to find a message $m$ such that $\mathrm{Hash}(m)=v$.
+    \item \textbf{Resistance to second preimage attacks}: given a message $m_1$ with hash value $v=\mathrm{Hash}(m_1)$, it is infeasible to find a different message $m_2$ such that $\mathrm{Hash}(m_2)=v$.
+\end{enumerate}
+
+Before we can present the construction of the SHA-3 hash functions and XOFs, there are two intermediary constructions that must be covered. All six SHA-3 functions are instantiations of the sponge function Keccak-$[r,c]$, a framework for building an arbitrary size output stream of random bits by iterating a random permutation function. In SHA-3 the permutation functions used are permutations from the Keccak-$f$ family, a specialized subset of the Keccak-$p$ family \cite{sha3}.
+
+\section{Keccak-$p$ Permutations}
+
+A Keccak-$p$ permutation is specified by two parameters: the number of bits $b$ of the state bit string being permuted (called the width), and the number of iterations $n_r$ in the permutation (called rounds).
+
+A Keccak-$p$ permutation with width $b$ and $n_r$ rounds is denoted by Keccak-$p[b, n_r]$.
+
+The round function $Rnd$ in a Keccak-$p$ permutation consists of 5 transformations (called step mappings) denoted by $\theta$, $\rho$, $\pi$, $\chi$ and $\iota$. The input and output states of a Keccak-$p$ permutation are represented as bit strings of length $b$, but, for convenience, the input and output states of each round and its step mappings are represented as a $5 \times 5 \times w$ array of bits where $w = \frac{b}{25}$ is called the lane size.
+
+There are two good reasons to use the array of bits representation \cite{keccak_hw}. First, this notation simplifies the definition of the operations in each step mapping, because we will be operating on the dimensions of the array of bits $A$. Second, this simplifies the gate-level computations in each step mapping. From a practical point of view, the array of bits representation also makes it easier to store and manipulate the Keccak state in digital systems, for example when $w = \frac{b}{25} = \frac{200}{25} = 8$ each lane of $A$ fits into one byte, and in the standard SHA-3 configuration with $w = \frac{b}{25} = \frac{1600}{25} = 64$ each lane of $A$ fits into one word of a 64-bit processor.
+
+The SHA-3 specification \cite{sha3} also defines $\ell = \log_2 w$ the binary logarithm of the lane size. Cryptographic algorithms, including CROSS \cite{cross_specs}, implement Keccak permutations with a fixed number of rounds $n_r = 12 + 2\ell$. In this case, the notation Keccak-$f[b]$ is used to denote the Keccak-$p[b, n_r = 12 + 2\ell]$ permutation introducing the Keccak-$f$ family of permutations as a specialization of the Keccak-$p$ family.
+
+Let $A$ denote the $5 \times 5 \times w$ array of bits representation of the state bit string $S$. To compute a Keccak-$p$ permutation, we need to define and efficiently compute a mapping $f: S \mapsto A$ and its inverse $f^{-1}: A \mapsto S$.
+
+\begin{figure}[h!]
+    \centering
+    \caption{The $x,y,z$ coordinates in the array of bits representation of the state string $S$}
+    \includegraphics[width=.5\textwidth]{images/keccak_coords.png}
+    \label{fig:keccak_coords}
+    \par\vspace{0.01cm}
+    {\footnotesize \raggedright Source: \cite{sha3}\par}
+\end{figure}
+
+To compute mapping $f$, we set $A[x,y,z] = S[w(5y+x)+z]$ for all triples $(x,y,z)$ with $0 \leq x, y < 5$ and $0 \leq z < w$.
+
+\begin{algorithm}[H]
+    \caption{Mapping $f$ from state string $S$ to state array $A$}
+    \textbf{Input}: state bit string $S$ \\
+    \textbf{Output}: state array $A$ \\
+
+    \For{$(x, y, z)$ such that $0 \le x < 5$, $0 \le y < 5$, and $0 \le z < w$}{
+    $A[x, y, z] \leftarrow S[w(5y + x) + z]$\;
+    }
+
+    \textbf{return} $A$\;
+\end{algorithm}
+
+Let $Lane: [0, 4] \times [0, 4] \to \{0,1\}^w$ be a function satisfying
+\[Lane(i,j) = A[i,j,0] \parallel ... \parallel A[i,j,w-1]\]
+where $\parallel$ denotes the string concatenation operation.
+
+Let $Plane:[0,4] \to \{0,1\}^(5w)$ be a function satisfying
+\[Plane(j) = Lane(0,j) \parallel ... \parallel Lane(4,j). \]
+
+Now, we can compute the mapping $f^{-1}$ using the lanes and planes of $A$,
+\[S = Plane(0) \parallel ... \parallel Plane(4).\]
+
+\begin{algorithm}[H]
+    \caption{Inverse mapping $f^{-1}$ from state array $A$ to state string $S$}
+    \textbf{Input}: state array $A$ \\
+    \textbf{Output}: state bit string $S$ \\
+
+    \For{$j \leftarrow 0$ \KwTo $4$}{
+        \For {$i \leftarrow 0$ \KwTo $4$}{
+            $Lane(i, j) \leftarrow A[i, j, 0] \parallel A[i, j, 1] \parallel \dots \parallel A[i, j, w-1]$\;
+        }
+    $Plane(j) \leftarrow Lane(0, j) \parallel Lane(1, j) \parallel Lane(2, j) \parallel Lane(3, j) \parallel Lane(4, j)$\;
+    }
+
+    $S \leftarrow Plane(0) \parallel Plane(1) \parallel Plane(2) \parallel Plane(3) \parallel Plane(4)$ \;
+
+    \textbf{return} $S$\;
+\end{algorithm}
+
+We define the round function, for a given state array $A$ and a round index $i_r$, by composition of the step mappings $Rnd = \iota \circ \chi \circ \pi \circ \rho \circ \theta$. Like the round function, each of the five step mapping ($\theta$, $\rho$, $\pi$, $\chi$ and $\iota$) takes the array of bits $A$ representation of the state as input and returns an updated array of bits $A^\prime$ as output.
+
+To simplify the notation here, we set $A[i,j] = Lane(i,j)$ and set intermediate array variables $B[x, y]$, $C[x]$ and $D[x]$. As for the logical operators used,  $\oplus$ denotes the bitwise exclusive or, and ROT$(W,r)$ denotes the bitwise cyclic shift operation, moving the bit at position $i$ into position $i + r \pmod{w}$. The constants $r[x,y]$ and $RC[i_r]$ are implemented as hardcoded values and are presented here in Figure \ref{fig:cte}.
+
+\begin{algorithm}[H]
+    \caption{Round function $Rnd(A, i_r)$}
+    \textbf{Input}: state array $A$, round index $i_r$ \\
+    \textbf{Output}: updated state array $A^\prime$ \\
+
+    $\triangleright$ $\theta$ step \\
+    \For{$x \leftarrow 0$ \KwTo $4$}{
+        $C[x] \leftarrow A[x, 0] \oplus A[x, 1] \oplus A[x, 2] \oplus A[x, 3] \oplus A[x, 4]$\;
+    }
+    \For{$x \leftarrow 0$ \KwTo $4$}{
+        $D[x] \leftarrow C[(x - 1) \bmod 5] \oplus \text{ROT}(C[(x + 1) \bmod 5], 1)$\;
+    }
+    \For{$(x, y)$ in $(0 \dots 4, 0 \dots 4)$}{
+        $A[x, y] \leftarrow A[x, y] \oplus D[x]$\;
+    }
+
+    $\triangleright$ $\rho$ and $\pi$ steps \\
+    \For{$(x, y)$ in $(0 \dots 4, 0 \dots 4)$}{
+        $B[y, (2x + 3y) \bmod 5] \leftarrow \text{ROT}(A[x, y], r[x, y])$\;
+    }
+
+    $\triangleright$ $\chi$ step \\
+    \For{$(x, y)$ in $(0 \dots 4, 0 \dots 4)$}{
+        $A[x, y] \leftarrow B[x, y] \oplus ((\text{NOT } B[(x+1) \bmod 5, y]) \text{ AND } B[(x+2) \bmod 5, y])$\;
+    }
+
+    $\triangleright$ $\iota$ step \\
+    $A[0, 0] \leftarrow A[0, 0] \oplus RC[i_r]$. \\
+
+    \textbf{return} $A^\prime \leftarrow A$\;
+\end{algorithm}
+
+\begin{figure}[h!]
+    \centering
+    \caption{Hardcoded constant values for the Keccak Round function}
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=.9\textwidth]{images/r_cte.png}
+        \caption{Cyclic shift offset constant $r[x,y]$}
+    \end{subfigure}
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=.9\textwidth]{images/RC_cte.png}
+        \caption{Round constants $RC[i_r]$}
+    \end{subfigure}
+    \label{fig:cte}
+    \par\vspace{0.01cm}
+    {\footnotesize \raggedright Source: \cite{keccak_hw} \par}
+\end{figure}
+
+It is important to highlight that while some elements in the algorithmic formulation of the round function $Rnd$ can seem arbitrary, they are result of a long iterative design process \cite{making_keccak}.
+
+Now, we can formulate the Keccak-$p[b, n_r]$ algorithm.
+
+\begin{algorithm}[H]
+    \caption{Keccak-$p[b, n_r]$}
+    \textbf{Input}: state string $S$ \\
+    \textbf{Output}: permuted state string $S'$ \\
+
+    $A \gets f(S)$\;
+    \For{$i \leftarrow 1$ \KwTo $n_r$}{
+        $i_r \gets n_r - i$\;
+        $A \gets Rnd(A, i_r)$\;
+    }
+    $S' \gets f^{-1}(A)$\;
+    \textbf{return} $S'$\;
+\end{algorithm}
+
+\section{Keccak$[r,c]$ Sponge Function}
+
+A Keccak$[r,c]$ sponge function is specified by two parameters: the number of input bits $r$ processed per invocation of the Keccak-$f[b]$ permutation (called the bitrate) and the capacity $c$ that represents the security level of the construction. The width $b$ of the state bit string $S$ satisfies $b = r+c$. We call the least significant $r$ bits of the state the outer part, and the most significant $c$ bits the inner part \cite{making_keccak}. Higher values of the capacity $c$ contribute to a higher security level and higher values of the bitrate $r$ contribute to a smaller runtime \cite{sha3_hw1}.
+
+\begin{figure}[h!]
+    \centering
+    \caption{The sponge function construction}
+    \includegraphics[width=.9\textwidth]{images/sponge.png}
+    \label{fig:sponge}
+    \par\vspace{0.01cm}
+    {\footnotesize \raggedright Source: \cite{inside_keccak} \par}
+\end{figure}
+
+Figure \ref{fig:sponge} shows the structure of a Keccak$[r,c]$ execution. Note that the input string $M$ is padded so that it's length becomes a multiple of the bit-rate $r$. All functions in the Keccak family used the same padding rule, called $\mathrm{pad}10*1$ or multi-rate padding \cite{sha3}. This rule generates a padding with a single 1 bit, followed by a (possibly empty) string of $n$ 0 bits, followed by a 1 bit. The number of zero bits $n$ is the smallest natural number satisfying $|\mathrm{pad}(M)| \equiv 0 \pmod{r}$. Observe that the $\mathrm{pad}10*1$ rule always adds at least two bits to the input string.
+
+Observe in Figure \ref{fig:sponge}, that the bits in the inner part never interact with the input string $M$ and are not used to produce the output string $Z$. The construction of Keccak$[r,c]$ is compared to a sponge because first input bits are absorbed into the internal state of the function, and than output bits are squeezed out of the state. There is no relation between the size of the input string $M$ and the size of the output string $Z$ (and consequently, the number of Keccak-$f$ permutation blocks in the absorbing and squeezing stages). Note that for any fixed size input string $M$, a Keccak$[r,c]$ sponge function can produce an arbitrarily long output string $Z$.
+
+Observe that all $b$ bits in the sponge's internal state are initialized to zero. Keccak$[r,c]$ takes an input bit string $M$ that is padded with a padding rule pad$[r]$ and cut into blocks of $r$ bits. Then, the sponge construction proceeds iteratively in two phases:
+
+\begin{enumerate}[label=(\alph*)]
+    \item \textbf{Absorbing phase}: each r-bit input block is XORed with the outer part of the internal state $S$ and fed into a Keccak-$f$ permutation blocks. After all input blocks are processed, the squeezing phase starts.
+    \item \textbf{Squeezing phase}: the output is constructed by concatenating the r-bit outer part of the state over multiple Keccak-$f$ permutation blocks. Note that the output can be truncated if the desired size for $Z$ is not a multiple of $r$.
+\end{enumerate}
+
+Remember that the Keccak-$f[b]$ permutation blocks in the algorithm correspond to Keccak-$p[b, n_r = 12 + 2\log_2 \left(\frac{b}{25}\right)]$. The Keccak-$f$ notation is adopted for its convenience.
+
+\begin{algorithm}[H]
+    \caption{Keccak$[r, c]$ sponge function}
+    \textbf{Input}: input string $M$, bitrate $r$, capacity $c$ \\
+    \textbf{Output}: bit string $Z$ \\
+
+    $\triangleright$ padding rule \\
+    $P \leftarrow  \mathrm{pad}10*1(M)$\;
+
+    $\triangleright$ state initialization \\
+    $S \leftarrow 00 \dots 0$\;
+
+    $\triangleright$ absorbing phase \\
+    \For{block $P_i$ in $P$}{
+        $S[0,r-1] \leftarrow S[0,r-1] \oplus P_i$\;
+        $S \leftarrow \text{Keccak-}f[r + c](S)$\;
+    }
+
+    $\triangleright$ squeezing phase \\
+    $Z \leftarrow$ empty string\;
+    \While{output is requested}{
+        $Z \leftarrow Z \parallel S[0,r-1]$\;
+        $S \leftarrow \text{Keccak-}f[r + c](S)$\;
+    }
+
+    \textbf{return} $Z$\;
+\end{algorithm}
+
+
+\section{Construction of SHA-3 Hash Functions and XOFs}
+
+Now that we have constructed the Keccak$[r,c]$ sponge function and the underlying Keccak-$f[b]$ permutation algorithm, we can specify the construction of the SHA-3 hash functions (SHA3-224, SHA3-256, SHA3-384, SHA3-512) and XOFs (SHAKE128, SHAKE256).
+
+In table \ref{tab:sha3_par}, we can see the $r,c$ parameters for each Keccak$[r,c]$ instance in the SHA-3 family of functions.
+
+We note that in all six SHA-3 functions, a small suffix string is usually concatenated at the end of the input string $M$. This suffix is used for domain separation \cite{making_keccak}, that is to distinguish the inputs for the two classes of functions, so that applications using each class have unrelated outputs. Note that this suffix is added before applying the padding rule $\mathrm{pad}10*1$. The exact value of this domain separation suffix depends on the application implementing SHA-3.
+
+%The SHA-3 specification \cite{sha3} suggests, in the four hash functions (SHA3-224, SHA3-256, SHA3-384, SHA3-512), the addition of a two bit suffix $01$  added and in two XOFs (SHAKE128, SHAKE256) the addition of a four bit suffix $1111$ to the input string. In applications where multiple customized sampling or hash functions are implemented using SHA-3 modes, different rules are used so that the suffixes allow differentiation between these different usages.
+
+In the CROSS specification \cite{cross_specs}, the SHA-3 XOFs (SHAKE128 and SHAKE256) are used to implement different Cryptographically Secure Pseudorandom Number Generators (CSPRNG) and cryptographic hashes. To differentiate between the different functions implemented with SHA-3, CROSS adds a 16-bit suffix to the input string where the most significant bit represents the type of function (0 for CSPRNGs and 1 for hashes) and the remaining 15 bits allow for further differentiation based on the exact domain and images sets for each function.
+
+Observe that $b = 1600$ for all the functions, so Keccak-$f[1600]$ is the permutation used for all SHA-3 security primitives.
+
+\begin{table}[h!]
+    \centering
+    \caption{Keccak$[r,c]$ parameters for the SHA-3 functions}
+    \renewcommand{\arraystretch}{1.3}
+    \setlength{\tabcolsep}{10pt}
+    \rowcolors{2}{gray!5}{white}
+    \resizebox{0.99\textwidth}{!}{
+    \begin{tabular}{|c|c|c|c|c|}
+        \hline
+        SHA-3 function & bitrate $r$ & capacity $c$ & width $b = r+c$ & output size \\
+        \hline
+        SHA-224 & 1152 & 448 & 1600 & 224 \\
+        \hline
+        SHA-256 & 1088 & 512 & 1600 & 256 \\
+        \hline
+        SHA-384 & 832 & 768 & 1600 & 384 \\
+        \hline
+        SHA-512 & 576 & 1024 & 1600 & 512 \\
+        \hline
+        SHAKE128 & 1344 & 256 & 1600 & unlimited \\
+        \hline
+        SHAKE256 & 1088 & 512 & 1600 & unlimited \\
+        \hline
+    \end{tabular}
+    \label{tab:sha3_par}}
+    \par\vspace{0.1cm}
+    {\footnotesize \raggedright Source: the author\par}
+\end{table}

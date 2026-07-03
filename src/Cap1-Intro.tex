@@ -275,9 +275,9 @@ Co-processors represent a compromise between the loosely-coupled and tightly-cou
 
 \subsection{PQC Primitives}
 
-The fundamental building blocks of PQC algorithms, where bottlenecks common to different algorithms are typically found, are called PQC primitives. We can distinguish between two types of primitives: security primitives, which include hash functions and random sampling (SHA-3 functions), and computational primitives, which include specialized mathematical operations from different algorithm families.
+The fundamental building blocks of PQC algorithms, where bottlenecks common to different algorithms are typically found, are called PQC primitives. We can distinguish between two types of primitives: security primitives, which include hash and random sampling functions, and computational primitives, which include specialized mathematical operations from different algorithm families.
 
-The SHA-3 (Secure Hash Algorithm-3) NIST standard \cite{sha3} defines a family of four cryptographic hash functions (SHA3-224, SHA3-256, SHA3-384 and SHA3-512) and two extendable-output functions (XOFs) used for sampling random numbers (SHAKE128 and SHAKE256). All of these functions are based on Keccak permutations, a family of mathematical permutations designed to allow for efficient hardware implementations.
+The Secure Hash Algorithm-3 (SHA-3) NIST standard \cite{sha3} defines a family of four cryptographic hash functions (SHA3-224, SHA3-256, SHA3-384 and SHA3-512) and two extendable-output functions (XOFs) used for sampling random numbers (SHAKE128 and SHAKE256). All of these functions are based on Keccak permutations, a family of mathematical permutations designed to allow for efficient hardware implementations.
 
 \section{C-code Profiling}
 
@@ -303,7 +303,7 @@ According to Amdahl's law the overall performance improvement gained by our hard
 
 The profiling data presented in Figures \ref{fig:cross_rsdp_profiling} and \ref{fig:cross_rsdpg_profiling} was collected using Linux's \texttt{perf} profiling tool on the reference benchmark for CROSS. The benchmark for CROSS supports the different parameter sets and optimization corners defined in its specification. For this analysis, we focused on the balanced configuration for each NIST security level. The data represents self-overhead, isolating the clock cycles spent within the code specific to each function and not inside its function calls.
 
-We observe for both the R-SDP and R-SDP(G) variants that, for CROSS, SHA-3 functions represent the algorithm's main bottleneck which provides strong motivation for integrating a SHA-3 hardware accelerator on applications using CROSS.
+We observe for both the R-SDP and R-SDP(G) variants that, for CROSS, Keccak code routines from SHA-3 functions represent the algorithm's main bottleneck which provides strong motivation for a SHA-3 hardware accelerator on applications using CROSS.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Objectives}
@@ -315,18 +315,21 @@ We observe for both the R-SDP and R-SDP(G) variants that, for CROSS, SHA-3 funct
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%
 
-There are two primary objectives in this work:
+The primary goal of this monograph is \textbf{to design, implement, and evaluate HADES, a dedicated digital hardware architecture for SHA-3 extendable-output functions with decoupled I/O stages}. These functions are important security primitives for post-quantum cryptography schemes and are the main computational bottleneck of the CROSS digital signature scheme.
+
+The project is divided into the following specific objectives:
 
 \begin{enumerate}[label=(\alph*)]
-    \item First, to design and implement a hardware accelerator for CROSS digital signature algorithm targeting the SHAKE128 and SHAKE256 functions in the SHA-3 family of cryptographic primitives used in the algorithm.
-    \item Second, to integrate the proposed accelerator in a LiteX-based SoC environment with LiteX's native Wishbone DMA controllers and modify the CROSS reference implementation for the customized SoC to study the accelerator's impact on the algorithm's various performance metrics.
+    \item Develop the \textbf{baseline HADES} architecture with a clear division into three stages: an input processing stage, a Keccak permutation stage and an output processing stage. The baseline HADES architecture processes one Keccak round per clock cycle.
+    \item Develop the \textbf{pipelined-HADES} variant that splits each Keccak round in two with a pipeline register. As a result, one Keccak round is performed every two clock cycles to increase the maximum achievable clock frequency at the cost of a larger resource utilization.
+    \item Develop the \textbf{unrolled-HADES} variant that processes two Keccak rounds per clock cycle to maximize data throughput at the cost of a smaller clock frequency and larger resource utilization.
+    \item Develop the \textbf{folded-HADES} variant that processes only a subset of the 1600 state bits per cycle to minimize resource utilization and increase the maximum achievable clock frequency at the cost of a smaller data throughput.
+    \item Validate the functionality of the developed architectures through testbench simulations comparing the generated output against C reference code.
+    \item Synthesize the designs using the Yosys open-source suite and perform static timing analysis with OpenSTA to evaluate and compare silicon area and maximum clock frequency against existing open-source SHA-3 hardware architectures.
+    \item Perform tests on the DE10-Lite FPGA development board to validate the designs on a physical platform.
 \end{enumerate}
 
-This project seeks to develop a flexible, loosely-coupled hardware accelerator for SHAKE128 and SHAKE256, integrated into a RISC-V SoC (System-on-Chip) using the LiteX open-source framework, ensuring full compatibility with the NIST second round submission of the CROSS digital signature schemes and it's C reference implementation
-
-Prior works have demonstrated the value of SHA-3 hardware acceleration. However, there is an important communication overhead to be considered when loosely-coupled SHA-3 accelerators are integrated into a specific algorithm. First, because SHA-3 inputs and outputs transmitted via the system bus have arbitrarily large sizes and second, because they are processed in parallel to the accelerator's datapath computations. Managing these data transfers via the CPU can limit the end-to-end performance of the accelerator, a natural solution to this problem is the use of DMA transfers. However, FPGA and IP vendors often provide proprietary DMA controllers integrated with vendor-specific toolchains and IP for their computing platforms \cite{fastvdma}. The main distinction of this work is the implementation and validation of a LiteX-based loosely-coupled SHA-3 hardware accelerator.
-
-Observe that the performance of our DMA-based memory-mapped SHA-3 accelerator is evaluated not only in one-shot calculations but also in the context of a larger algorithm. The CROSS digital signature scheme is particularly interesting because it represents a real use case that makes intensive use of SHAKE128 and SHAKE256 that can be handled by the accelerator.
+The decoupled three stage structure of HADES means that the I/O processing stages will not need any modifications during development of the HADES variants, only the Keccak permutation stage is modified and the decoupling buffers between the stages need to be rescaled.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Related Works}
@@ -337,20 +340,7 @@ Observe that the performance of our DMA-based memory-mapped SHA-3 accelerator is
 %    \item Por que o trabalho é importante?
 %\end{itemize}
 
-Figure \ref{fig:trend} shows that the number of publications on hardware implementations for PQC has increased substantially during the NIST standardization process. This shows the rising interest in the field of cryptographic hardware, a trend likely to continue as the transition to PQC advances.
 
-\begin{figure}[h!]
-    \centering
-    \caption{Number of publications on PQC hardware implementations (2015-2025)}
-    \includegraphics[width=.9\textwidth]{images/cryptohw_papers.png}
-    \label{fig:trend}
-    \par\vspace{0.01cm}
-    {\footnotesize \raggedright Source: \cite{dolmeta_thesis}\par}
-\end{figure}
-
-We note that there are important publications with purely hardware-based and tightly-coupled accelerators for CROSS on FPGA. The reference hardware implementation cited in the CROSS specification \cite{cross_fpga} is a purely hardware-based constant time implementation that covers the \texttt{KeyGen}, \texttt{Sign} and \texttt{Verify} functions with support for all security levels and parameter sets and full compatibility with the C reference implementation in the NIST submission.
-
-However, because in this work we focus on loosely-coupled accelerators for SHA-3 primitives, we use this section specifically to present previous works of the same nature.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Organisation}
@@ -363,10 +353,14 @@ In this monograph, we document the development of a dedicated loosely-coupled ha
 
 The rest of this document is organized as follows:
 
+\textcolor{red}{vamos deixar para escrever esses resumos de capítulo quando a monografia estiver terminada}
+
 \begin{enumerate}[label=(\alph*)]
-    \item Chapter 2 presents the essential preliminary concepts explored during the bibliographical study phase of the project. The goal of this chapter is to develop a good understanding of the CROSS digital signature scheme and the underlying SHA-3 security primitives to be implemented in hardware used as reference for the testbenches designed in this project.
-    \item Chapter 3 presents the methodology used during the development of the project. The project's development process is presented as a list of linear, independent phases following Royce's waterfall methodology. We also present a timeline used for the execution of the project.
-    \item Chapter 4 presents functional and non-functional requirements established to guide the implementation phase of the project.
-    \item Chapter 5 documents the implementation phase of the project. We present the technology and tools, both in terms of software and hardware, used during the project's development. We detail the organization of the project's code repository and design decisions made during implementation. Finally, we present our experimental setup and the performance metrics obtained on FPGA.
-    \item chapter 6 \textcolor{red}{write about conclusions in the future}
+    \item Chapter \ref{cap:sha3Background}
+    \item Chapter \ref{cap:hardwareBackground}
+    \item Chapter \ref{cap:metodo} presents the methodology used during the development of the project. The project's development process is presented as a list of linear, independent phases following Royce's waterfall methodology. We also present a timeline used for the execution of the project.
+    \item Chapter \ref{cap:especificacao} presents functional and non-functional requirements established to guide the implementation phase of the project.
+    \item Chapter \ref{cap:desenvolvimento}
+    \item Chapter \ref{cap:consideracoes}
+    \item Appendix \ref{cap:cryptographyBackground}
 \end{enumerate}

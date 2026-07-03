@@ -8,11 +8,13 @@ In this chapter, we provide a listing of system requirements for the project.
 
 \begin{enumerate}[label=FR\arabic*:]
 
-\item The hardware accelerator must implement the SHAKE128 and SHAKE256 extendable output functions, which are used in the CROSS reference implementations.
+\item The HADES hardware arquiteture and its variants must implement the SHAKE128 and SHAKE256 extendable output functions, which are used in the CROSS reference implementations.
 
-\item The hardware accelerator must implement a standard memory-mapped interface that allows the CPU to send input data to the accelerator and receive the resulting output.
+\item The HADES hardware arquitecture and its variants must follow a three-stage structure with an input processing stage, a keccak permutation stage and an output processing stage. To conciliate adjacent stages with different data throughputs, a decoupling buffer can be added between two stages if necessary.
 
-\item The hardware accelerator operation mode (SHAKE128 or SHAKE256) must be configurable by the CPU via the application code.
+\item The operation mode (SHAKE128 or SHAKE256) for the HADES architecture and its variants must be configurable by input signals.
+
+\item The correctness of the HADES architecture and its variants must be verified by testbench simulations comparing the HADES output with C reference code.
 
 \end{enumerate}
 
@@ -20,8 +22,8 @@ In this chapter, we provide a listing of system requirements for the project.
 
 \begin{enumerate}[label=NFR\arabic*:]
 
-\item During FPGA testing, the hardware accelerator must be synthesizable on a target device with the Xilinx Artix-7 architecture (important to get publishable metrics).
+\item For ASIC synthesis, the hardware accelerator must be synthesizable on the Yosys open-source synthesis tool.
 
-\item The hardware accelerator must use a loosely-coupled architecture in order to maintain flexibility and allow integration with different system configurations.
+\item For FPGA synthesis, the hardware accelerator must be synthesizable on the target DE10-Lite device.
 
 \end{enumerate}
