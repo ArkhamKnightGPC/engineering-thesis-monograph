@@ -303,7 +303,7 @@ According to Amdahl's law the overall performance improvement gained by our hard
 
 The profiling data presented in Figures \ref{fig:cross_rsdp_profiling} and \ref{fig:cross_rsdpg_profiling} was collected using Linux's \texttt{perf} profiling tool on the reference benchmark for CROSS. The benchmark for CROSS supports the different parameter sets and optimization corners defined in its specification. For this analysis, we focused on the balanced configuration for each NIST security level. The data represents self-overhead, isolating the clock cycles spent within the code specific to each function and not inside its function calls.
 
-We observe for both the R-SDP and R-SDP(G) variants that, for CROSS, Keccak code routines from SHA-3 functions represent the algorithm's main bottleneck which provides strong motivation for a SHA-3 hardware accelerator on applications using CROSS.
+We observe for both variants of CROSS, R-SDP and R-SDP(G), Keccak code routines from SHA-3 functions represent the algorithm's main bottleneck which provides strong motivation for a SHA-3 hardware accelerator on applications using CROSS. A detailed presentation of the CROSS signature scheme can be found in Appendix \ref{cap:cryptographyBackground}.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Objectives}
@@ -321,11 +321,10 @@ The project is divided into the following specific objectives:
 
 \begin{enumerate}[label=(\alph*)]
     \item Develop the \textbf{baseline HADES} architecture with a clear division into three stages: an input processing stage, a Keccak permutation stage and an output processing stage. The baseline HADES architecture processes one Keccak round per clock cycle.
-    \item Develop the \textbf{pipelined-HADES} variant that splits each Keccak round in two with a pipeline register. As a result, one Keccak round is performed every two clock cycles to increase the maximum achievable clock frequency at the cost of a larger resource utilization.
-    \item Develop the \textbf{unrolled-HADES} variant that processes two Keccak rounds per clock cycle to maximize data throughput at the cost of a smaller clock frequency and larger resource utilization.
-    \item Develop the \textbf{folded-HADES} variant that processes only a subset of the 1600 state bits per cycle to minimize resource utilization and increase the maximum achievable clock frequency at the cost of a smaller data throughput.
-    \item Validate the functionality of the developed architectures through testbench simulations comparing the generated output against C reference code.
-    \item Synthesize the designs using the Yosys open-source suite and perform static timing analysis with OpenSTA to evaluate and compare silicon area and maximum clock frequency against existing open-source SHA-3 hardware architectures.
+    \item Develop \textbf{pipelined-HADES} variants that split each Keccak round in two with a pipeline register. As a result, each Keccak round function computation takes two clock cycles in this variant. This breaks the architecture's critical path and increases the maximum achievable clock frequency at the cost of a larger resource utilization.
+    \item Develop \textbf{unrolled-HADES} variants that process multiple Keccak rounds per clock cycle to maximize data throughput at the cost of a smaller clock frequency and larger resource utilization.
+    \item Validate the functionality of the HADES architecture and its variants through testbench simulations comparing the generated output against C reference code.
+    \item Synthesize the designs using the Yosys open-source suite and perform static timing analysis with OpenSTA to evaluate and compare silicon area, maximum achievable clock frequency and maximum data throughput against existing open-source SHA-3 hardware architectures.
     \item Perform tests on the DE10-Lite FPGA development board to validate the designs on a physical platform.
 \end{enumerate}
 
@@ -340,7 +339,7 @@ The decoupled three stage structure of HADES means that the I/O processing stage
 %    \item Por que o trabalho é importante?
 %\end{itemize}
 
-
+\textcolor{red}{revisão bibliogŕafica TO COME...}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Organisation}
@@ -349,9 +348,7 @@ The decoupled three stage structure of HADES means that the I/O processing stage
 %Lembre-se de colocar rótulos nos capítulos e seções (com label{} ) e depois utilizar o ref{}
 %Por exemplo, o Capítulo \ref{cap:conceitos} apresenta conceitos....
 
-In this monograph, we document the development of a dedicated loosely-coupled hardware implementation of the SHA3 SHAKE XOFs for code-based digital signature scheme CROSS.
-
-The rest of this document is organized as follows:
+In this monograph, we document the development of a dedicated digital hardware architecture implementation for the SHA-3 extendable-output functions for code-based digital signature scheme CROSS. The following chapters are organized as follows:
 
 \textcolor{red}{vamos deixar para escrever esses resumos de capítulo quando a monografia estiver terminada}
 
@@ -362,5 +359,5 @@ The rest of this document is organized as follows:
     \item Chapter \ref{cap:especificacao} presents functional and non-functional requirements established to guide the implementation phase of the project.
     \item Chapter \ref{cap:desenvolvimento}
     \item Chapter \ref{cap:consideracoes}
-    \item Appendix \ref{cap:cryptographyBackground}
+    \item Appendix \ref{cap:cryptographyBackground} presents an overview of different cryptography concepts and gradually constructs a simplified version of the CROSS digital signature scheme.
 \end{enumerate}
