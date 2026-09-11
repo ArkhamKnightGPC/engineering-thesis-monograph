@@ -359,7 +359,7 @@
 \begin{agradecimentos}
 I have nothing but gratitude for everyone that has touched my life during my school years.
 
-I would like to thank Professors Bruno ALBERTINI and Thales PAIVA for their supervision and attention during this project. I am very grateful for the opportunity to work on this project during my final year at Poli. I would like to thank Professors Victor HAYASHI, Antônio NETO, Magno SILVA, Edson MIDORIKAWA and Jorge KINOSHITA for their teaching and help defining my career plan. I would also like to thank my colleagues and friends for making my years at Poli such a fulfulling experience: Guilherme FRANCISCO, Paulo DINIZ, Carlos THIERSCH, Eduardo THOMAZ, Gabriel KENJI, Lucas CUPERTINO, Agatha FREITAS, Leonardo KIMURA, Gabriel ZOCAL, Felipe RODRIGUES, Ygor ACÁCIO and Henrique GREGORY. Finally, I would like to thank the university's international relations office CRInt for the opportunity of participating in a double degree program with Ecole polytechnique.
+I would like to thank Professors Bruno ALBERTINI and Thales PAIVA for their supervision and attention during this project. I am very grateful for the opportunity to work on this project during my final year at Poli. I would like to thank Professors Victor HAYASHI, Antônio NETO, Magno SILVA, Edson MIDORIKAWA and Jorge KINOSHITA for their teaching and help in defining my career plan. I would also like to thank my colleagues and friends for making my years at Poli such a fulfulling experience: Guilherme FRANCISCO, Paulo DINIZ, Carlos THIERSCH, Eduardo THOMAZ, Gabriel KENJI, Lucas CUPERTINO, Agatha FREITAS, Leonardo KIMURA, Pedro MENDES, Matheus TAVARES, Gabriel ZOCAL, Felipe RODRIGUES, Ygor ACÁCIO and Henrique GREGORY. Finally, I would like to thank the university's international relations office CRInt for the opportunity of participating in a double degree program with Ecole polytechnique.
 
 On a more personal note, I would also like to thank my parents José and Regina. Nothing in my life would be possible without them.
 
@@ -383,17 +383,16 @@ On a more personal note, I would also like to thank my parents José and Regina.
 
 % resumo em português
 \setlength{\absparsep}{18pt} % ajusta o espaçamento dos parágrafos do resumo
+%O resumo deve ressaltar o  objetivo, o método, os resultados e as conclusões do documento.  Deve ser escrito em parágrafo única, e tipicamente é menor do que uma página.(\ldots) As palavras-chave devem figurar logo abaixo do resumo, antecedidas da expressão Palavras-chave:, separadas entre si por ponto e finalizadas também por ponto.
 \begin{resumo}[Resumo]
 Assim que o acesso a computadores quânticos práticos estiver disponível, os algoritmos criptográficos assimétricos clássicos se tornarão vulneráveis. A transição para a criptografia pós-quântica é um desafio de engenharia altamente relevante, com o National Institute of Standards and Technology (NIST) trabalhando em direção a padrões para a criptografia pós-quântica e os países da União Europeia planejando fazer a transição de todos os seus sistemas de segurança até 2035. Nesse contexto, a transferência de rotinas de código para arquiteturas de hardware dedicadas é por vezes necessária para atender aos requisitos de aplicações em tempo real em sistemas embarcados com restrição de recursos. Devido ao grande número de dispositivos inteligentes, arquiteturas de hardware voltadas para primitivas criptográficas, como o Secure Hash Algorithm-3 (SHA-3), surgiram como um compromisso eficaz entre a flexibilidade das implementações em software e a alta vazão de dados das implementações em hardware.
 
-As funções de saída estendida do SHA-3 são primitivas importantes no esquema de assinatura digital CROSS e o seu principal gargalo computacional. Nesta monografia, apresentamos o HADES, uma arquitetura de hardware para funções de saída estendida do SHA-3 com estágios de processamento de Entrada/Saída desacoplados, fornecendo uma implementação de código aberto flexível e adequada para explorar diferentes técnicas de otimização do fluxo de dados. Utilizando a ferramenta de síntese de código aberto Yosys e o analisador de temporização estática OpenSTA, avaliamos a área no silício e a frequência máxima de clock alcançável para a arquitetura HADES em comparação com arquiteturas de hardware semelhantes de código aberto para o SHA-3. Também realizamos testes em FPGA na placa de desenvolvimento DE10-Lite da Altera.
+As funções de saída extensível do SHA-3 são primitivas importantes no esquema de assinatura digital CROSS e o seu principal gargalo computacional. Nesta monografia, apresentamos o HADES, uma arquitetura dedicada de hardware digital para funções de saída extensível do SHA-3 com estágios de processamento de Entrada/Saída desacoplados.\textcolor{red}{completar depois}
 
-A arquitetura HADES alcança \textcolor{red}{completar com principais resultados depois}
-%O resumo deve ressaltar o  objetivo, o método, os resultados e as conclusões do documento.  Deve ser escrito em parágrafo única, e tipicamente é menor do que uma página.(\ldots) As palavras-chave devem figurar logo abaixo do resumo, antecedidas da expressão Palavras-chave:, separadas entre si por ponto e finalizadas também por ponto.
 \vspace{\onelineskip}
 
 \noindent
-\textbf{Palavras-chave}: Hardware, ASIC, FPGA, SHA-3, Criptografia Pós-Quântica.
+\textbf{Palavras-chave}: Hardware, FPGA, SHA-3, Criptografia Pós-Quântica.
 \end{resumo}
 
 % resumo em inglês
@@ -401,35 +400,15 @@ A arquitetura HADES alcança \textcolor{red}{completar com principais resultados
 \begin{otherlanguage*}{english}
 Once the access to practical quantum computers becomes available, classical asymmetric cryptographic algorithms will become vulnerable. The transition to post-quantum cryptography is a highly relevant engineering challenge with the National Institute of Standards and Technology (NIST) working towards standards for post-quantum cryptography and European Union countries planning to transition all of their security systems by 2035. In this context, offloading tasks from program code into dedicated hardware architectures is often necessary to meet real-time application requirements in resource constrained embedded systems. Due to large deployments of smart devices, hardware architectures targeting cryptographic primitives, such as the Secure Hash Algorithm-3 (SHA-3), have emerged as an effective compromise between the flexibility of software implementations and the high data throughputs of hardware implementations.
 
-The SHA-3 extendable-output functions are important primitives in the CROSS digital signature scheme and its main computational bottleneck. In this monograph, we present HADES, a hardware architecture for SHA-3 extendable-output functions with decoupled I/O processing stages providing a flexible open-source implementation suitable for exploring different datapath optimization techniques. Using the Yosys open-source synthesis tool and the OpenSTA static timing analyser, we evaluate the area on silicon and maximum achievable clock frequency for the HADES architecture against similar SHA-3 open-source hardware architectures. We also perform FPGA tests on Altera's DE10-Lite development board.
-
-HADES achieves \textcolor{red}{completar com principais resultados depois}
+The SHA-3 extendable-output functions are important primitives in the CROSS digital signature scheme and its main computational bottleneck. In this monograph, we present HADES, a dedicated digital hardware architecture for SHA-3 extendable-output functions with decoupled I/O processing stages. \textcolor{red}{completar depois}
 
 \vspace{\onelineskip}
 
 \noindent
-\textbf{Keywords}: Hardware, ASIC, FPGA, SHA-3, Post-Quantum Cryptography.
+\textbf{Keywords}: Hardware, FPGA, SHA-3, Post-Quantum Cryptography.
 \end{otherlanguage*}
 \end{resumo}
 
-% % resumo em francês
-% \begin{resumo}[Résumé]
-%  \begin{otherlanguage*}{french}
-%     Il s'agit d'un résumé en français.
-
-%    \textbf{Mots-clés}: latex. abntex. publication de textes.
-%  \end{otherlanguage*}
-% \end{resumo}
-
-% % resumo em espanhol
-% \begin{resumo}[Resumen]
-%  \begin{otherlanguage*}{spanish}
-%    Este es el resumen en español.
-
-%    \textbf{Palabras clave}: latex. abntex. publicación de textos.
-%  \end{otherlanguage*}
-% \end{resumo}
-% ---
 
 % ---
 % inserir lista de ilustrações
@@ -505,9 +484,8 @@ HADES achieves \textcolor{red}{completar com principais resultados depois}
 % Capítulo 1. Introdução
 \include{Cap1-Intro}
 
-% Capítulo 2. Aspectos Conceituais (background de criptografia e SHA-3)
+% Capítulo 2. Aspectos Conceituais (padrão SHA-3)
 \include{Cap2-SHA3}
-\include{Cap2-HardwareBackground}
 
 % Capítulo 3. Metodologia do Trabalho
 \include{Cap3-Metodo}
@@ -516,7 +494,8 @@ HADES achieves \textcolor{red}{completar com principais resultados depois}
 \include{Cap4-Especificacao}
 
 % Capítulo 5. Desenvolvimento do Trabalho
-\include{Cap5-Desenvolvimento}
+\include{Cap5-HADES}
+\include{Cap5-HADES-SoC}
 
 % ----------------------------------------------------------
 % Finaliza a parte no bookmark do PDF

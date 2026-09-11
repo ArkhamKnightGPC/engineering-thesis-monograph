@@ -1,42 +1,29 @@
 \chapter{Introduction} \label{cap:introducao}
 
-%Este documento é baseado no exemplo de referência de uso da classe
-%\textsf{abntex2} e do pacote \textsf{abntex2cite}.
-%Este documento é uma referência e os manuais do \abnTeX\ \cite{abntex2classe,abntex2cite,abntex2cite-alf} e da classe \textsf{memoir} \cite{memoir} possuem informações completas.
+Cryptographic schemes are essential for the security of digital data, encompassing both the protection of communications over a network with potentially unreliable channels and the protection of sensitive data stored in dedicated digital systems. The Internet Engineering Task Force (IETF), in RFC 4949 \cite{rfc4949}, defines cryptography as the mathematical science that deals with transforming data to hide its semantic content, prevent its undetected alteration, or prevent its unauthorized use.
 
-%(Observe no parágrafo anterior como são feitas as citações! As referências estão no arquivo abntex2-modelo-references.bib, seguindo um formato específico para as informações necessárias. Ah, se você quiser fazer uma citção com o nome do autor no meio do texto, por exemplo dizendo que o \citeonline{abntex2classe} fez um trabalho importante, você usa o citeonline).
-
-%Os capítulo, seções e conteúdos aqui propostos são baseados no documento \textit{Sumário para Monografia de Projeto de Formatura}.
-
-This document is a preliminary version for the Trabalho de Conclusão de Curso (TCC), developed during the academic year of 2026, as part of the Computer Engineering Degree at the Escola Politécnica da Universidade de São Paulo (EPUSP).
-
-%% CONTEXT
-\section{Context}
-
-Cryptographic schemes are essential for the security of digital data, encompassing both the protection of communications over a network with potentially unreliable channels and the protection of sensitive data stored in dedicated digital systems. The Internet Engineering Task Force (IETF), in RFC 4949 \cite{rfc4949}, defines cryptography as the mathematical science that deals with transforming data to render its meaning unintelligible (i.e., to hide its semantic content), prevent its undetected alteration, or prevent its unauthorized use.
-
-In the basic communication model for a cryptographic scheme, we have two parties called Alice and Bob. Each party has an input parameter called a key, used to vary the transformations in their cryptographic algorithms. Alice and Bob can share the same key or not. This classification defines the two main classes of cryptographic schemes:
+In the basic communication model for a cryptographic scheme, we have two parties called Alice and Bob, and a potentially insecure two-sided communication channel they can use to exchange messages. To vary the transformations in their cryptographic algorithms, each party mantains input parameters called keys. Alice and Bob can mantain a shared key or not. This classification defines the two main classes of cryptographic schemes:
 
 \begin{enumerate}[label=(\alph*)]
-    \item \textbf{Private-key (or symmetric) schemes}: algorithms that use the same key $sk$ for both parties. In this case, the security of these systems rely on keeping the shared key $sk$ secret to all other entities, which implies in both cost and risk to distribute and manage this shared key.
+    \item \textbf{Private-key (or symmetric) schemes}: algorithms that use the same key $sk$ for both parties. In this case, the security of these systems rely on keeping the shared key $sk$ secret to all other entities, requiring the existence of a secure channel to conduct key exchanges.
     \item \textbf{Public-key (or asymmetric) schemes}: algorithms that use a pair of keys, a public key $pk$ and a private key $sk$. Now, the security of these systems rely on Alice keeping the private key $sk$ secret, but the public key $pk$ can be shared to Bob and all other legitimate users of the algorithm (and potentially non-legitimate eavesdroppers) without compromising the security of the system.
 \end{enumerate}
 
-The standard modern private-key cryptographic scheme is the Advanced Encryption Standard (AES) \cite{fipsAES}. AES is a private-key cipher that was standardized by the National Institute of Standards and Technology (NIST) in 2001 as the encryption method for data on the internet. The NIST is a federal government organization in the United States that has been involved in the creation of open cryptographic standards since 1973 with the standardization of the Data Encryption Standard (DES), a precursor of the AES algorithm that is now deprecated \cite{fipsDES}.
+An example of a modern private-key cryptographic scheme is the Advanced Encryption Standard (AES) \cite{fipsAES}. AES is a private-key cipher that was standardized by the National Institute of Standards and Technology (NIST) in 2001 as the encryption method for data on the internet. The NIST is a federal government organization in the United States that has been involved in the creation of open cryptographic standards since 1973 with the standardization of the Data Encryption Standard (DES), a precursor of the AES algorithm that is now deprecated \cite{fipsDES}.
 
-There are two big practical problems with private-key cryptography: key agreement and key management. Before any messages can be exchanged, a shared secret key must be agreed. However, distributing keys safely over potentially insecure communication channels is a big security problem that is never trivial in a general setting. Additionally, the number of key pairs needed in the network does not scale well. In a network with a large number of users $N$ with no prior communication, $\binom{N}{2} = \frac{N(N-1)}{2} = O(N^2)$ unique key pairs need to be established and maintained to allow users to communicate privately.
+There are two big practical problems with private-key cryptography. First, distributing a secret key safely over potentially insecure communication channels is not trivial in a general setting and requires dedicated key agreement protocols. Additionally, the number of key pairs that parties in the network need to manage does not scale well. In a network with a large number of users $N$ with no prior communication, $\binom{N}{2} = \frac{N(N-1)}{2} = O(N^2)$ unique key pairs need to be established and managed to allow users to communicate privately.
 
-Public-key (or asymmetric) cryptography was introduced in a paper by Whitfield Diffie and Martin Hellman in 1976 \cite{diffie} to offer a solution to the key agreement and management problems. In their construction, Alice generates a key pair $(sk, pk)$ and any user wishing to communicate with Alice can use the same key $pk$ stored in a public directory, while Alice needs to keep a single key $sk$ secret. Diffie and Hellman's paper also introduced the concept of digital signatures schemes, which we'll be exploring in detail, used to protect digital messages against third party forgeries.
+Public-key (or asymmetric) cryptography was introduced in a paper by Whitfield Diffie and Martin Hellman in 1976 \cite{diffie} to offer a solution to the key agreement and management problems. In their construction, Alice generates a key pair $(sk, pk)$ and any user wishing to communicate with Alice can recover the key $pk$ from a public directory, while Alice is required to keep $sk$ secret. Diffie and Hellman's paper also introduced the concept of digital signatures schemes, which we'll be exploring in detail, used to protect digital messages against third party forgeries.
 
-The drawback in public-key algorithms is their slower processing speed compared to private-key algorithms. For this reason, AES and other symmetric encryption algorithms are still frequently used in hybrid encryption schemes \cite{encyclopedia}. In this hybrid construction, a public-key encryption scheme is used as a Key Encapsulation Mechanism (KEM) to encrypt and distribute an agreed shared key, and a private-key encryption scheme is then used to encrypt messages.
-
-In a public-key cryptographic scheme, the private key $sk$ and the public key $pk$ are mathematically related by construction. However, computing $sk$ from $pk$ must be computationally infeasible, with no polynomial time solution in the average case.
+The drawback in public-key algorithms is their slower processing speed compared to private-key algorithms. For this reason, hybrid encryption schemes using AES and other symmetric encryption algorithms are commonly used \cite{encyclopedia}. In a hybrid construction, a public-key encryption scheme is used as a Key Encapsulation Mechanism (KEM) to encrypt and distribute an agreed shared key, and a private-key encryption scheme is then used to encrypt messages.
 
 The construction of classical public-key schems rely on two main mathematical problems: the Integer Factorization Problem and the Discrete Logarithm Problem. To provide concrete examples, there are three classical public-key digital signature algorithms standardized by the NIST under the Digital Signature Standard (DSS): the RSA algorithm (named after Ronald Rivest, Adi Shamir and Leonard Adleman), whose security relies on the Integer Factorization Problem \cite{rsa}, and eliptic-curve cryptography (ECC) algorithms ECDSA and EdDSA \cite{fipsDSS}, whose security hinges upon the hardness of solving the Discrete Logarithm Problem over elliptic curves.
 
+In a public-key cryptographic scheme, the private key $sk$ and the public key $pk$ are mathematically related by construction. However, computing the value of $sk$ using message transcripts and the public key $pk$ must be computationally infeasible, with no polynomial time solution in the average case for the scheme to be secure.
+
 These classical public-key schemes, relying on the Integer Factorization Problem or the Discrete Logarithm Problem, are considered safe against attacks by classical computers. However, once the access to practical quantum computers becomes available, classical asymmetric cryptographic algorithms will become vulnerable. It is important to note here that the security of symmetric cryptographic algorithms are not dramatically affected by quantum computer attacks. Grover's algorithm \cite{grover} can speed-up key search in a space of size $n$ from $O(n)$ to $O(\sqrt{n})$, but doubling the size of AES keys is enough to mitigate this risk.
 
-In contrast, sufficiently powerful quantum computers will break the security assumptions of classical public-key cryptosystems. On classical computers, polynomial-time algorithms for the Integer Factorization Problem and the Discrete Logarithm Problem are yet to be discovered. However, in 1994, Peter Shor published a paper describing two randomized algorithms that allow a quantum computer to find discrete logarithms and factor integers in expected subpolynomial time \cite{shor}.
+In contrast, sufficiently powerful quantum computers will break the security assumptions of classical public-key cryptosystems. On classical computers, polynomial-time algorithms for the Integer Factorization Problem and the Discrete Logarithm Problem are not known. However, in 1994, Peter Shor published a paper describing two randomized algorithms that allow a quantum computer to find discrete logarithms and factor integers in expected subpolynomial time \cite{shor}.
 
 Still, quantum computers today face significant size limitations. In a 2025 report by Google Quantum AI \cite{GoogleQuantum}, it is estimated that 2048-bit RSA encryption could be broken by a quantum computer with 1 million qubits in a one week time period. However, as of april 2026, the largest array of coherent qubits is an experimental device at Caltech with 6100 qubits of size \cite{qubits}. The quantum decoherence phenomena makes qubits very unstable, and makes measurements errors in hardware propagate and grow exponentially.
 
@@ -61,10 +48,11 @@ Each of the candidate schemes can be categorized based on the mathematical probl
 
 \begin{enumerate}[label=(\alph*)]
     \item \textbf{Lattice-based algorithms}: based on the hardness of lattice-based computational problems. These algorithms provide very efficient hardware implementations, even on constrained devices and have relatively small key sizes.
-    \item \textbf{Code-based algorithms}: based on the hardness of problems based on linear error-correcting codes. The first code-based signature scheme was proposed by Robert McEliece in 1978 \cite{mceliece1978}. The main drawback for these algorithms is the typically large key sizes.
+    \item \textbf{Code-based algorithms}: based on the hardness of problems based on linear error-correcting codes. Security analysis of these schemes is very mature with the first code-based signature scheme was proposed by Robert McEliece in 1978 \cite{mceliece1978}. The main drawback for these algorithms is the typically large key sizes.
     \item \textbf{Multivariate polynomial algorithms}: based on the hardness of solving systems of multivariate polynomial equations over finite fields. One of the main advantages of multivariate cryptography is the speed of encryption and signature verification \cite{multivariate}.
     \item \textbf{Elliptic-curve isogeny-based algorithms}: based maps called isogenies between supersingular elliptic curves. Isogeny-based schemes are known for small key and signature sizes \cite{isogeny}.
-    \item \textbf{Hash-based algorithms}: relies only on the security of cryptographic hash functions, a very strong security assumption. These schemes are known for large signature sizes and complex key management requirements \cite{hashcrypto}.
+    \item \textbf{Hash-based algorithms}: rely only on the security of cryptographic hash functions, a very strong security assumption. These schemes are known for large signature sizes and complex key management requirements \cite{hashcrypto}.
+    \item \textbf{Multi-Party Computation-in-the-Head (MPCitH) based algorithms}: provide zero-knowledge proof systems and digital signatures based on emulating Multi-Party Computation (MPC) algorithms in a single party \cite{MPCitH}.
 \end{enumerate}
 
 \begin{figure}[h!]
@@ -86,7 +74,7 @@ In May 2026, after two rounds of selection several of these new candidates were 
 
 \begin{itemize}
     \item lattice-based scheme HAWK \cite{HAWK_Spec};
-    \item Multi-Party Computation (MPC) based schemes FAEST \cite{FAEST_Spec}, MQOM \cite{MQOM_Spec} and SDitH \cite{SDitH_Spec};
+    \item MPCitH-based schemes FAEST \cite{FAEST_Spec}, MQOM \cite{MQOM_Spec} and SDitH \cite{SDitH_Spec};
     \item multivariate based schemes UOV \cite{UOV_Spec}, MAYO \cite{MAYO_Spec}, QR-UOV \cite{QRUOV_Spec}, SNOVA \cite{SNOVA_Spec};
     \item and the isogeny based scheme SQIsign \cite{SQIsign}.
 \end{itemize}
@@ -148,7 +136,7 @@ For the candidate schemes, obtaining improved performance over the other candida
 
 \subsection{Strategies for Cryptographic Hardware Implementations}
 
-The algorithm submissions in the NIST competition contain reference software implementations in the C programming language that can be used in applications implementing these algorithms in many general-purpose systems. However, depending on the specific application, there are several reasons for implementing cryptographic algorithms in hardware. The first reason is that hardware platforms are typically more energy efficient than software platforms, this is particularly important in battery powered embedded systems. Hardware implementations can also typically achieve lower latencies and higher throughput than software implementations, this higher performance can be important in specialized hardware solutions. Finally, hardware implementations are generally less vulnerable to attacks than software implementations. It is important to point out here that side-channel attacks and hardware trojans are active research areas, but in general hardware implementations are harder to tamper and modify for attacks.
+The algorithm submissions in the NIST competition contain reference software implementations in the C programming language that can be used in applications implementing these algorithms in many general-purpose systems. However, depending on the specific application, there are several reasons for implementing cryptographic algorithms in hardware. The first reason is that hardware platforms are typically more energy efficient than software platforms, this is particularly important in battery powered embedded systems. Hardware implementations can also typically achieve lower latencies and higher throughput than software implementations. Finally, hardware implementations are generally less vulnerable to attacks than software implementations. It is important to point out here that side-channel attacks and hardware trojans are active research areas, but in general hardware implementations are harder to tamper and modify for attacks.
 
 There are four distinct approaches in the literature for hardware cryptography implementations \cite{TYRCA}: purely hardware-based, loosely-coupled to the CPU, tightly-coupled to the CPU, and co-processors.
 
@@ -261,23 +249,17 @@ There are four distinct approaches in the literature for hardware cryptography i
     \label{fig:hw_acc_arqs}
 \end{figure}
 
-In purely hardware-based implementations, the methodology adopted is to fully encapsulate the algorithms into hardware blocks independent of the CPU. This approach offers the greatest performance gain but consumes significant circuit area, and its flexibility is quite limited. The literature has progressively moved from full-function protocol implementation toward more specialized acceleration strategies \cite{keccakDMA}. As the standardization process for many PQC algorithms is still ongoing, it is important to propose acceleration approaches with a high level of flexibility that can be adapted as the protocols change and their parameters evolve \cite{dolmeta_thesis}.
+In purely hardware-based implementations, the methodology adopted is to fully encapsulate the algorithms into hardware blocks independent of the CPU. This approach offers the greatest performance gain but consumes significant circuit area, and its flexibility is quite limited. The literature has progressively moved from full-function protocol implementation toward more specialized acceleration strategies \cite{keccakDMA}.
 
-Furthermore, it is important to point out that the development effort for a purely hardware-based implementation is quite high. For this reason, hardware/software co-design strategies, where hardware accelerators are assisted by a general-purpose core, are very popular \cite{schaumont2012}. These approaches combine the adaptability of software with the efficiency of specialized hardware. In this approach, most tasks are executed in software, and only the compute-dominant primitives representing performance bottlenecks of the algorithm are implemented and executed in hardware.
+This idea is heavily inspired in Amdahl's law which states that the overall performance improvement gained by optimizing a part of a system is limited by the fraction of time that the improved part is actually used. Furthermore, as the standardization process for many PQC algorithms is still ongoing, it is important to propose acceleration approaches with a high level of flexibility that can be adapted as the protocols change and their parameters evolve \cite{dolmeta_thesis}. It is important to point out that the development effort for a purely hardware-based implementation is quite high.
 
-This idea is heavily inspired in Amdahl's law which states that the overall performance improvement gained by optimizing a single part of a system is limited by the fraction of time that the improved part is actually used. With the end of Moore's law and performance gains from CMOS scaling, the specialization of chip design is delivering diminishing returns \cite{acc_wall}. In the literature, this limit is called the accelerator wall. For this reason, the remaining architectures discussed here focus on reusability, shorter development cycles and flexibility of the design.
+The remaining strategies shown in Figure \ref{fig:hw_acc_arqs} adopt a hardware/software co-design paradigm, where the specialized hardware accelerators are assisted by a general-purpose CPU. In this paradigm, most tasks are implemented in software to be compiled and executed by the general-purpose CPU, and only the compute-dominant primitives representing performance bottlenecks of the algorithm are implemented with specialized hardware \cite{schaumont2012}. The resulting systems combine the adaptability of software with the efficiency of specialized hardware.
 
 In the loosely-coupled accelerator approach, the selected performance bottlenecks are implemented as memory-mapped peripheral components connected to the CPU via the system bus. When the CPU needs to execute one of these bottlenecks, it sends a request over the bus to the accelerator, which performs the necessary calculations and sends back the result. For operations with large operands, where direct memory access (DMA) is required, loosely-coupled accelerators are the preferred aproach. From a design point of view, loosely-coupled components favor modularity and flexibility (designs are isolated and can be reused). Loosely-coupled systems are also less likely to exhibit unexpected behaviors in physical hardware than tightly coupled systems \cite{keating2011}. A drawback in this approach is the communication overhead due to communication over the system bus, a resource that is shared with other peripherals.
 
 In the tightly-coupled approach, the bottlenecks are implemented as new instructions proposed as extensions to the processor's ISA (Instruction Set Architecture). This approach requires modifications to the processor pipeline—specifically the decode and execute stages—and utilizes the CPU's general-purpose register file. It is important to note that these ISA extensions are geared toward simple operations and require compiler adaptations so that new instructions can be generated to accelerate software applications.
 
 Co-processors represent a compromise between the loosely-coupled and tightly-coupled implementations. The co-processor is implemented as a separate peripheral connected to the CPU via a dedicated interface. When the CPU needs to call the co-processor to execute a customized instruction, this call is done via the dedicated interface by a dispatcher connected directly to the CPU's ID (instruction decode) stage. The co-processor approach minimizes the implementation's impact on the CPU's pipelined and also avoids the communication latency of using the central bus.
-
-\subsection{PQC Primitives}
-
-The fundamental building blocks of PQC algorithms, where bottlenecks common to different algorithms are typically found, are called PQC primitives. We can distinguish between two types of primitives: security primitives, which include hash and random sampling functions, and computational primitives, which include specialized mathematical operations from different algorithm families.
-
-The Secure Hash Algorithm-3 (SHA-3) NIST standard \cite{sha3} defines a family of four cryptographic hash functions (SHA3-224, SHA3-256, SHA3-384 and SHA3-512) and two extendable-output functions (XOFs) used for sampling random numbers (SHAKE128 and SHAKE256). All of these functions are based on Keccak permutations, a family of mathematical permutations designed to allow for efficient hardware implementations.
 
 \section{C-code Profiling}
 
@@ -303,7 +285,10 @@ According to Amdahl's law the overall performance improvement gained by our hard
 
 The profiling data presented in Figures \ref{fig:cross_rsdp_profiling} and \ref{fig:cross_rsdpg_profiling} was collected using Linux's \texttt{perf} profiling tool on the reference benchmark for CROSS. The benchmark for CROSS supports the different parameter sets and optimization corners defined in its specification. For this analysis, we focused on the balanced configuration for each NIST security level. The data represents self-overhead, isolating the clock cycles spent within the code specific to each function and not inside its function calls.
 
-We observe for both variants of CROSS, R-SDP and R-SDP(G), Keccak code routines from SHA-3 functions represent the algorithm's main bottleneck which provides strong motivation for a SHA-3 hardware accelerator on applications using CROSS. A detailed presentation of the CROSS signature scheme can be found in Appendix \ref{cap:cryptographyBackground}.
+We observe for both variants of CROSS, R-SDP and R-SDP(G), Keccak permutation routines represent the algorithm's main bottleneck. These routines are called by functions from the Secure Hash Algorithm-3 (SHA-3) NIST standard \cite{sha3} that defines a family of four cryptographic hash functions (SHA3-224, SHA3-256, SHA3-384 and SHA3-512) and two extendable-output functions (XOFs) used for sampling random numbers (SHAKE128 and SHAKE256).
+
+This provides strong motivation for a integrating a SHA-3 hardware accelerator on applications using CROSS.
+
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Objectives}
@@ -315,20 +300,14 @@ We observe for both variants of CROSS, R-SDP and R-SDP(G), Keccak code routines 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%
 
-The primary goal of this monograph is \textbf{to design, implement, and evaluate HADES, a dedicated digital hardware architecture for SHA-3 extendable-output functions with decoupled I/O stages}. These functions are important security primitives for post-quantum cryptography schemes and are the main computational bottleneck of the CROSS digital signature scheme.
+The primary objective of this work is to design, implement, and evaluate a dedicated digital hardware architecture for the extendable-output functions of the SHA-3 standard with decoupled Input/Output stages designed for integration as a loosely-coupled accelerator, named HADES.
 
-The project is divided into the following specific objectives:
+Currently, the project is divided into two primary objectives:
 
 \begin{enumerate}[label=(\alph*)]
-    \item Develop the \textbf{baseline HADES} architecture with a clear division into three stages: an input processing stage, a Keccak permutation stage and an output processing stage. The baseline HADES architecture processes one Keccak round per clock cycle.
-    \item Develop \textbf{pipelined-HADES} variants that split each Keccak round in two with a pipeline register. As a result, each Keccak round function computation takes two clock cycles in this variant. This breaks the architecture's critical path and increases the maximum achievable clock frequency at the cost of a larger resource utilization.
-    \item Develop \textbf{unrolled-HADES} variants that process multiple Keccak rounds per clock cycle to maximize data throughput at the cost of a smaller clock frequency and larger resource utilization.
-    \item Validate the functionality of the HADES architecture and its variants through testbench simulations comparing the generated output against C reference code.
-    \item Synthesize the designs using the Yosys open-source suite and perform static timing analysis with OpenSTA to evaluate and compare silicon area, maximum achievable clock frequency and maximum data throughput against existing open-source SHA-3 hardware architectures.
-    \item Perform tests on the DE10-Lite FPGA development board to validate the designs on a physical platform.
+\item Develop the HADES architecture, with a clear division into three stages: a stage for processing the input data stream, a stage for the Keccak permutation, and a stage for processing the output data stream. The operation of the HADES architecture is validated through functional simulations comparing the output of the hardware block with the output generated by the reference C code.
+\item Develop a RISC-V System-on-Chip(SoC) integrating the HADES architecture, named HADES-SoC, demonstrating the integration of the architecture into a larger system as a loosely-coupled accelerator. For validation of the SoC, this work uses FPGA-accelerated simulations performed on Altera's DE10-Lite FPGA development board \cite{de10lite} comparing the hardware output with the output generated by the reference C code. The speed-up achieved in the execution of the reference implementation of the CROSS scheme is evaluated to verify the practical value of adopting the HADES architecture. The Electronic Design Automation(EDA) tool for the target FPGA (Intel Quartus Prime) enables the collection of additional metrics.
 \end{enumerate}
-
-The decoupled three stage structure of HADES means that the I/O processing stages will not need any modifications during development of the HADES variants, only the Keccak permutation stage is modified and the decoupling buffers between the stages need to be rescaled.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Related Works}
@@ -353,11 +332,11 @@ In this monograph, we document the development of a dedicated digital hardware a
 \textcolor{red}{vamos deixar para escrever esses resumos de capítulo quando a monografia estiver terminada}
 
 \begin{enumerate}[label=(\alph*)]
-    \item Chapter \ref{cap:sha3Background}
-    \item Chapter \ref{cap:hardwareBackground}
+    \item Chapter \ref{cap:sha3Background} presents
     \item Chapter \ref{cap:metodo} presents the methodology used during the development of the project. The project's development process is presented as a list of linear, independent phases following Royce's waterfall methodology. We also present a timeline used for the execution of the project.
     \item Chapter \ref{cap:especificacao} presents functional and non-functional requirements established to guide the implementation phase of the project.
-    \item Chapter \ref{cap:desenvolvimento}
-    \item Chapter \ref{cap:consideracoes}
+    \item Chapter \ref{cap:dev_HADES} presents
+    \item Chapter \ref{cap:dev_HADES_SoC} presents
+    \item Chapter \ref{cap:consideracoes} presents
     \item Appendix \ref{cap:cryptographyBackground} presents an overview of different cryptography concepts and gradually constructs a simplified version of the CROSS digital signature scheme.
 \end{enumerate}
