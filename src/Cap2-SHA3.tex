@@ -1,4 +1,4 @@
-\chapter{SHA-3 Standard} \label{cap:sha3Background}
+\chapter{SHA-3 Security Primitives} \label{cap:sha3Background}
 
 %\begin{itemize}
 %    \item Definir as seções representativas em função do trabalho.
@@ -6,28 +6,56 @@
 %    \item Citar os trabalhos consultados no texto.
 %\end{itemize}
 
-The SHA-3 standard describes two different types of functions:
+Let $\mathrm{Hash}: \{0, 1\}^k \to \{0, 1\}^n$ be a function that maps bit-messages $m \in \{0, 1\}^k$ to smaller bit-strings, called digests, in $\{0, 1\}^n$. It is generally assumed that $k$ is much larger than $n$. The function $\mathrm{Hash}$ is said to be a cryptographic hash function if it satisfies the following three heuristic properties:
 
 \begin{enumerate}[label=(\alph*)]
-    \item \textbf{Cryptographic hash functions}: take a message bit string as input and output a fixed length bit string called the message digest or hash value. The four cryptographic hash functions in the SHA-3 family are SHA3-224, SHA3-256, SHA3-384 and SHA3-512. The numerical suffix indicates the fixed length of the digest.
-    \item \textbf{Expandable-output functions}(XOFs): take a message bit string as input and the output can be extended to any arbitrary length.  An XOF can be used to sample a random bit string or to construct a cryptographic hash function with a non-standard digest length. The two XOFs in the SHA-3 family are SHAKE128 and SHAKE256. The suffixes 128 and 256 indicate a security parameter value used in each function.
+    \item \textbf{Resistance to collision}: finding a pair of messages $m_1, m_2 \in \{0, 1\}^k$ with the same hash value $\mathrm{Hash}(m_1) = \mathrm{Hash}(m_2)$ is computationally infeasible.
+    \item \textbf{Resistance to preimage attacks}: given a hash value $v \in \{0, 1\}^n$, it is computationally infeasible to find a message $m \in \{0, 1\}^k$ such that $\mathrm{Hash}(m)=v$.
+    \item \textbf{Resistance to second preimage attacks}: given a message $m_1 \in \{0, 1\}^k$ with hash value $v = \mathrm{Hash}(m_1)$, it is computationally infeasible to find a different message $m_2 \in \{0, 1\}^k \setminus \{m_1\}$ such that $\mathrm{Hash}(m_2) = v$.
 \end{enumerate}
 
-All six SHA-3 functions are designed to satisfy the heuristic properties of cryptographic hash functions (in the following, let $\mathrm{Hash}$ be a cryptographic hash function):
+All three heuristics rely on the notion of \textbf{computational infeasibility}, meaning that no known algorithm must be able break these properties faster than brute-force evaluation. Concretely, a brute-force preimage attack requires evaluating $\mathcal{O}(2^n)$ hash values. A brute-force collision search attack, exploiting probability bounds from the birthday paradox problem, requires evaluating a random sample of $\mathcal{O}(\sqrt{2^n}) = \mathcal{O}(2^{\frac{n}{2}})$ hash values. In conclusion, for a cryptographic hash to be considered secure, the hash size $n$ must be sufficiently large so that $\mathcal{O}(2^{\frac{n}{2}})$ evaluations is considered infeasible.
+
+A theoretical construction satisfying all three heuristics is the random oracle $o: \{0, 1\}^k \to \{0, 1\}^n$ where the produced bits are uniformly and independently distributed. Pratical cryptographic hash algorithms, based on deterministic constructions with finite state sizes, ideally should behave like random oracles to make hash values indistinguishable from random noise. However, rigorous cryptanalysis often reveals practical attacks that lower the security bounds of practical hash functions.
+
+In 2002, the NIST's Secure Hash Standard (SHS) specified two hash algorithm standards: SHA-1 and the SHA-2 family, both built on the Merkle-Damgård construction \cite{fips180-2}. Following advances in the cryptanalysis of SHA-1 \cite{sha1attack}, NIST initiated a public competition in 2007 to develop a new cryptographic hash standard. In 2012, after 64 initial submissions and three public evaluation rounds, the Keccak algorithm designed by Guido Bertoni, Joan Daemen, Michaël Peeters, and Gilles Van Assche was selected as the winner of the SHA-3 competition \cite{sha3competition}. The SHA-3 standard describes two different families of functions:
 
 \begin{enumerate}[label=(\alph*)]
-    \item \textbf{Resistance to collision}: finding a pair of messages $m_1,m_2$ with the same hash value $\mathrm{Hash}(m_1)=\mathrm{Hash}(m_2)$ is infeasible.
-    \item \textbf{Resistance to preimage attacks}: given a hash value $v$, it is infeasible to find a message $m$ such that $\mathrm{Hash}(m)=v$.
-    \item \textbf{Resistance to second preimage attacks}: given a message $m_1$ with hash value $v=\mathrm{Hash}(m_1)$, it is infeasible to find a different message $m_2$ such that $\mathrm{Hash}(m_2)=v$.
+    \item \textbf{Cryptographic hash functions} that take a message bit string as input and output a fixed length bit string called the message digest or hash value. The four cryptographic hash functions in the SHA-3 family are SHA3-224, SHA3-256, SHA3-384 and SHA3-512 where the numerical suffixes indicate the fixed length of the digest.
+    \item \textbf{Expandable-output functions}(XOFs) that take a message bit string as input and output a bit stream of arbitrary length.  An XOF can be used to sample a random bit string or to construct a cryptographic hash function with a non-standard digest length. The two XOFs in the SHA-3 family are SHAKE128 and SHAKE256, where the numerical suffixes are related to the security level of each function.
 \end{enumerate}
 
-Before we can present the construction of the SHA-3 hash functions and XOFs, there are two intermediary constructions that must be covered. All six SHA-3 functions are instantiations of the sponge function Keccak-$[r,c]$, a framework for building an arbitrary size output stream of random bits by iterating a random permutation function. In SHA-3 the permutation functions used are permutations from the Keccak-$f$ family, a specialized subset of the Keccak-$p$ family \cite{sha3}.
+All six functions from the SHA-3 standard are based on a sponge function structure. The sponge function structure operates in two phases. First, the absorbing phase consists of the injection of $r$-bit input blocks into the Keccak internal state, and the application of a permutation function $f$ to the state. Second, the squeezing phase consists of a iterated application of the permutation function, and extraction of output blocks from the Keccak state between the permutation rounds.
+
+\begin{algorithm}[H]
+    \caption{Basic sponge function structure}
+    \textbf{Input}: padded input string $M$ \\
+    \textbf{Output}: output string $Z$ \\
+
+    $\triangleright$ initialization of internal Keccak state \\
+    $S \gets 0$\;
+    $\triangleright$ absorbing phase \\
+    \ForEach{\text{input block} $M_i$}{
+        $\triangleright$ inject $r$-bit input block into Keccak state \\
+        $S[0 \dots r-1] \gets S[0 \dots r-1] \oplus M_i$\;
+        $\triangleright$ apply permutation function \\
+        $S \gets f(S)$\;
+    }
+    $\triangleright$ squeezing phase \\
+    \While{output is too short}{
+        $\triangleright$ extract $r$-bit block from Keccak state \\
+        $Z \gets Z \parallel S[0 \dots r-1]$ \;
+        $\triangleright$ apply permutation function \\
+        $S \gets f(S)$\;
+    }
+    \textbf{return} $Z$\;
+\end{algorithm}
+
+To build a cryptographic hash function adopting the sponge function structure, it is necessary to choose a permutation function such that the resulting cryptographic hash satisfies the three heuristics presented above. All six SHA-3 functions are instantiations of the sponge function Keccak-$[r,c]$, where the permutation functions used are permutations from the Keccak-$f$ family, a specialized subset of the Keccak-$p$ family \cite{sha3}.
 
 \section{Keccak-$p$ Permutations}
 
-A Keccak-$p$ permutation is specified by two parameters: the number of bits $b$ of the state bit string being permuted (called the width), and the number of iterations $n_r$ in the permutation (called rounds).
-
-A Keccak-$p$ permutation with width $b$ and $n_r$ rounds is denoted by Keccak-$p[b, n_r]$.
+A Keccak-$p$ permutation is specified by two parameters: the number of bits $b$ of the state bit string being permuted (called the width), and the number of iterations $n_r$ in the permutation (called rounds). A Keccak-$p$ permutation with width $b$ and $n_r$ rounds is denoted by Keccak-$p[b, n_r]$.
 
 The round function $Rnd$ in a Keccak-$p$ permutation consists of 5 transformations (called step mappings) denoted by $\theta$, $\rho$, $\pi$, $\chi$ and $\iota$. The input and output states of a Keccak-$p$ permutation are represented as bit strings of length $b$, but, for convenience, the input and output states of each round and its step mappings are represented as a $5 \times 5 \times w$ array of bits where $w = \frac{b}{25}$ is called the lane size.
 
