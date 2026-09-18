@@ -21,7 +21,7 @@ This project adopts the waterfall development methodology \cite{royce1970}. In t
         inner sep=1mm, fill=white, drop shadow={fill=black},  on chain=A},
     ]
 
-    \node {Bibliographical study}; % A-1
+    \node {Literature review}; % A-1
     \node {Requirements};
     \node {Modelling and Design};
     \node {Implementation};
@@ -41,12 +41,12 @@ This project adopts the waterfall development methodology \cite{royce1970}. In t
 \end{figure}
 
 \begin{enumerate}
-    \item \textbf{Bibliographical study}: first, it is important to conduct a bibliographical study on the field of post-quantum cryptography including SHA-3 security primitives, Keccak permutations, zero-knowledge proofs and the Fiat-Shamir transform. For this project it is important to study code-based cryptography in more detail including the theory of linear error correcting codes, the linear equivalence problem and the syndrome decoding problem. Finally, it is important to study the specifics of the CROSS and LESS digital signature schemes and study current state-of-the-art implementations of hardware accelerators for CROSS and LESS.
-    \item \textbf{Requirements}: in the waterfall model, requirements engineering is the first phase of the system development process. With a good understanding of the selected field of study, the project's scope is well defined and system requirements can be specified.
-    \item \textbf{Modelling and Design}: in RTL development, it is important to the corresponding concurrent hardware models before implementation. This allows better control over the complexity of the overall design and delimitation of responsabilities for each individual component in the design.
-    \item \textbf{Implementation}: once the design is well specified, we can translate architecture diagrams into HDL code and testbenches.
-    \item \textbf{FPGA testing}: after good functional verification of our HDL code with testbenches, it is important to test the code on an FPGA both for functional verification with real-world delays and for collecting metrics.
-    \item \textbf{Final monograph}: by the end of the year, the project needs to be concluded and presented with a finalized version of this monograph.
+    \item \textbf{Literature review}: first, it is important to conduct a bibliographical study on the field of post-quantum cryptography including SHA-3 security primitives, Keccak permutations, zero-knowledge proofs and the Fiat-Shamir transform. For this project it is important to study code-based cryptography in more detail including the theory of linear error correcting codes, the linear equivalence problem and the syndrome decoding problem. Finally, it is important to study the specifics of the CROSS and LESS digital signature schemes and study current state-of-the-art implementations of hardware accelerators for CROSS and LESS.
+    \item \textbf{Requirements specification}: in this stage, the functional and non-functional requirements for both the HADES hardware architecture and the HADES-SoC platform are established. These requirements define key aspects such as supported SHA-3 modes, interface protocols for system bus communication, memory mapped registers, target hardware constraints, and performance goals.
+    \item \textbf{HADES Modelling and Design}: this phase covers the high-level structural design of the HADES architecture considering its integration as a loosely-coupled accelerator on the HADES-SoC platform later in the project. To make HADES modular, it is modelled into three distinct, decoupled stages: an input stream processing stage, a Keccak permutation stage, and an output stream processing stage. Observe that the internal Keccak permutation stage is completely independent from the HADES-SoC platform. Only the I/O processing stages must consider how to interface with the HADES-SoC system.
+    \item \textbf{HADES implementation}: in this phase, the RTL hardware descriptions for HADES and HADES-SoC are implemented, together with functional simulation via dedicated testbenches. The C reference implementation for CROSS must also adapted using customized HADES driver functions and compiled for the target HADES-SoC RISC-V system to support FPGA-accelerated simulation.
+    \item \textbf{HADES-SoC experiments on FPGA}: this phase involves synthesizing and deploying HADES-SoC on the target FPGA platform to collect results for this project. Physical prototyping tests evaluate execution speed-up, clock cycle latencies, resource utilization on FPGA, and maximum achievable clock frequency via static timing analysis.
+    \item \textbf{Final monograph}: by the end of the year, the project needs to be concluded and presented with a physical prototype demo and a finalized version of this monograph.
 \end{enumerate}
 
 \section{Project timeline}
@@ -63,15 +63,15 @@ The Gantt diagram below presents a timeline for the executing of the phases we e
         \hline
         \textbf{Project Phase} & \textbf{Jan–Mar} & \textbf{Apr–Jun} & \textbf{Jul–Sep} & \textbf{Oct-Dec} \\
         \hline
-        Bibliographical study & \cellcolor{green!40} & & & \\
+        Literature review & \cellcolor{green!40} & & & \\
         \hline
-        Requirements & \cellcolor{green!40} & & & \\
+        Requirements specification & \cellcolor{green!40} & & & \\
         \hline
-        Modelling and Design &  & \cellcolor{orange!40} & & \\
+        HADES modelling and design &  & \cellcolor{orange!40} & & \\
         \hline
-        Implementation &  &  \cellcolor{orange!40} & \cellcolor{purple!40} &\\
+        HADES implementation &  &  \cellcolor{orange!40} & \cellcolor{purple!40} &\\
         \hline
-        FPGA testing &  &  & \cellcolor{purple!40} & \cellcolor{red!40}  \\
+        HADES-SoC experiments on FPGA &  &  & \cellcolor{purple!40} & \cellcolor{red!40}  \\
         \hline
         Final monograph &  &  &  & \cellcolor{red!40}  \\
         \hline
