@@ -1,0 +1,95 @@
+\chapter{Related Works} \label{cap:relatedWorks}
+
+%\begin{itemize}
+%    \item Citar os trabalhos consultados no texto.
+%    \item Apresentar porque o trabalho desenvolvido é importante (importância e necessidade para a sociedade, comparação com trabalhos relevantes consultados etc.).
+%\end{itemize}
+
+In this chapter, we present a comparative overview of hardware implementations for different subsets of SHA-3 security primitives. The goal of this discussion is to highlight the different design space decisions made for each implementation, the underlying data path synthesis techniques and how these decisions impact speed, power efficiency and resource utilization.
+
+The implementation described in this monograph involves a dedicated digital hardware architecture HADES and a software scheduler, the firmware for the HADES-SoC system that implements a driver for the HADES architecture responsible for controlling its operation. Similarly, the implementations presented here are works in hardware-software codesign with different partitions of responsability between the specialized hardware accelerator and the coupled software scheduler. It is important to highlight that this partition is a design decision that can affect the design complexity and performance metrics of the integrated system and direct comparison of the architectures requires attention to these nuances.
+
+Design space exploration also includes consideration of data path synthesis techniques such as inter-round pipelining, intra-round sub-pipelining, combinational loop unrolling, and combinational loop folding. Definition for each of these techniques are presented and explained in the context of the examined SHA-3 implementation.
+
+\begin{figure}[h!]
+    \centering
+    \caption{Two-stage pipeline architecture for SHA-3 cryptographic hash functions}
+    \includegraphics[width=.75\textwidth]{images/related_works/ref6_2stagePipeline.png}
+    \label{fig:ref6_2stagePipeline}
+    \par\vspace{0.01cm}
+    {\footnotesize \raggedright Source: \cite{sha3_ref6}\par}
+\end{figure}
+
+Inter-round pipelining refers to the insertion of pipeline registers to address parallel processing of two separate runs. In our context, for Keccak permutation cores, this means placing pipeline registers between complete 24-round core replicas for parallel multi-message hashing. For example, as illustrated in Figure \ref{fig:ref6_2stagePipeline}, Ioannou et al. \cite{sha3_ref6} implemented a two-stage inter-round pipeline architecture where each pipeline stage contains a round function module with the full round transformation logic ($\theta, \rho, \pi, \chi, \iota$) driven by 4-bit counters to execute half of the 24 rounds in a Keccak-$f$ permutation. In this configuration, the first message block is processed in 24 cycles and after, a new block is processed every 12 cycles. The critical path for this design resides within the round function module.
+
+Observe that inter-round pipelining can augment data throughput, but each pipeline stage uses significant hardware resources requiring a new pipeline register, a counter and a round function module. Extending the depth of inter-round register insertion, Michail et al. \cite{sha3_ref7} systematically explored pipeline configurations up to four pipeline stages ($N = 1, 2, 3, 4$), dividing the 24 iterations across the pipeline stages as shown in Figure \ref{fig:ref7_4stagePipeline}.
+
+The synthesis analysis shown in their work across multiple FPGA device generations demonstrated that while data throughput scales nearly linearly with pipeline depth, resource utilization (representing by the physical slice count on FPGA) grows at a higher rate. Consequently, the optimal pipeline depth for area-performance efficiency is technology-dependent. On Xilinx Virtex-5, the maximal area-performance efficiency (7.93 Mbps/slice) is achieved with 3 pipeline stages, while on Xilinx Virtex-6, the maximal area-performance efficiency (9.14 Mbps/slice) is achieves with 4 pipeline stages.
+
+\begin{figure}[h!]
+    \centering
+    \caption{Four-stage pipeline architecture for SHA-3 cryptographic hash functions}
+    \includegraphics[width=.75\textwidth]{images/related_works/ref7_4stagePipeline.png}
+    \label{fig:ref7_4stagePipeline}
+    \par\vspace{0.01cm}
+    {\footnotesize \raggedright Source: \cite{sha3_ref7}\par}
+\end{figure}
+
+An alternative to inserting pipeline stages between full round modules is intra-round sub-pipelining, where the pipeline register is inserted between step mappings of the same round. The goal of intra-round sub-pipelining is to break the critical path of the round module into two smaller paths to maximize clock frequency. Because the round module has five step-mappings ($\theta, \rho, \pi, \chi, \iota$), there are four locations to consider the insertion of an internal pipeline register. Athanasiou et al. \cite{sha3_ref8} placed an internal pipeline register between the $\pi$ and $\chi$ step-mappings as illustrated in Figure \ref{fig:ref8_subPipelining}. Note that their architecture also includes registers before and after the round function module to avoid adding additional propagation delays to the critical path.
+
+\begin{figure}[h!]
+    \centering
+    \caption{Sub-pipelined architecture for the Keccak Round function module}
+    \includegraphics[width=.75\textwidth]{images/related_works/ref8_subPipelining.png}
+    \label{fig:ref8_subPipelining}
+    \par\vspace{0.01cm}
+    {\footnotesize \raggedright Source: \cite{sha3_ref8}\par}
+\end{figure}
+
+In contrast to register insertion, combinational loop unrolling cascades $k$ transformation rounds within a single clock cycle without intermediate flip-flops, reducing execution cycle counts per block from 24 to $24/k$. This technique is particularly interesting for single message block processing, where the software schedulers provides one message block for the hardware accelerator at a time. Figure \ref{fig:ref9_unrolledRoundModule} illustrates an unrolled round module for $k=2$ (12 clock cycles per block), and Figure \ref{fig:ref9_unrolledArchitecture} outlines the full hardware data path.
+
+\begin{figure}[h!]
+    \centering
+    \caption{Unrolled architecture for the Keccak Round function module}
+    \label{fig:ref9_unrolledRoundModule}
+    \includegraphics[width=.75\textwidth]{images/related_works/ref9_unrolledRoundModule.png}
+    \par\vspace{0.01cm}
+    {\footnotesize \raggedright Source: \cite{sha3_ref9}\par}
+\end{figure}
+
+El Moumni et al. \cite{sha3_ref9} evaluated multiple possible unrolling factors $k \in \{2, 3, 4, 6, 8, 12, 24\}$ to prove that unrolling provides significant gains in data throughput for single message block processing, but the critical path propagation delay grows at a much higher rate. As a consequence, the maximum achievable clock frequency degrades fast for higher unrolling factors, from 413.77 MHz down to 57.91 MHz, while hardware resource consumption increases from 1,432 slices to 15,579 slices.
+
+\begin{figure}[h!]
+    \centering
+    \caption{Unrolled architecture for SHA-3 cryptographic hash functions}
+    \includegraphics[width=.65\textwidth]{images/related_works/ref9_unrolledArchitecture.png}
+    \label{fig:ref9_unrolledArchitecture}
+    \par\vspace{0.01cm}
+    {\footnotesize \raggedright Source: \cite{sha3_ref9}\par}
+\end{figure}
+
+To address the latency penalties of combinational loop unrolling and the frequency limitations of non-sub-pipelined structures, Wong et al. \cite{sha3_ref12} investigated a hybrid architecture combining loop unrolling ($k=2$), inter-round pipelining ($n=2$), and a intra-round sub-pipelining. As illustrated in Figure \ref{fig:ref12_PipelinedSubPipelinedRoundModule}, their internal pipeline register is inserted immediately following the $\theta$ step.
+
+\begin{figure}[h!]
+    \centering
+    \caption{Implementation combining inter-round pipelining, intra-round sub-pipelined and loop unrolling}
+    \includegraphics[width=.4\textwidth]{images/related_works/ref12_PipelinedSubPipelinedRoundModule.png}
+    \label{fig:ref12_PipelinedSubPipelinedRoundModule}
+    \par\vspace{0.01cm}
+    {\footnotesize \raggedright Source: \cite{sha3_ref12}\par}
+\end{figure}
+
+Wong et al. also implements an optimization for round constant generation by exploiting the property that each 64-bit constant contains at most 8 non-zero bits, storing only these 8-bit non-zero representations slightly reduces memory footprint.
+
+\begin{figure}[h!]
+    \centering
+    \caption{Round function module implementing the combinational loop folding technique}
+    \includegraphics[width=.5\textwidth]{images/related_works/ref15_Folding.png}
+    \label{fig:ref15_Folding}
+    \par\vspace{0.01cm}
+    {\footnotesize \raggedright Source: \cite{sha3_ref15}\par}
+\end{figure}
+
+Finally, Vik Sundal et al. \cite{sha3_ref15} investigated a lightweight design strategy called combinational loop folding. In this configuration, the round transformation logic is split across multiple clock cycles with a time-multiplexing strategy to drastically reduce hardware area. Instead of processing 1600 Keccak state bits per clock cycle, the reduced round function module processes $\frac{1600}{\mathrm{FF}}$ bits where the parameter $\mathrm{FF}$ is called the folding factor. Loop folding reduces resource utilization for area-critical embedded systems, but the data throughput is heavily impacted.
+
+Because the Keccak-$f$ permutation introduces dependencies between the Keccak state bits, the folding strategy needs to split the state bits very carefully otherwise resolving these dependencies can require significant additional logic. Vik Sundal et al. present a folded architecture with a folding factor $FF = 4$, where the 1600-bit state is split into 4 slices of 400 bits, requiring 4 clock cycles per permutation round for a total latency of 96 cycles per message block.
