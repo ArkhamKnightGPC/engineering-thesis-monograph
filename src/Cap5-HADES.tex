@@ -1,18 +1,68 @@
 \chapter{HADES: A Hardware Architecture for SHA-3 Extendable-Output Functions} \label{cap:dev_HADES}
 
+In this chapter, we present the logical design of datapath and control unit for the HADES architecture as well as VHDL implementation details and the functional verification flow used to verify HADES compliance with a reference C implementation of the SHA-3 standard.
+
+
 \section{Constrained-Random Verification}
 
-\subsection{[SOLVED] Bug Report 1: Early Exit Condition}
-
-\subsection{[SOLVED] Bug Report 2: Small Decoupling Buffer}
-
-In this subsection, we present a bug discovered during the constrained-random verification flow described and how it was solved.
+\textcolor{red}{Importante comentar como testbench foi construído com cocotb e mostrar waveform de test run bem sucedida!}
 
 \begin{figure}[h!]
     \centering
-    \caption{Bug detected in the logs of a randomized test run}
+    \caption{Waveforms from successful cocotb test run}
+    \includegraphics[width=.9\textwidth]{images/cocotb_successful_run.png}
+    \label{fig:cocotb}
+    \par\vspace{0.01cm}
+    {\footnotesize \raggedright Source: the author \par}
+\end{figure}
+
+In order to show the value of the constrained-random verification flow, the following subsections presents two bugs discovered in runs of the cocotb testbench and describes the fixes implemented to solve them.
+
+\subsection{[SOLVED] Bug Report 1: Early Exit Condition}
+
+\begin{figure}[h!]
+    \centering
+    \caption{Log for randomized test run shows that generated output did not match C reference}
     \includegraphics[width=.9\textwidth]{images/BugReport1.png}
     \label{fig:BugReport1}
+    \par\vspace{0.01cm}
+    {\footnotesize \raggedright Source: the author \par}
+\end{figure}
+
+\begin{figure}[h!]
+    \centering
+    \caption{Waveforms show early exit from absorbing phase}
+    \includegraphics[width=.9\textwidth]{images/BugReport1_evidence.png}
+    \label{fig:BugReport1_evidence}
+    \par\vspace{0.01cm}
+    {\footnotesize \raggedright Source: the author \par}
+\end{figure}
+
+\begin{figure}[h!]
+    \centering
+    \caption{After the fix, waveform shows expected behavior with no early exit}
+    \includegraphics[width=.9\textwidth]{images/BugReport1_fix.png}
+    \label{fig:BugReport1_fix}
+    \par\vspace{0.01cm}
+    {\footnotesize \raggedright Source: the author \par}
+\end{figure}
+
+\subsection{[SOLVED] Bug Report 2: Small Decoupling Buffer}
+
+\begin{figure}[h!]
+    \centering
+    \caption{Log for randomized test run shows errors appear in output at the end of the squeezing phase}
+    \includegraphics[width=.9\textwidth]{images/BugReport2.png}
+    \label{fig:BugReport2}
+    \par\vspace{0.01cm}
+    {\footnotesize \raggedright Source: the author \par}
+\end{figure}
+
+\begin{figure}[h!]
+    \centering
+    \caption{Waveforms show that output decoupling buffer overflows, discarding relevant output}
+    \includegraphics[width=.9\textwidth]{images/BugReport2_evidence.png}
+    \label{fig:BugReport2_evidence}
     \par\vspace{0.01cm}
     {\footnotesize \raggedright Source: the author \par}
 \end{figure}
