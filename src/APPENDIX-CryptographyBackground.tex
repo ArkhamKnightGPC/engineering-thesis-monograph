@@ -1,11 +1,5 @@
 \chapter{Cryptography Background} \label{cap:cryptographyBackground}
 
-%\begin{itemize}
-%    \item Definir as seções representativas em função do trabalho.
-%    \item Apresentar os conceitos empregados e a revisão da literatura.
-%    \item Citar os trabalhos consultados no texto.
-%\end{itemize}
-
 \section{Theory of Linear Codes}
 
 An $[n,k]$-linear code $C$ over $\mathbb{F}_q$ is a vector subspace of $\mathbb{F}_q^n$ with dimension $k \leq n$. Let $\lvert \cdot \rvert$ represent the Hamming norm
@@ -650,27 +644,7 @@ Let $m \in \mathcal{M}$ be a message in some message space $\mathcal{M}$ and let
         $ \quad$ \textbf{return} $1$ \textbf{if} $\mathrm{Hash}(\mathbf{e}^\prime \parallel \mathbf{u}^\prime) = \mathrm{cmt}_1$ \textbf{and} $\mathrm{Hash}(\mathbf{\mathbf{u^\prime} + \mathrm{chall}_1 \cdot \mathbf{e^\prime}}) = \mathrm{rsp}_1$ \textbf{Else} $0$\;
 \end{algorithm}
 
-\subsection{Parameter Sets and Optimization Corners}
-
-The CROSS specification \cite{cross_specs} defines three different optimization corners for both variants, R-SDP and R-SDP(G), of CROSS:
-\begin{enumerate}[label=(\alph*)]
-    \item \textbf{CROSS-fast}: small values of $t$ to reduce the signature and verification times.
-    \item \textbf{CROSS-small}: large values of $t$ to reduce signature sizes (in bytes).
-    \item \textbf{CROSS-balanced}: moderate values of $t$ to offer a trade-off between the fast and small variants.
-\end{enumerate}
-
-\begin{figure}[h!]
-    \centering
-    \caption{Parameter sets proposed in the CROSS specification}
-    \includegraphics[width=.8\textwidth]{images/cross_parameters.png}
-    \label{fig:cross_params}
-    \par\vspace{0.01cm}
-    {\footnotesize \raggedright Source: \cite{cross_specs}\par}
-\end{figure}
-
-In total, the CROSS specification defines 18 different parameter sets (2 variants $\times$ 3 NIST security levels $\times$ 3 optimization corners) shown in Figure \ref{fig:cross_params}.
-
-We observe that the SHA-3 family of functions is used to provide two different security primitives used in CROSS. First, SHA-3 functions are used in CROSS as cryptographically secure random number generators and second, SHA-3 functions are also used as cryptographic hash functions.
+Note that the SHA-3 family of functions is used to provide two different security primitives used in CROSS. First, SHA-3 functions are used in CROSS as cryptographically secure random number generators and second, SHA-3 functions are also used as cryptographic hash functions.
 
 It is important to note that the hash function instances in the pseudocode shown in this section are not implemented by SHA-3 hash functions in the CROSS reference implementation. Instead, SHAKE128 is used for NIST category 1 with a 256 bit output and SHAKE256 is used for NIST categories 3 and 5 with a 384 bit and 512 bit output respectively. In the CROSS specification \cite{cross_specs}, this choice is said to provide a small gain in execution time with no impact of the collision resistance property of the hash.
 
