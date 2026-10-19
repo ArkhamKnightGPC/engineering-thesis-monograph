@@ -54,24 +54,24 @@ In total, the CROSS specification defines 18 different parameter sets (2 variant
 
 \begin{table}[h!]
 \centering
-\caption{Performance comparison of hardware implementations for SHA-3 cryptographic primitives (SHA3-512 mode unless noted).}
+\caption{Synthesis metrics for the Keccak permutation cores in hardware implementations of SHA-3 cryptographic primitives}
 \label{tab:related_works_comparison}
 \resizebox{\textwidth}{!}{
 \begin{tabular}{llccccc}
 \hline
 \textbf{Implementation} & \textbf{Target FPGA} & \textbf{Architecture} & \begin{tabular}[c]{@{}c@{}}\textbf{$F_{\text{max}}$}\\ \textbf{(MHz)}\end{tabular} & \begin{tabular}[c]{@{}c@{}}\textbf{Area}\\ \textbf{(Slices)}\end{tabular} & \begin{tabular}[c]{@{}c@{}}\textbf{Throughput}\\ \textbf{(Gbps)}\end{tabular} & \begin{tabular}[c]{@{}c@{}}\textbf{Efficiency}\\ \textbf{(Mbps/Slice)}\end{tabular} \\ \hline
-\cite{sha3_ref6} & Virtex-6 & 1-Stage Baseline & 412 & 1,115 slices & 9.89 & 8.87 \\
-\cite{sha3_ref6} & Virtex-6 & 2-Stage Inter-Round Pipeline & 391 & 2,296 slices & 18.77 & 8.17 \\ \hline
-\cite{sha3_ref7} & Virtex-6 & 3-Stage Inter-Round Pipeline & 391 & 3,965 slices & 28.15 & 7.10 \\
-\cite{sha3_ref7} & Virtex-6 & 4-Stage Inter-Round Pipeline & 392 & 4,117 slices & 37.63 & 9.14 \\ \hline
-\cite{sha3_ref8} & Virtex-6 & Intra-Round Sub-Pipeline ($\pi/\chi$) & 397 & 1,649 slices & 19.10 & 11.60 \\
-\cite{sha3_ref8} & Virtex-7 & Intra-Round Sub-Pipeline ($\pi/\chi$) & 434 & 1,618 slices & 20.80 & 12.90 \\ \hline
-\cite{sha3_ref9} & Virtex-6 & Unrolled ($k=1$, 24 cycles) & 413 & 1,432 slices & 9.93 & 6.93 \\
-\cite{sha3_ref9} & Virtex-6 & Unrolled ($k=12$, 2 cycles) & 57.9 & 15,579 slices & 33.35 & 2.14 \\ \hline
-\cite{sha3_ref12} & Virtex-6 & 1-Stage Baseline & 153 & 871 slices & 3.68 & 4.22 \\
-\cite{sha3_ref12} & Virtex-6 & Unrolled $k=2$ & 45 & 2,145 slices & 2.16 & 1.00 \\
-\cite{sha3_ref12} & Virtex-6 & Unrolled $k=2$ + Pipeline $n=2$ & 85 & 1,416 slices & 4.08 & 2.88 \\
-HADES & Artix-7 & 1-Stage Baseline &  & 4,699 slices &  &  \\ \hline
+\cite{sha3_ref6} & Virtex-6 & Baseline & 412 & 1115 & 9.89 & 8.87 \\
+\cite{sha3_ref6} & Virtex-6 & 2-Stage Inter-Round Pipeline & 391 & 2296 & 18.77 & 8.17 \\ \hline
+\cite{sha3_ref7} & Virtex-6 & 3-Stage Inter-Round Pipeline & 391 & 3965 & 28.15 & 7.10 \\
+\cite{sha3_ref7} & Virtex-6 & 4-Stage Inter-Round Pipeline & 392 & 4117 & 37.63 & 9.14 \\ \hline
+\cite{sha3_ref8} & Virtex-6 & Intra-Round Sub-Pipeline ($\pi/\chi$) & 397 & 1649 & 19.10 & 11.60 \\
+\cite{sha3_ref8} & Virtex-7 & Intra-Round Sub-Pipeline ($\pi/\chi$) & 434 & 1618 & 20.80 & 12.90 \\ \hline
+\cite{sha3_ref9} & Virtex-6 & Unrolled ($k=1$, 24 cycles) & 413 & 1432 & 9.93 & 6.93 \\
+\cite{sha3_ref9} & Virtex-6 & Unrolled ($k=12$, 2 cycles) & 57.9 & 15579 & 33.35 & 2.14 \\ \hline
+\cite{sha3_ref12} & Virtex-6 & Baseline & 153 & 871 & 3.68 & 4.22 \\
+\cite{sha3_ref12} & Virtex-6 & Unrolled $k=2$ & 45 & 2145 & 2.16 & 1.00 \\
+\cite{sha3_ref12} & Virtex-6 & Unrolled $k=2$ + Pipeline $n=2$ & 85 & 1416 & 4.08 & 2.88 \\
+HADES & Virtex-7 &  & 196.54 & 4699 &  &  \\ \hline
 \end{tabular}
 }
 \end{table}

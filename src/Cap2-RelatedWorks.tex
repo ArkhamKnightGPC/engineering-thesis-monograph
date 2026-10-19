@@ -5,7 +5,7 @@
 %    \item Apresentar porque o trabalho desenvolvido é importante (importância e necessidade para a sociedade, comparação com trabalhos relevantes consultados etc.).
 %\end{itemize}
 
-In this chapter, we present a comparative overview of hardware implementations for different subsets of SHA-3 security primitives. The goal of this discussion is to highlight the different design space decisions made for each implementation, the underlying data path synthesis techniques and how these decisions impact speed, power efficiency and resource utilization.
+The goal of this chapter is to present a comparative overview of published works for hardware implementations of SHA-3 security primitives. Although all implementations share the same underlying algorithm, they represent different design space decisions and implement different data path synthesis techniques resulting in different trade-offs on speed, power efficiency and resource utilization when synthesized for FPGA.
 
 The implementation described in this monograph involves a dedicated digital hardware architecture HADES and a software scheduler, the firmware for the HADES-SoC system that implements a driver for the HADES architecture responsible for controlling its operation. Similarly, the implementations presented here are works in hardware-software codesign with different partitions of responsability between the specialized hardware accelerator and the coupled software scheduler. It is important to highlight that this partition is a design decision that can affect the design complexity and performance metrics of the integrated system and direct comparison of the architectures requires attention to these nuances.
 
@@ -93,3 +93,7 @@ Wong et al. also implements an optimization for round constant generation by exp
 Finally, Vik Sundal et al. \cite{sha3_ref15} investigated a lightweight design strategy called combinational loop folding. In this configuration, the round transformation logic is split across multiple clock cycles with a time-multiplexing strategy to drastically reduce hardware area. Instead of processing 1600 Keccak state bits per clock cycle, the reduced round function module processes $\frac{1600}{\mathrm{FF}}$ bits where the parameter $\mathrm{FF}$ is called the folding factor. Loop folding reduces resource utilization for area-critical embedded systems, but the data throughput is heavily impacted.
 
 Because the Keccak-$f$ permutation introduces dependencies between the Keccak state bits, the folding strategy needs to split the state bits very carefully otherwise resolving these dependencies can require significant additional logic. Vik Sundal et al. present a folded architecture with a folding factor $FF = 4$, where the 1600-bit state is split into 4 slices of 400 bits, requiring 4 clock cycles per permutation round for a total latency of 96 cycles per message block.
+
+At this point, it is important to highlight the initial design decisions that were made to differentiate HADES from the hardware implementations discussed in this section.
+
+\textcolor{red}{Importante usar a seção de trabalhos relacionados como base para explicar o que o trabalho tem de diferente}

@@ -8,6 +8,8 @@ The HADES-SoC system is used to compare runtime metrics for the CROSS reference 
 
 \section{NEORV32 microcontroller platform}
 
+The NEORV32 microcontroller is a human-readable, fully platform-independent VHDL soft-core implementation of the RISC-V standard specifications. As shown in Figure \ref{fig:neorv32_cpu}, the internal core uses a classical two-stage pipelined architecture (Fetch, Execute) supporting the base \texttt{RV32I} ISA along with several standard ISA extensions (e.g., \texttt{M} for integer multiply/divide, \texttt{C} for compressed instructions, and \texttt{Zkn} for crypto extension support).
+
 \begin{figure}[h!]
     \centering
     \caption{Datapath architecture for the NEORV32 CPU}
@@ -16,6 +18,9 @@ The HADES-SoC system is used to compare runtime metrics for the CROSS reference 
     \par\vspace{0.01cm}
     {\footnotesize \raggedright Source: \cite{neorv32} \par}
 \end{figure}
+
+The overall microcontroller system topology (Figure \ref{fig:neorv32_microcontroller}) provides an integrated memory architecture along with standard peripheral controllers, making it an ideal anchor platform for hosting experimental hardware accelerators.
+
 
 \begin{figure}[h!]
     \centering
@@ -27,6 +32,8 @@ The HADES-SoC system is used to compare runtime metrics for the CROSS reference 
 \end{figure}
 
 \section{HADES-SoC system architecture}
+
+HADES-SoC attaches the HADES core to the NEORV32 interconnect as a memory-mapped peripheral. As illustrated in Figure \ref{fig:HADES_SoC}, integration relies on a Memory-Mapped I/O (MMIO) wrapper attached to the internal processor bus system. The wrapper maps the accelerator's control, configuration, and data streaming registers into dedicated CPU physical address space. This loosely-coupled configuration enables data transfers to proceed via standard load and store instructions throught the memory bus instructions without altering internal CPU execution logic or requiring custom instruction set extensions.
 
 \begin{figure}[h!]
     \centering
