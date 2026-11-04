@@ -1,11 +1,77 @@
-\chapter{Experiments and Results} \label{cap:resultados}
+\chapter{Results} \label{cap:resultados}
 
-\section{CROSS Parameter Sets and Optimization Corners}
+\section{Synthesis metrics for the HADES Keccak permutation stage}
 
-As discussed in Appendix \ref{cap:cryptographyBackground}, a critical parameter for the soundness error of CROSS is the number of elements in the challenge and response vectors, represented by the parameter $t \in \mathbb{N}$. The CROSS specification \cite{cross_specs} defines three different optimization corners for both variants, R-SDP and R-SDP(G), of CROSS:
+\begin{table}[h!]
+\centering
+\caption{Synthesis metrics for the Keccak permutation core in hardware implementations of SHA-3 cryptographic primitives}
+\label{tab:related_works_comparison}
+\resizebox{\textwidth}{!}{
+\begin{tabular}{|llccccc|}
+\hline
+\textbf{Implementation} & \textbf{Target FPGA} & \textbf{Architecture} & \begin{tabular}[c]{@{}c@{}}\textbf{$F_{\text{max}}$}\\ \textbf{(MHz)}\end{tabular} & \begin{tabular}[c]{@{}c@{}}\textbf{Area}\\ \textbf{(Slices)}\end{tabular} & \begin{tabular}[c]{@{}c@{}}\textbf{Throughput}\\ \textbf{(Gbps)}\end{tabular} & \begin{tabular}[c]{@{}c@{}}\textbf{Efficiency}\\ \textbf{(Mbps/Slice)}\end{tabular} \\ \hline
+\cite{sha3_ref6} & Virtex-6 & Baseline & 412 & 1115 & 9.89 & 8.87 \\
+\cite{sha3_ref6} & Virtex-6 & 2-Stage Inter-Round Pipeline & 391 & 2296 & 18.77 & 8.17 \\ \hline
+\cite{sha3_ref7} & Virtex-6 & 3-Stage Inter-Round Pipeline & 391 & 3965 & 28.15 & 7.10 \\
+\cite{sha3_ref7} & Virtex-6 & 4-Stage Inter-Round Pipeline & 392 & 4117 & 37.63 & 9.14 \\ \hline
+\cite{sha3_ref8} & Virtex-6 & Intra-Round Sub-Pipeline ($\pi/\chi$) & 397 & 1649 & 19.10 & 11.60 \\
+\cite{sha3_ref8} & Virtex-7 & Intra-Round Sub-Pipeline ($\pi/\chi$) & 434 & 1618 & 20.80 & 12.90 \\ \hline
+\cite{sha3_ref9} & Virtex-6 & Unrolled ($k=1$, 24 cycles) & 413 & 1432 & 9.93 & 6.93 \\
+\cite{sha3_ref9} & Virtex-6 & Unrolled ($k=12$, 2 cycles) & 57.9 & 15579 & 33.35 & 2.14 \\ \hline
+\cite{sha3_ref12} & Virtex-6 & Baseline & 153 & 871 & 3.68 & 4.22 \\
+\cite{sha3_ref12} & Virtex-6 & Unrolled $k=2$ & 45 & 2145 & 2.16 & 1.00 \\
+\cite{sha3_ref12} & Virtex-6 & Unrolled $k=2$ + Pipeline $n=2$ & 85 & 1416 & 4.08 & 2.88 \\ \hline
+\rowcolor{blue!20} HADES & Artix-7 & Baseline & 196.54 & 4699 & & \\
+\rowcolor{blue!15} HADES & Artix-7 & 2-Stage Intra-Round Pipeline & & & & \\
+\rowcolor{blue!20} HADES & Artix-7 & 5-Stage Intra-Round Pipeline & & & & \\ \hline
+\end{tabular}}
+\end{table}
+
+\section{Hardware Performance Monitor metrics for HADES-SoC}
+
+\subsection{Metrics for SHAKE128 and SHAKE256 runs}
+
+\begin{table}[h!]
+    \centering
+    \definecolor{gainGreen}{RGB}{210, 245, 210}
+    \caption{HPM metrics and speedup for SHAKE128 and SHAKE256 runs}
+    \label{tab:hpms_shakes}
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{|c|c|ccc|ccc|}
+        \hline
+        I/O String Sizes & & \multicolumn{3}{c|}{SHAKE128} & \multicolumn{3}{c|}{SHAKE256} \\
+         & & Reference & Accelerated with HADES & Gain & Reference & Accelerated with HADES & Gain \\
+        \hline
+        64 bytes & active clock cycles & 108468 & 7034 & \cellcolor{gainGreen}15.42$\times$ & 108468 & 7036 & \cellcolor{gainGreen}15.42$\times$ \\
+        & retired instructions & 176007 & 152907 & \cellcolor{gainGreen}1.15$\times$ & 176007 & 152908 & \cellcolor{gainGreen}1.15$\times$ \\
+        \hline
+        256 bytes & active clock cycles & 338077 & 27194 & \cellcolor{gainGreen}12.43$\times$ & 338077 & 27196 & \cellcolor{gainGreen}12.43$\times$ \\
+        & retired instructions & 215782 & 159132 & \cellcolor{gainGreen}1.36$\times$ & 215782 & 159130 & \cellcolor{gainGreen}1.36$\times$ \\
+        \hline
+        1024 bytes & active clock cycles & 1439903 & 107834 & \cellcolor{gainGreen}13.35$\times$ & 1623289 & 107836 & \cellcolor{gainGreen}15.05$\times$ \\
+        & retired instructions & 409622 & 175931 & \cellcolor{gainGreen}2.33$\times$ & 439708 & 175932 & \cellcolor{gainGreen}2.50$\times$ \\
+        \hline
+        4096 bytes & active clock cycles & 5480435 & 430394 & \cellcolor{gainGreen}12.73$\times$ & 6580751 & 430396 & \cellcolor{gainGreen}15.29$\times$ \\
+        & retired instructions & 1105157 & 231333 & \cellcolor{gainGreen}4.78$\times$ & 1285787 & 231334 & \cellcolor{gainGreen}5.56$\times$ \\
+        \hline
+    \end{tabular}}
+\end{table}
+
+\begin{figure}[h!]
+    \centering
+    \caption{HPM metrics as a function of I/O string sizes for SHAKE128 and SHAKE256}
+    \includegraphics[width=.9\textwidth]{images/py_plots/shake_performance_metrics.png}
+    \label{fig:SHAKE128_SHAKE256_experiment_plot}
+    \par\vspace{0.01cm}
+    {\footnotesize \raggedright Source: the author \par}
+\end{figure}
+
+\subsection{Metrics for CROSS signature scheme functions}
+
+As discussed in Appendix \ref{cap:cryptographyBackground}, a critical parameter for the soundness error of the CROSS signature scheme is the number of elements in the challenge and response vectors, represented by the parameter $t \in \mathbb{N}$. In other words, $t$ represents the number of parallel executions of the algorithm, since the probabilities of forgery in each execution are independent, the soundness error decreases exponentially as a function of $t$. The CROSS specification \cite{cross_specs} defines three different optimization corners for both variants, R-SDP and R-SDP(G), of CROSS:
 \begin{enumerate}[label=(\alph*)]
     \item \textbf{CROSS-fast}: small values of $t$ to reduce the signature and verification times.
-    \item \textbf{CROSS-small}: large values of $t$ to reduce signature sizes (in bytes).
+    \item \textbf{CROSS-small}: large values of $t$ to reduce signature sizes (in bytes), resulting in larger latencies and a larger memory footprint.
     \item \textbf{CROSS-balanced}: moderate values of $t$ to offer a trade-off between the fast and small variants.
 \end{enumerate}
 
@@ -48,30 +114,48 @@ As discussed in Appendix \ref{cap:cryptographyBackground}, a critical parameter 
     {\footnotesize \raggedright Source: \cite{cross_specs}\par}
 \end{table}
 
-In total, the CROSS specification defines 18 different parameter sets (2 variants $\times$ 3 NIST security levels $\times$ 3 optimization corners) shown in Table \ref{tab:cross_params}.
-
-\section{Synthesis metrics for the HADES Keccak permutation stage}
+In total, the CROSS specification defines 18 different parameter sets (2 variants $\times$ 3 NIST security levels $\times$ 3 optimization corners) shown in Table \ref{tab:cross_params}. In order to work under smaller memory requirements, the experiments reported in this chapter are performed for the \textbf{CROSS-fast CATEGORY 1} parameter set for both the RSDP and RSDP($G$) variants.
 
 \begin{table}[h!]
-\centering
-\caption{Synthesis metrics for the Keccak permutation cores in hardware implementations of SHA-3 cryptographic primitives}
-\label{tab:related_works_comparison}
-\resizebox{\textwidth}{!}{
-\begin{tabular}{llccccc}
-\hline
-\textbf{Implementation} & \textbf{Target FPGA} & \textbf{Architecture} & \begin{tabular}[c]{@{}c@{}}\textbf{$F_{\text{max}}$}\\ \textbf{(MHz)}\end{tabular} & \begin{tabular}[c]{@{}c@{}}\textbf{Area}\\ \textbf{(Slices)}\end{tabular} & \begin{tabular}[c]{@{}c@{}}\textbf{Throughput}\\ \textbf{(Gbps)}\end{tabular} & \begin{tabular}[c]{@{}c@{}}\textbf{Efficiency}\\ \textbf{(Mbps/Slice)}\end{tabular} \\ \hline
-\cite{sha3_ref6} & Virtex-6 & Baseline & 412 & 1115 & 9.89 & 8.87 \\
-\cite{sha3_ref6} & Virtex-6 & 2-Stage Inter-Round Pipeline & 391 & 2296 & 18.77 & 8.17 \\ \hline
-\cite{sha3_ref7} & Virtex-6 & 3-Stage Inter-Round Pipeline & 391 & 3965 & 28.15 & 7.10 \\
-\cite{sha3_ref7} & Virtex-6 & 4-Stage Inter-Round Pipeline & 392 & 4117 & 37.63 & 9.14 \\ \hline
-\cite{sha3_ref8} & Virtex-6 & Intra-Round Sub-Pipeline ($\pi/\chi$) & 397 & 1649 & 19.10 & 11.60 \\
-\cite{sha3_ref8} & Virtex-7 & Intra-Round Sub-Pipeline ($\pi/\chi$) & 434 & 1618 & 20.80 & 12.90 \\ \hline
-\cite{sha3_ref9} & Virtex-6 & Unrolled ($k=1$, 24 cycles) & 413 & 1432 & 9.93 & 6.93 \\
-\cite{sha3_ref9} & Virtex-6 & Unrolled ($k=12$, 2 cycles) & 57.9 & 15579 & 33.35 & 2.14 \\ \hline
-\cite{sha3_ref12} & Virtex-6 & Baseline & 153 & 871 & 3.68 & 4.22 \\
-\cite{sha3_ref12} & Virtex-6 & Unrolled $k=2$ & 45 & 2145 & 2.16 & 1.00 \\
-\cite{sha3_ref12} & Virtex-6 & Unrolled $k=2$ + Pipeline $n=2$ & 85 & 1416 & 4.08 & 2.88 \\
-HADES & Virtex-7 &  & 196.54 & 4699 &  &  \\ \hline
-\end{tabular}
-}
+    \centering
+    \caption{HPM metrics for RSDP \textbf{CROSS-small CATEGORY 1}}
+    \label{tab:hpms_rsdp}
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{|c|c|ccc|c|}
+        \hline
+        & & KEYGEN & SIGN & VERIFY & TOTAL \\
+        \hline
+        Reference & active clock cycles & 5309620 & 353461408 & 184549756 & 543320784 \\
+        & retired instructions & 1301158 & 83242706 & 42752582 & 127296446 \\
+        \hline
+        Accelerated with HADES & active clock cycles & 2838674 & 304840544 & 181861383 & 489540601 \\
+        & retired instructions & 876033 & 75020987 & 42381336 & 118278356 \\
+        \hline
+        \hline
+        \rowcolor{green!5} \multicolumn{2}{|c|}{Speedup} & 1.87$\times$ & 1.16$\times$ & 1.01$\times$ & 1.11$\times$ \\
+        \rowcolor{green!5} \multicolumn{2}{|c|}{Retired Instructions Gain} & 1.49$\times$ & 1.11$\times$ & 1.01$\times$ & 1.08$\times$ \\
+        \hline
+    \end{tabular}}
+\end{table}
+
+\begin{table}[h!]
+    \centering
+    \caption{HPM metrics for RSDP($G$) \textbf{CROSS-small CATEGORY 1}}
+    \label{tab:hpms_rsdpg}
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{|c|c|ccc|c|}
+        \hline
+        & & KEYGEN & SIGN & VERIFY & TOTAL \\
+        \hline
+        Reference & active clock cycles & 10888975 & 594410838 & 331002073 & 936301886 \\
+        & retired instructions & 2192751 & 113649767 & 64621418 & 180463936 \\
+        \hline
+        Accelerated with HADES & active clock cycles & 9653499 & 568673154 & 329149975 & 907476628 \\
+        & retired instructions & 1980986 & 109275265 & 64318563 & 175574814 \\
+        \hline
+        \hline
+        \rowcolor{green!5} \multicolumn{2}{|c|}{Speedup} & 1.13$\times$ & 1.05$\times$ & 1.01$\times$ & 1.03$\times$ \\
+        \rowcolor{green!5} \multicolumn{2}{|c|}{Retired Instructions Gain} & 1.11$\times$ & 1.04$\times$ & 1.01$\times$ & 1.03$\times$ \\
+        \hline
+    \end{tabular}}
 \end{table}

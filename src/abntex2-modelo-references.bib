@@ -147,6 +147,32 @@ and Masera, Guido},
   title={{TYRCA: A RISC-V Tightly-coupled accelerator for Code-based Cryptography}}
 }
 
+@misc{cv-x-if,
+  author = {{OpenHW Group}},
+  howpublished = {GitHub repository},
+  title = {{Core-V eXtension interface (CV-X-IF) }},
+  year = {2021},
+  link = {https://github.com/openhwgroup/core-v-xif/tree/main}
+}
+
+@inproceedings{riscv_integration,
+author = {Piscopo, Valeria and Dolmeta, Alessandra and Mirigaldi, Mattia and Martina, Maurizio and Masera, Guido},
+title = {A Deep Dive into Integration Methodologies in RISC-V},
+year = {2025},
+isbn = {9798400713934},
+publisher = {Association for Computing Machinery},
+address = {New York, NY, USA},
+url = {https://doi.org/10.1145/3706594.3726969},
+doi = {10.1145/3706594.3726969},
+abstract = {The integration methodology can significantly affect the performance of dedicated accelerators. This work explores this aspect, considering Keccak, a pivotal hashing standard in Post-Quantum Cryptography (PQC), as a case of study. The paper presents three versions of KRONOS (Keccak RISC-V Optimized eNgine fOr haShing): a loosely coupled memory-mapped accelerator, a tightly coupled approach, and an Instruction Set Extension (ISE). The latter two versions leverage the Core-V eXtension InterFace (CV-X-IF) interface, with and without, respectively, an additional register file to store the Keccak state. Experimental results demonstrate that the tightly coupled integration achieves the highest throughput-to-area ratio (1.070 Mb/(s · LUTs)), outperforming both the loosely coupled (0.937 Mb/(s · LUTs)) and coprocessor-based (0.386 Mb/(s · LUTs)) implementations. This confirms that a tightly integrated accelerator balances resource consumption and performance most effectively.},
+booktitle = {Proceedings of the 22nd ACM International Conference on Computing Frontiers: Workshops and Special Sessions},
+pages = {30–33},
+numpages = {4},
+keywords = {Hardware Accelerators, RISC-V, Keccak},
+location = {Cagliari, Italy},
+series = {CF '25 Companion}
+}
+
 @misc{dolmeta_thesis,
   author = {Dolmeta, Alessandra},
   howpublished = {Politecnico di Torino},
@@ -388,6 +414,17 @@ and Noah Waller},
   note      = {eBook ISBN 978-1-4419-8586-6}
 }
 
+@book{hennessy2017,
+  title     = {Computer Architecture: A Quantitative Approach},
+  author    = {John L. Hennessy and David A. Patterson},
+  edition   = {6th},
+  year      = {2017},
+  publisher = {Morgan Kaufmann Publishers Inc.},
+  address   = {San Francisco, CA, USA},
+  isbn      = {978-0-12-811905-1}
+}
+
+
 @inproceedings{royce1970,
   title={Managing the development of large software systems: Concepts and techniques},
   author={Royce, Winston W},
@@ -432,6 +469,16 @@ and Noah Waller},
   publisher    = {GitHub},
   url          = {https://github.com/stnolting/neorv32}
 }
+
+@manual{digilent_nexys4ddr_manual,
+  title        = {Nexys 4 DDR™ FPGA Board Reference Manual},
+  author       = {{Digilent, Inc.}},
+  organization = {Digilent, Inc.},
+  year         = {2016},
+  note         = {Document Number: 502-292},
+  url          = {https://digilent.com/reference/programmable-logic/nexys-4-ddr/reference-manual}
+}
+
 
 
 %%%%%%%%%%%%%%%%%% Keccak %%%%%%%%%%%%%%%%%%

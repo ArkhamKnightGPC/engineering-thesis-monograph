@@ -1,10 +1,7 @@
-\chapter{HADES: Hardware Architecture for SHA-3 Extendable-Output Functions} \label{cap:dev_HADES}
+\chapter{LOCO-SHA3: a LOosely-COupled data-stream coprocessor for SHA-3 functions} \label{cap:dev_LOCO_SHA3}
 
-HADES is a data-stream coprocessor that supports arbitrary input and output sizes for SHAKE128 and SHAKE256 runs. Three input signals can be programmed via memory-mapped registers to configure the behavior of each HADES run: the \texttt{sha3\_mode} signal that selects the SHAKE128 or SHAKE256 mode, the \texttt{clear} signal that resets the HADES input and output buffers and the \texttt{output\_length} integer signal that determines the number of valid output blocks produces at the squeezing phase.
-
-In order to integrate the specialized hardware into the reference pure software implementation, parts of the application code targeted for acceleration are modified in order to swap the original code for calls to the new hardware component. The approach chosen in this work is to select the SHA-3 related functions used in the CROSS reference implementation and provide modified versions where calls to our loosely-coupled hardware accelerator are used. For this reason, from the early design stages, compatibility with the endpoint software functions is an important consideration.
-
-The functions to be modified are listed in a \texttt{sha3.h} header file in the C reference implementation. It is important to note that while the system firmware written for experiments re-implements multiple different software functions, the HADES driver always reuses the same hardware resources. For this reason, as application code grows the use of a hardware accelerator results in significant gains on the executable binary's size with a modest overhead on the FPGA's resource utilization.
+HADES is a data-stream coprocessor that supports arbitrary input and output sizes for SHAKE128 and SHAKE256 runs.
+Three input signals can be programmed via memory-mapped registers to configure the behavior of each HADES run: the \texttt{sha3\_mode} signal that selects the SHAKE128 or SHAKE256 mode, the \texttt{clear} signal that resets the HADES input and output buffers and the \texttt{output\_length} integer signal that determines the number of valid output blocks produces at the squeezing phase.
 
 \begin{figure}[h!]
     \centering
@@ -14,6 +11,10 @@ The functions to be modified are listed in a \texttt{sha3.h} header file in the 
     \par\vspace{0.01cm}
     {\footnotesize \raggedright Source: the author \par}
 \end{figure}
+
+In order to integrate the specialized hardware into the reference pure software implementation, parts of the application code targeted for acceleration are modified in order to swap the original code for calls to the new hardware component. The approach chosen in this work is to select the SHA-3 related functions used in the CROSS reference implementation and provide modified versions where calls to our loosely-coupled hardware accelerator are used. For this reason, from the early design stages, compatibility with the endpoint software functions is an important consideration.
+
+The functions to be modified are listed in a \texttt{sha3.h} header file in the C reference implementation. It is important to note that while the system firmware written for experiments re-implements multiple different software functions, the HADES driver always reuses the same hardware resources. For this reason, as application code grows the use of a hardware accelerator results in significant gains on the executable binary's size with a modest overhead on the FPGA's resource utilization.
 
 In Table \ref{tab:list_func} we observe that the targeted functions can be clustered into four distinct groups. First, there are \texttt{init} functions that set the Keccak state register to zero at the beggining of a SHA-3 mode evaluation. Second, there are \texttt{absorb} functions that compute Keccak permutation rounds to consume the input string in the absorbing stage. Third, there are \texttt{finalize} functions that add domain separation suffixes to the input message string and the necessary padding in order to finalize the absorbing phase. And finally, there are \texttt{squeeze} functions that compute multiple Keccak permutation rounds to produce the desired output string in the squeeze stage.
 
@@ -38,6 +39,8 @@ In Table \ref{tab:list_func} we observe that the targeted functions can be clust
 {\footnotesize \raggedright Source: the author \par}
 \end{table}
 
+\section{Hardware implementation}
+
 Figure \ref{fig:HADESgeneral} shows the 3-stage approach used for the HADES design. The Keccak permutation stage and its data throughput are decoupled from the input and output data stream processing stages. In particular, this allows different word sizes to be adopted for the I/O streams with a minimal redesign effort to the core HADES components. Only the decoupling buffers linking the different architecture stages need to be redimensioned in case the data throughput of a particular stage changes.
 
 \begin{figure}[h!]
@@ -51,13 +54,15 @@ Figure \ref{fig:HADESgeneral} shows the 3-stage approach used for the HADES desi
 
 Because the CROSS parameters define input and output sizes for SHA-3 functions that are not multiples of 64 or 32 bits, an 8-bit word size is the simplest choice to simplify the firmware code integrating the HADES driver to the CROSS reference implementation. The 8-bit \texttt{uint8\_t} elements from the reference code can then be directly mapped to the HADES I/O interface and allow HADES to perform $10*1$ padding in hardware and support incremental squeeze operations.
 
-\section{Input and Output Processing Stages}
+\subsection{Input and Output Processing Stages}
 
 The input and output processing stages in the architecture perform closely related functions. The input stage must transform a serialized input stream and parallel input blocks and must bridge two components with different data throughputs: the system bus where the processor writes the input stream and the HADES Keccak permutation stage. Similarly, the output stage must transform a 1600-bit parallel Keccak state block into a serialized output stream and bridges the HADES Keccak permutation stage data throughput rate back into the system bus where the output is written back to the system processor.
 
 These functionalities are implemented by two different types of shift registers: a Serial-Input-Parallel-Output (SIPO) register and a Parallel-Input-Serial-Output (PISO) register. Both are implemented as linked-lists of flip-flops where input is fed to the leftmost flip-flop and each pulse of a dedicated shift signal moves the input to the next flip flop.
 
-\section{Keccak Permutation Stage}
+\subsection{Decoupling Buffers}
+
+\subsection{Keccak Permutation Stage}
 
 \begin{figure}[h!]
     \centering

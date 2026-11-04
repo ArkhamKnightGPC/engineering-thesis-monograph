@@ -79,15 +79,9 @@ In May 2026, after two rounds of selection several of these new candidates were 
     \item and the isogeny based scheme SQIsign \cite{SQIsign}.
 \end{itemize}
 
-The diversity in the types of mathematical problems used to design PQC schemes is important. The NIST call for proposals \cite{NISTcriteria} highlights that different PQC schemes may have completely different design attributes and mathematical foundations, so a direct comparison of candidates is very difficult in a general setting because each algorithm offers different trade-offs in performance, key sizes, ciphertext size, side-channel resistance.
+The diversity in the types of mathematical problems used to design PQC schemes is important. The NIST call for proposals \cite{NISTcriteria} highlights that different PQC schemes may have completely different design attributes and mathematical foundations, so a direct comparison of candidates is very difficult in a general setting because each algorithm offers different trade-offs in performance, key sizes, ciphertext size, side-channel resistance. Also, in case an efficient attack is discovered that breaks a security assumption for a certain scheme, then systems can migrate to another algorithm using different security assumptions.
 
-Also, in case an efficient attack is discovered that breaks a security assumption for a certain scheme, then systems can migrate to another algorithm using different security assumptions.
-
-In Figures \ref{fig:pqc_keysizes} and \ref{fig:pqc_latencies}, it is possible to visualize and compare different trade-offs for the signature schemes currently under consideration in the NIST standardization process as well as already standardized schemes in all possible security levels and optimization configurations provided at compilation time \cite{PQSORT}.
-
-We observe that there are multiple measurements for each scheme in Figures \ref{fig:pqc_keysizes} and \ref{fig:pqc_latencies}. Each point in the plot corresponds to a NIST security level $\lambda$ with a specific parameter set and an optimization corner defined for a specific class of compute platforms \cite{PQSORT}.
-
-The NIST security levels $\lambda \in \{1,2,3,4,5\}$ are based on the range of security strenghts offered by previously existing NIST symmetric cryptography standards \cite{NISTcriteria}. In other words, an attack to break the security of a PQC scheme with parameters at security level $\lambda$ must require computational resources equivalent to a brute-force attack to some symmetric cryptography standard. Following the NIST call for proposals \cite{NISTcriteria}, the digital signature candidate schemes in the standardization process must provide tunable parameter sets for $\lambda \in \{1, 3, 5\}$.
+To support applications with different computational resources and security requirements, the specification for a PQC scheme describes variants each targetting a different NIST security level. The NIST security levels $\lambda \in \{1,2,3,4,5\}$ are based on the range of security strenghts offered by previously existing NIST symmetric cryptography standards \cite{NISTcriteria}. In other words, an attack to break the security of a PQC scheme variant with parameters at security level $\lambda$ must require computational resources equivalent to a brute-force attack to the set symmetric cryptography standards that define security level $\lambda$ as shown in Table \ref{tab:security_levels}. Following the NIST call for proposals \cite{NISTcriteria}, the digital signature candidate schemes in the standardization process must provide tunable parameter sets for $\lambda \in \{1, 3, 5\}$.
 
 \begin{table}[h!]
     \centering
@@ -112,51 +106,117 @@ The NIST security levels $\lambda \in \{1,2,3,4,5\}$ are based on the range of s
     {\footnotesize \raggedright Source: the author\par}
 \end{table}
 
-\begin{figure}[h!]
-    \centering
-    \caption{Sizes for public keys and signature in bytes for PQC signature schemes}
-    \resizebox{.99\textwidth}{!}{
-        \includegraphics{images/pqc_keysizes.png}
-    }
-    \label{fig:pqc_keysizes}
-    {\footnotesize \raggedright Source: \cite{PQSORT} \par}
-\end{figure}
+%In Figures \ref{fig:pqc_keysizes} and \ref{fig:pqc_latencies}, it is possible to visualize and compare different trade-offs for the signature schemes currently under consideration in the NIST standardization process as well as already standardized schemes in all possible security levels and optimization configurations provided at compilation time \cite{PQSORT}.
+
+%We observe that there are multiple measurements for each scheme in Figures \ref{fig:pqc_keysizes} and \ref{fig:pqc_latencies}. Each point in the plot corresponds to a NIST security level $\lambda$ with a specific parameter set and an optimization corner defined for a specific class of compute platforms \cite{PQSORT}.
+
+%\begin{figure}[h!]
+%    \centering
+%    \caption{Sizes for public keys and signature in bytes for PQC signature schemes}
+%    \resizebox{\textwidth}{!}{
+%        \includegraphics{images/pqc_keysizes.png}
+%    }
+%    \label{fig:pqc_keysizes}
+%    {\footnotesize \raggedright Source: \cite{PQSORT} \par}
+%\end{figure}
+
+%\begin{figure}[h!]
+%    \centering
+%    \caption{Latencies for signature generation and verification algorithms in clock cycles for PQC signature schemes}
+%    \resizebox{\textwidth}{!}{
+%        \includegraphics{images/pqc_latencies.png}
+%    }
+%    \label{fig:pqc_latencies}
+%    {\footnotesize \raggedright Source: \cite{PQSORT} \par}
+%\end{figure}
+
+\subsection{Digital Signature Algorithms}
+
+The IETF, in RFC 4949 \cite{rfc4949}, defines a security service as a processing or communication service that is provided by a system to give a specific kind of protection to system resources, and defines many different types of security services: access control service, audit service, availability service, data confidentiality service, data integrity service, data origin authentication service, non-repudiation service, peer entity authentication service, system integrity service.
+
+We can categorize the different components in a security system by the security service that each of them provide. For example, the goal of cryptographic ciphers used for the encryption and decryption of messages is to provide a data confidentiality service, making the message contents accessible only to legitimate users.
+
+Digital signature algorithms aim to provide three different services: a data integrity service, giving the receiver assurance that data received is exactly as sent by an authorized entity, a data origin authentication service, giving the receiver assurance that the sender is exactly who they claim to be, and a non-repudiation service, the sender cannot deny having sent a message that they have signed.
+
+We present a model to describe the general structure of a digital signature scheme, based on the basic communication model shown previously. We have two parties called Alice (the signer) and Bob (the verifier). The digital signature scheme is defined by a triplet of probabilistic polynomial-time algorithms $(\texttt{KeyGen}, \, \texttt{Sign}, \, \texttt{Verify})$.
 
 \begin{figure}[h!]
     \centering
-    \caption{Latencies for signature generation and verification algorithms in clock cycles for PQC signature schemes}
-    \resizebox{.99\textwidth}{!}{
-        \includegraphics{images/pqc_latencies.png}
-    }
-    \label{fig:pqc_latencies}
-    {\footnotesize \raggedright Source: \cite{PQSORT} \par}
+    \caption{Communication chart for a digital signature algorithm}
+    \begin{tikzpicture}[
+        >=stealth,
+        thick
+    ]
+
+    % Participants
+    \node (alice) at (0,0) [align=center] {
+        \textbf{Alice} \\
+        \includegraphics[width=1.2cm]{images/alice.png}\\ \vspace{.2cm}
+    };
+    \node (bob) at (6,0) [align=center] {
+        \textbf{Bob} \\
+        \includegraphics[width=1.2cm]{images/bob.png}\\ \vspace{.2cm}
+    };
+
+    % KeyGen (local to Alice)
+    \node at (0,-1.3) {$(sk, \, pk) \xleftarrow{\$} \texttt{KeyGen}(\lambda)$};
+    \draw[->] (0,-2) -- (6,-2) node[midway,above] {$pk$};
+
+    % Signing (local to Alice)
+    \node at (0,-3) {$\mathrm{sgn} \gets \texttt{Sign}(sk, \, \mathrm{msg})$};
+    \draw[->] (0,-3.7) -- (6,-3.7) node[midway,above] {$(\mathrm{msg},\, \mathrm{sgn})$};
+
+    % Verify (local to Bob)
+    \node at (6,-5) {Accept $\iff \texttt{Verify}(pk, \, \mathrm{msg}, \, \mathrm{sgn}) = 1$};
+
+    \end{tikzpicture}
+    \label{fig:comm_model}
+    \par\vspace{0.01cm}
+    {\footnotesize \raggedright Source: the author\par}
 \end{figure}
 
-For the candidate schemes, obtaining improved performance over the other candidates and over the currently standardized algorithms often requires hardware acceleration. Generally speaking, PQC schemes are based on complex mathematical constructions that require larger key sizes, longer messages and more computationally intensive primtives than classical cryptosystems. For general-purpose processors on constrained embedded systems, the high requirements in both memory and computing power present a challenge for the deployment of PQC algorithms \cite{dolmeta_thesis}.
+In the model, we introduce a security parameter $\lambda \in \mathbb{N}$ that quantifies the level of security for a particular instance of the signature scheme. As we discussed in the introduction, following the NIST call for proposals \cite{NISTcriteria}, digital signature candidate schemes provide tunable parameter sets for NIST security levels 1, 3 and 5. This security level, and their corresponding $\lambda$ value, will determine the length of the public key $pk$ and the private key $sk$.
+
+\begin{enumerate}[label=(\alph*)]
+    \item $\texttt{KeyGen}(\lambda)$: the probabilistic key generation algorithm is run by the signer Alice. It outputs a pair of keys $(sk, pk)$. The key $pk$ is the public verification key, which is distributed openly, and $sk$ is the private signing key, which Alice must keep secret.
+    \item $\texttt{Sign}(sk, \mathrm{msg})$: signing algorithm takes Alice's secret key $sk$ and a message $\mathrm{msg}$ as input. It outputs a digital signature $\mathrm{sgn}$.
+    \item $\texttt{Verify}(pk, \mathrm{msg}, \mathrm{sgn})$: verification algorithm is run by the verifier Bob (or any third party). It takes the public key $pk$, the message $\mathrm{msg}$, and the signature $\mathrm{sgn}$. It outputs $1$ if the signature is valid, and $0$ otherwise.
+\end{enumerate}
+
+It is important to observe that a digital signature scheme relies on the secure distribution of the public key $pk$ to potential verifiers. In our model, Bob must be confident that $pk$ belongs to Alice and malicious attempts to impersonate Alice and distribute a public key must be rejected. However, note that once $pk$ is distributed, the digital signaure scheme guarantees the security of an unlimited number of messages and can even be used to ensure the reliable distribution of other public keys in the future.
+
+%In this chapter, we also present identification protocols. An identification protocol aims to provide a peer entity authentication service. We focus on a subset of these protocols called Zero-Knowledge Identification (ZK-ID) Protocols. These protocols allow Alice to prove her identity to a verifier server without providing a password by means of a Zero-Knowledge (ZK) proof.
+For a detailed construction of the CROSS and SLH-DSA signature schemes, please check Appendixes \ref{cap:CROSSbackground} and \ref{cap:SLHDSAbackground}.
 
 \subsection{Strategies for Cryptographic Hardware Implementations}
 
-The algorithm submissions in the NIST competition contain reference software implementations in the C programming language that can be used in applications implementing these algorithms in many general-purpose systems. However, depending on the specific application, there are several reasons for implementing cryptographic algorithms in hardware. The first reason is that hardware platforms are typically more energy efficient than software platforms, this is particularly important in battery powered embedded systems. Hardware implementations can also typically achieve lower latencies and higher throughput than software implementations. Finally, hardware implementations are generally less vulnerable to attacks than software implementations. It is important to point out here that side-channel attacks and hardware trojans are active research areas, but in general hardware implementations are harder to tamper and modify for attacks.
+All algorithm submissions in the NIST competition contain reference software implementations in the C programming language. These pure software implementations offer portability and easy deployment for applications running in general-purpose systems. However, their execution time and energy consumption can be prohibitive in constrained environments such as IoT or mobile devices. Generally speaking, PQC algorithms are based on complex mathematical constructions that require larger key sizes, longer messages and more computationally intensive primtives than classical cryptosystems. For the candidate schemes, obtaining improved performance over the other candidates and over the currently standardized algorithms often requires hardware acceleration \cite{dolmeta_thesis}.
 
-There are four distinct approaches in the literature for hardware cryptography implementations \cite{TYRCA}: purely hardware-based, loosely-coupled to the CPU, tightly-coupled to the CPU, and co-processors.
+In general, hardware implementations are more energy efficient, which is particularly important in battery powered embedded systems. Hardware implementations can also typically achieve lower latencies and higher throughput than software implementations and, from a security perspective, hardware implementations are also harder to tamper and exploit than software implementations. In particular, for timing-based attacks, it is easier to achieve constant-time execution on hardware. Active fields of research such as side-channel attacks and hardware trojans rely on strong assumptions including, for example, physical access to the device or a compromised agent in the circuit's manufacturing chain.
+
+There also disadvantages to fully hardware-based implementations. They require a significant design and verification effort, increase the area overhead for the physical design and have limited flexibility for design updates. For post-quantum cryptography implementations specifically, as the standardization process for many PQC algorithms is still ongoing, it is important to propose acceleration approaches with a high level of flexibility that can be adapted as the protocols change and their parameters evolve \cite{dolmeta_thesis}.
+
+The literature has progressively moved from fully hardware-based scheme implementations toward more specialized acceleration strategies \cite{keccakDMA}. Hardware acceleration strategies, shown in Figure \ref{fig:hw_acc_arqs}, adopt a hardware/software co-design paradigm, where a general-purpose core executing the system's software can offload specific program routines to specialized hardware modules, commonly called \textbf{coprocessors}. In this paradigm, most tasks are implemented in software to be compiled and executed by the general-purpose CPU, and only the compute-dominant primitives representing performance bottlenecks of the algorithm are implemented with specialized hardware \cite{schaumont2012}. The resulting systems combine the adaptability of software with the efficiency of specialized hardware.
+
+Note that this idea is closely related to Amdahl's law, which states that the performance improvement gained from using some faster mode of execution is limited by the fraction of the runtime where the faster mode is used \cite{hennessy2017}. For this reason, hardware implementations focus on specific program routines that contribute significantly to the program's runtime. This way, the performance improvement gained is sufficient to justify the higher costs involved in hardware implementation.
 
 \begin{figure}[h!]
     \centering
     \caption{Different hardware accelerator architectures on a system-on-chip}
     % Top row
-    \begin{subfigure}{0.45\textwidth}
+    \begin{subfigure}{0.35\textwidth}
         \centering
         \begin{circuitikz}
 
         % Nodes
         \node[draw, rounded corners, minimum width=1cm, minimum height=1cm] (cpu) {\footnotesize\centering CPU};
-        \node[draw, rounded corners, fill=red!20, right=3cm of cpu, minimum width=1cm, minimum height=1cm] (acc) {\footnotesize\centering Accelerator};
+        \node[draw, rounded corners, fill=red!20, right=2cm of cpu, minimum width=1cm, minimum height=1cm] (acc) {\footnotesize\centering Accelerator};
 
         % Bus as labeled arrow
         \draw[<->, thick] (cpu) -- node[above] {\scriptsize System Bus} (acc);
 
         \end{circuitikz}
-        \caption{Loosely-coupled}
+        \caption{Loosely-coupled architecture}
     \end{subfigure}
     \begin{subfigure}{0.45\textwidth}
         \centering
@@ -180,7 +240,7 @@ There are four distinct approaches in the literature for hardware cryptography i
         \node[block, minimum width=.5cm] at (-1.8, 0.7) (decode) {\scriptsize\centering Decode};
         \node[block, minimum width=.5cm] at (1.7, 0.7) (alu) {\scriptsize\centering ALU};
         \node[block, minimum width=.7cm] at (-1.8,-0.3) (rf) {\scriptsize\centering RF};
-        \node[block, minimum width=.7cm, fill=red!20] at (1.8,-0.3) (acc) {\tiny\centering Accelerator};
+        \node[block, minimum width=.7cm, fill=red!20] at (1.8,-0.3) (acc) {\tiny\centering Coprocessor};
 
         % ID
         \draw[->] (-2.9, 0.7) -- (decode.west);
@@ -195,7 +255,7 @@ There are four distinct approaches in the literature for hardware cryptography i
         \draw[->, red] (acc.east) -- (2.9, -0.3);
 
         \end{tikzpicture}
-        \caption{Tightly-coupled}
+        \caption{Tightly-coupled architecture}
     \end{subfigure}
 
     \vspace{0.6cm}
@@ -225,9 +285,9 @@ There are four distinct approaches in the literature for hardware cryptography i
         \node[block, minimum width=.5cm] at (1.7, 0.7) (alu) {\scriptsize\centering ALU};
         \node[block, minimum width=.7cm] at (-1.8,-0.3) (rf) {\scriptsize\centering RF};
 
-        % co-processor and dispatcher
+        % coprocessor and dispatcher
         \node[block, minimum width=.9cm, fill=red!20, above=.4cm of decode] (disp) {\tiny\centering Dispatcher};
-        \node[block, minimum width=1.2cm, fill=red!20, right=1.8cm of disp] (cop) {\tiny\centering Co-processor};
+        \node[block, minimum width=1.2cm, fill=red!20, right=1.8cm of disp] (cop) {\tiny\centering Coprocessor};
 
         %standard connections
         \draw[->] (-2.9, 0.7) -- (decode.west);
@@ -238,32 +298,28 @@ There are four distinct approaches in the literature for hardware cryptography i
         \draw[->] (0.7, 0.7) -- (alu.west);
         \draw[->] (alu.east) -- (2.9, 0.7);
 
-        % co-processor connections
+        % coprocessor connections
         \draw[->, red] (decode.north) -- (disp.south);
         \draw[->, red] (disp.east) -- (cop.west);
         \end{tikzpicture}
-        \caption{Co-processor}
+        \caption{Tightly-coupled interface architecture}
     \end{subfigure}
     \par\vspace{0.01cm}
     {\footnotesize \raggedright Source: the author\par}
     \label{fig:hw_acc_arqs}
 \end{figure}
 
-In purely hardware-based implementations, the methodology adopted is to fully encapsulate the algorithms into hardware blocks independent of the CPU. This approach offers the greatest performance gain but consumes significant circuit area, and its flexibility is quite limited. The literature has progressively moved from full-function protocol implementation toward more specialized acceleration strategies \cite{keccakDMA}.
+Approaches in the literature for hardware accelerator implementations can be split into two classed: loosely-coupled to the CPU and tightly-coupled to the CPU \cite{riscv_integration}.
 
-This idea is heavily inspired in Amdahl's law which states that the overall performance improvement gained by optimizing a part of a system is limited by the fraction of time that the improved part is actually used. Furthermore, as the standardization process for many PQC algorithms is still ongoing, it is important to propose acceleration approaches with a high level of flexibility that can be adapted as the protocols change and their parameters evolve \cite{dolmeta_thesis}. It is important to point out that the development effort for a purely hardware-based implementation is quite high.
+In the loosely-coupled accelerator approach, the selected performance bottlenecks are implemented as memory-mapped peripheral components connected to the CPU via the system bus. When the CPU needs to execute one of these bottlenecks, it sends a request over the bus to the accelerator, which performs the necessary calculations and sends back the result. For operations with large operands, loosely-coupled accelerators can implement a Direct Memory Access (DMA) controller to perform load/store operations on the system's memory without the CPU. From a design point of view, loosely-coupled components favor modularity and flexibility (designs are isolated and can be reused). Loosely-coupled systems are also less likely to exhibit unexpected behaviors in physical hardware than tightly coupled systems \cite{keating2011}. A drawback in this approach is the communication overhead due to communication over the system bus, a resource that is shared with other peripherals.
 
-The remaining strategies shown in Figure \ref{fig:hw_acc_arqs} adopt a hardware/software co-design paradigm, where the specialized hardware accelerators are assisted by a general-purpose CPU. In this paradigm, most tasks are implemented in software to be compiled and executed by the general-purpose CPU, and only the compute-dominant primitives representing performance bottlenecks of the algorithm are implemented with specialized hardware \cite{schaumont2012}. The resulting systems combine the adaptability of software with the efficiency of specialized hardware.
+In the tightly-coupled approach, the bottlenecks are implemented as new instructions proposed as extensions to the processor's Instruction Set Architecture (ISA), called Instruction Set Extensions (ISE). Traditionally, this approach requires modifications to the processor pipeline, specifically the decode and execute stages. It is important to note that these ISA extensions are geared toward simple operations, with a limited number of operands in the CPU's general-purpose register file, and require compiler adaptations so that new instructions can be issued to the CPU to accelerate software applications.
 
-In the loosely-coupled accelerator approach, the selected performance bottlenecks are implemented as memory-mapped peripheral components connected to the CPU via the system bus. When the CPU needs to execute one of these bottlenecks, it sends a request over the bus to the accelerator, which performs the necessary calculations and sends back the result. For operations with large operands, where direct memory access (DMA) is required, loosely-coupled accelerators are the preferred aproach. From a design point of view, loosely-coupled components favor modularity and flexibility (designs are isolated and can be reused). Loosely-coupled systems are also less likely to exhibit unexpected behaviors in physical hardware than tightly coupled systems \cite{keating2011}. A drawback in this approach is the communication overhead due to communication over the system bus, a resource that is shared with other peripherals.
-
-In the tightly-coupled approach, the bottlenecks are implemented as new instructions proposed as extensions to the processor's ISA (Instruction Set Architecture). This approach requires modifications to the processor pipeline—specifically the decode and execute stages—and utilizes the CPU's general-purpose register file. It is important to note that these ISA extensions are geared toward simple operations and require compiler adaptations so that new instructions can be generated to accelerate software applications.
-
-Co-processors represent a compromise between the loosely-coupled and tightly-coupled implementations. The co-processor is implemented as a separate peripheral connected to the CPU via a dedicated interface. When the CPU needs to call the co-processor to execute a customized instruction, this call is done via the dedicated interface by a dispatcher connected directly to the CPU's ID (instruction decode) stage. The co-processor approach minimizes the implementation's impact on the CPU's pipelined and also avoids the communication latency of using the central bus.
+A more flexible implementation strategy for tightly-coupled accelerators is the use of standardized coprocessor interfaces, such as the RISC-V CV-X-IF interface \cite{cv-x-if}. In this approach, a standardized dispatcher interface is used to replace decode stage modifications. As a consequence, the accelerator's ISE is implemented outside the CPU's pipeline and integrated via the dedicated dispatcher interface. The use of a tightly coupled coprocessor interface minimizes the implementation's impact on the CPU's pipeline, makes the accelerator compatible with all CPUs supporting the used coprocessor interface, and also avoids the communication latency of using the central bus.
 
 \section{C-code Profiling}
 
-According to Amdahl's law the overall performance improvement gained by our hardware accelerator, which will target a single part of the CROSS algorithm, is limited by the fraction of time that the improved part is actually used. For this reason, it is necessary to profile the reference C-code for CROSS and understand which are the viable and interesting acceleration targets.
+For a given target algorithm, the performance improvement gained from using a hardware coprocessor implementing primitive $\mathcal{P}$ is limited by the fraction of time primitive $\mathcal{P}$ is used, according to Amdahl's law. For this reason, this section is dedicated to presenting profiling information for the reference implementations of CROSS and SLH-DSA. With the profiling data, we will conclude that main computational bottleneck for both algorithms are functions from the Secure Hash Algorithm-3 (SHA-3) NIST standard \cite{sha3} that defines a family of four cryptographic hash functions (SHA3-224, SHA3-256, SHA3-384 and SHA3-512) and two extendable-output functions (XOFs) used for sampling random numbers (SHAKE128 and SHAKE256). This provides strong motivation for integrating a SHA-3 hardware accelerator on applications using CROSS and SLH-DSA.
 
 \begin{figure}[h!]
     \centering
@@ -285,10 +341,7 @@ According to Amdahl's law the overall performance improvement gained by our hard
 
 The profiling data presented in Figures \ref{fig:cross_rsdp_profiling} and \ref{fig:cross_rsdpg_profiling} was collected using Linux's \texttt{perf} profiling tool on the reference benchmark for CROSS. The benchmark for CROSS supports the different parameter sets and optimization corners defined in its specification. For this analysis, we focused on the balanced configuration for each NIST security level. The data represents self-overhead, isolating the clock cycles spent within the code specific to each function and not inside its function calls.
 
-We observe for both variants of CROSS, R-SDP and R-SDP(G), Keccak permutation routines represent the algorithm's main bottleneck. These routines are called by functions from the Secure Hash Algorithm-3 (SHA-3) NIST standard \cite{sha3} that defines a family of four cryptographic hash functions (SHA3-224, SHA3-256, SHA3-384 and SHA3-512) and two extendable-output functions (XOFs) used for sampling random numbers (SHAKE128 and SHAKE256).
-
-In the case of CROSS, the SHA-3 security primitives used are the SHAKE128 and SHAKE256 functions. This provides strong motivation for a integrating a hardware accelerator for SHA-3 XOFs on applications using CROSS.
-
+We observe for both variants of CROSS, R-SDP and R-SDP(G), the algorithm's main bottleneck are Keccak permutation routines. As we will discuss in Chapter \ref{cap:sha3Background}, these routines are called from SHA-3 functions. More specifically, in the case of CROSS, two different SHA-3 functions are used: the SHAKE128 and SHAKE256 functions.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Objectives}
@@ -300,14 +353,7 @@ In the case of CROSS, the SHA-3 security primitives used are the SHAKE128 and SH
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%
 
-The primary objective of this work is to design, implement, and evaluate a dedicated digital hardware architecture for the extendable-output functions of the SHA-3 standard with decoupled Input/Output stages designed for integration as a loosely-coupled accelerator, named HADES.
-
-Currently, the project is divided into two primary objectives:
-
-\begin{enumerate}[label=(\alph*)]
-\item Develop the HADES architecture, with a clear division into three stages: a stage for processing the input data stream, a stage for the Keccak permutation, and a stage for processing the output data stream. The operation of the HADES architecture is validated through functional simulations comparing the output of the hardware block with the output generated by the reference C code.
-\item Develop a RISC-V System-on-Chip(SoC) integrating the HADES architecture, named HADES-SoC, demonstrating the integration of the architecture into a larger system as a loosely-coupled accelerator. For validation of the SoC, this work uses FPGA-accelerated simulations performed on Altera's DE10-Lite FPGA development board \cite{de10lite} comparing the hardware output with the output generated by the reference C code. The speed-up achieved in the execution of the reference implementation of the CROSS scheme is evaluated to verify the practical value of adopting the HADES architecture. The Electronic Design Automation(EDA) tool for the target FPGA (Intel Quartus Prime) enables the collection of additional metrics.
-\end{enumerate}
+\textcolor{red}{acho que dá pra escrever melhor o objetivo, vamos voltar aqui depois!!}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Organisation}
@@ -316,18 +362,23 @@ Currently, the project is divided into two primary objectives:
 %Lembre-se de colocar rótulos nos capítulos e seções (com label{} ) e depois utilizar o ref{}
 %Por exemplo, o Capítulo \ref{cap:conceitos} apresenta conceitos....
 
-In this monograph, we document the development of a dedicated digital hardware architecture implementation for the SHA-3 extendable-output functions for code-based digital signature scheme CROSS. The following chapters are organized as follows:
+\textcolor{red}{vamos deixar para escrever esses resumos de capítulo no final para poder contar bem a história da monografia!!}
 
-\textcolor{red}{vamos deixar para escrever esses resumos de capítulo conforme a gente for finalizando eles}
+Chapter \ref{cap:sha3Background} presents
 
-\begin{enumerate}[label=(\alph*)]
-    \item Chapter \ref{cap:sha3Background} presents a construction of the cryptographic hash functions in the SHA-3 standard, providing the theoretical basis for the modelling and design of the HADES architecture.
-    \item Chapter \ref{cap:relatedWorks} presents an overview of state of the art SHA-3 hardware-based implementations, presenting the possible choices of design parameters and architectures in order to justify and compare the design decisions made during the development of the HADES architecture.
-    \item Chapter \ref{cap:metodo} presents the methodology used during the development of the project. The project's development process is presented as a list of linear, independent phases following Royce's waterfall methodology. A timeline used for the execution of the project is also presented.
-    \item Chapter \ref{cap:especificacao} presents functional and non-functional requirements established to guide the implementation phase of the project.
-    \item Chapter \ref{cap:dev_HADES} presents
-    \item Chapter \ref{cap:dev_HADES_SoC} presents
-    \item Chapter \ref{cap:resultados} presents
-    \item Chapter \ref{cap:consideracoes} presents
-    \item Appendix \ref{cap:cryptographyBackground} presents an overview of different cryptography concepts and gradually constructs a simplified version of the CROSS digital signature scheme.
-\end{enumerate}
+Chapter \ref{cap:relatedWorks} presents
+
+Chapter \ref{cap:especificacao} presents
+
+Chapter \ref{cap:dev_LOCO_SHA3} presents
+
+Chapter \ref{cap:dev_LOCO_SoC} presents
+
+Chapter \ref{cap:resultados} presents
+
+Chapter \ref{cap:consideracoes} presents
+
+Appendix \ref{cap:CROSSbackground} presents
+
+Appendix \ref{cap:SLHDSAbackground} presents
+

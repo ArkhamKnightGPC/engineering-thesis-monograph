@@ -1,4 +1,4 @@
-\chapter{Cryptography Background} \label{cap:cryptographyBackground}
+\chapter{Construction of the CROSS signature scheme} \label{cap:CROSSbackground}
 
 \section{Theory of Linear Codes}
 
@@ -63,63 +63,6 @@ Let matrix $\bar{M} = (\bar{a_{i,j}}) \in \mathbb{F}_z^{m \times n}$ be the matr
 In the R-SDP(G) problem, we are given the parity-check matrix $H$,a syndrome $s$, a generator $g  \in \mathbb{F}_q^\ast$ defining a subspace $E = \{g,..., g^z\}^n \subset \mathbb{F}_q^n$ and a matrix $\bar{M} = (\bar{a_{i,j}}) \in \mathbb{F}_q^{m \times n}$ built over the entries of the generating set $\{a_1,...,a_m\}$ with $a_i \in E^n$ defining a group $\mathcal{G} = \langle a_1,...,a_m \rangle $. We must find an error vector $e \in \mathcal{G}$ such that $\mathbf{s} = \mathbf{e}H^\intercal$.
 
 Both R-SDP and R-SDP(G) are proven to be NP-hard. While the security hypothesis of R-SDP is considered more robust than that of R-SDP(G), working with a proper subgroup allows for smaller vector representations of size $m < n$ providing smaller signatures and a smaller run time for $\texttt{KeyGen}$, $\texttt{Sign}$ and $\texttt{Verify}$ \cite{cross_specs}. For this reason, the specification for CROSS proposes variants for both R-SDP and R-SDP(G).
-
-\section{Digital Signature Algorithms}
-
-The IETF, in RFC 4949 \cite{rfc4949}, defines a security service as a processing or communication service that is provided by a system to give a specific kind of protection to system resources, and defines many different types of security services: access control service, audit service, availability service, data confidentiality service, data integrity service, data origin authentication service, non-repudiation service, peer entity authentication service, system integrity service.
-
-We can categorize the different components in a security system by the security service that each of them provide. For example, the goal of cryptographic ciphers used for the encryption and decryption of messages is to provide a data confidentiality service, making the message contents accessible only to legitimate users.
-
-Digital signature algorithms aim to provide three different services: a data integrity service, giving the receiver assurance that data received is exactly as sent by an authorized entity, a data origin authentication service, giving the receiver assurance that the sender is exactly who they claim to be, and a non-repudiation service, the sender cannot deny having sent a message that they have signed.
-
-In this chapter, we also present identification protocols. An identification protocol aims to provide a peer entity authentication service. We focus on a subset of these protocols called Zero-Knowledge Identification (ZK-ID) Protocols. These protocols allow Alice to prove her identity to a verifier server without providing a password by means of a Zero-Knowledge (ZK) proof.
-
-We present a model to describe the general structure of a digital signature scheme. In the model, we have two parties called Alice (the signer) and Bob (the verifier). The digital signature scheme is defined by a triplet of probabilistic polynomial-time algorithms $(\texttt{KeyGen}, \, \texttt{Sign}, \, \texttt{Verify})$.
-
-\begin{figure}[h!]
-    \centering
-    \caption{Communication chart for a digital signature algorithm}
-    \begin{tikzpicture}[
-        >=stealth,
-        thick
-    ]
-
-    % Participants
-    \node (alice) at (0,0) [align=center] {
-        \textbf{Alice} \\
-        \includegraphics[width=1.2cm]{images/alice.png}\\ \vspace{.2cm}
-    };
-    \node (bob) at (6,0) [align=center] {
-        \textbf{Bob} \\
-        \includegraphics[width=1.2cm]{images/bob.png}\\ \vspace{.2cm}
-    };
-
-    % KeyGen (local to Alice)
-    \node at (0,-1.3) {$(sk, \, pk) \xleftarrow{\$} \texttt{KeyGen}(\lambda)$};
-    \draw[->] (0,-2) -- (6,-2) node[midway,above] {$pk$};
-
-    % Signing (local to Alice)
-    \node at (0,-3) {$\mathrm{sgn} \gets \texttt{Sign}(sk, \, \mathrm{msg})$};
-    \draw[->] (0,-3.7) -- (6,-3.7) node[midway,above] {$(\mathrm{msg},\, \mathrm{sgn})$};
-
-    % Verify (local to Bob)
-    \node at (6,-5) {Accept $\iff \texttt{Verify}(pk, \, \mathrm{msg}, \, \mathrm{sgn}) = 1$};
-
-    \end{tikzpicture}
-    \label{fig:comm_model}
-    \par\vspace{0.01cm}
-    {\footnotesize \raggedright Source: the author\par}
-\end{figure}
-
-In the model, we introduce a security parameter $\lambda \in \mathbb{N}$ that quantifies the level of security for a particular instance of the signature scheme. As we discussed in the introduction, following the NIST call for proposals \cite{NISTcriteria}, digital signature candidate schemes provide tunable parameter sets for NIST security levels 1, 3 and 5. This security level, and their corresponding $\lambda$ value, will determine the length of the public key $pk$ and the private key $sk$.
-
-\begin{enumerate}[label=(\alph*)]
-    \item $\texttt{KeyGen}(\lambda)$: the probabilistic key generation algorithm is run by the signer Alice. It outputs a pair of keys $(sk, pk)$. The key $pk$ is the public verification key, which is distributed openly, and $sk$ is the private signing key, which Alice must keep secret.
-    \item $\texttt{Sign}(sk, \mathrm{msg})$: signing algorithm takes Alice's secret key $sk$ and a message $\mathrm{msg}$ as input. It outputs a digital signature $\mathrm{sgn}$.
-    \item $\texttt{Verify}(pk, \mathrm{msg}, \mathrm{sgn})$: verification algorithm is run by the verifier Bob (or any third party). It takes the public key $pk$, the message $\mathrm{msg}$, and the signature $\mathrm{sgn}$. It outputs $1$ if the signature is valid, and $0$ otherwise.
-\end{enumerate}
-
-It is important to observe that a digital signature scheme relies on the secure distribution of the public key $pk$ to potential verifiers. In our model, Bob must be confident that $pk$ belongs to Alice and malicious attempts to impersonate Alice and distribute a public key must be rejected. However, note that once $pk$ is distributed, the digital signaure scheme guarantees the security of an unlimited number of messages and can even be used to ensure the reliable distribution of other public keys in the future.
 
 \section{Zero-Knowledge and the Fiat-Shamir Transform}
 

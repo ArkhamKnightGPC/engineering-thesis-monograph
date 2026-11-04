@@ -240,20 +240,13 @@ Remember that the Keccak-$f[b]$ permutation blocks in the algorithm correspond t
     \textbf{return} $Z$\;
 \end{algorithm}
 
-
 \section{Construction of SHA-3 Hash Functions and XOFs}
 
 Now that we have constructed the Keccak$[r,c]$ sponge function and the underlying Keccak-$f[b]$ permutation algorithm, we can specify the construction of the SHA-3 hash functions (SHA3-224, SHA3-256, SHA3-384, SHA3-512) and XOFs (SHAKE128, SHAKE256).
 
-In table \ref{tab:sha3_par}, we can see the $r,c$ parameters for each Keccak$[r,c]$ instance in the SHA-3 family of functions.
+In table \ref{tab:sha3_par}, we can see the $r,c$ parameters for each Keccak$[r,c]$ instance in the SHA-3 family of functions. Observe that in all six SHA-3 functions, a small suffix string, called a \textit{domain separation string}, is given to be concatenated to the end of the input string $M$ \cite{making_keccak}.
 
-We note that in all six SHA-3 functions, a small suffix string is usually concatenated at the end of the input string $M$. This suffix is used for domain separation \cite{making_keccak}, that is to distinguish the inputs for the two classes of functions, so that using each class with the same seed still produces completely unrelated outputs. Note that this suffix is added before applying the padding rule $\mathrm{pad}10*1$. The exact value of this domain separation suffix depends on the application implementing SHA-3.
-
-%The SHA-3 specification \cite{sha3} suggests, in the four hash functions (SHA3-224, SHA3-256, SHA3-384, SHA3-512), the addition of a two bit suffix $01$  added and in two XOFs (SHAKE128, SHAKE256) the addition of a four bit suffix $1111$ to the input string. In applications where multiple customized sampling or hash functions are implemented using SHA-3 modes, different rules are used so that the suffixes allow differentiation between these different usages.
-
-In the CROSS specification \cite{cross_specs}, the SHA-3 XOFs (SHAKE128 and SHAKE256) are used to implement different Cryptographically Secure Pseudorandom Number Generators (CSPRNG) and cryptographic hashes. To differentiate between the different functions implemented with SHA-3, CROSS adds a 16-bit suffix to the input string where the most significant bit represents the type of function (0 for CSPRNGs and 1 for hashes) and the remaining 15 bits allow for further differentiation based on the exact domain and images sets for each function.
-
-Observe that $b = 1600$ for all the functions, so Keccak-$f[1600]$ is the permutation used for all SHA-3 security primitives.
+Observe that $b = 1600$ for all the six functions in the SHA-3 standard, so Keccak-$f[1600]$ is the permutation used for all SHA-3 security primitives. Also note that the domain separation suffix is added before applying the padding rule $\mathrm{pad}10*1$.
 
 \begin{table}[h!]
     \centering
@@ -262,24 +255,32 @@ Observe that $b = 1600$ for all the functions, so Keccak-$f[1600]$ is the permut
     \setlength{\tabcolsep}{10pt}
     \rowcolors{2}{gray!5}{white}
     \resizebox{0.99\textwidth}{!}{
-    \begin{tabular}{|c|c|c|c|c|}
+    \begin{tabular}{|c|c|c|c|c|c|}
         \hline
-        SHA-3 function & bitrate $r$ & capacity $c$ & width $b = r+c$ & output size \\
+        SHA-3 function & domain separation & bitrate $r$ & capacity $c$ & width $b = r+c$ & output size \\
         \hline
-        SHA-224 & 1152 & 448 & 1600 & 224 \\
+        SHA3-224 & 10 & 1152 & 448 & 1600 & 224 \\
         \hline
-        SHA-256 & 1088 & 512 & 1600 & 256 \\
+        SHA3-256 & 10 & 1088 & 512 & 1600 & 256 \\
         \hline
-        SHA-384 & 832 & 768 & 1600 & 384 \\
+        SHA3-384 & 10 & 832 & 768 & 1600 & 384 \\
         \hline
-        SHA-512 & 576 & 1024 & 1600 & 512 \\
+        SHA3-512 & 10 & 576 & 1024 & 1600 & 512 \\
         \hline
-        SHAKE128 & 1344 & 256 & 1600 & unlimited \\
+        SHAKE128 & 1111 & 1344 & 256 & 1600 & unlimited \\
         \hline
-        SHAKE256 & 1088 & 512 & 1600 & unlimited \\
+        SHAKE256 & 1111 & 1088 & 512 & 1600 & unlimited \\
         \hline
     \end{tabular}
     \label{tab:sha3_par}}
-    \par\vspace{0.1cm}
+    \par\vspace{0.1cm}different
     {\footnotesize \raggedright Source: the author\par}
 \end{table}
+
+Domain separation is a cryptographic construction that allows a hash function or XOF to be safely used as a template to instantiate different functions across different context applications, ensuring that inputs processed for one purpose will never produce collisions or interfere with outputs computed for another. The unique trailing bits added to the input message before padding and hashing make the domain of each instantiated function strictly disjoint.
+
+Domain separation guarantees that even if identical data is fed into two different routines using the same underlying primitive, the resulting digests or pseudorandom streams remain completely unrelated. If an attacker is able to exploit a vulnerability in a specific application context, domain separtion makes sure the obtained information cannot be generalized to different contexts.
+
+In the CROSS specification \cite{cross_specs}, the SHA-3 XOFs (SHAKE128 and SHAKE256) are used to instantiate both Cryptographically Secure Pseudorandom Number Generators (CSPRNGs) and cryptographic hash functions. To domain-separate each instantiation of SHAKE128 or SHAKE256, CROSS appends a 16-bit suffix to the input string meaning that a total of 20 trailing bits are added to each XOF instantiation in CROSS. The most significant bit (MSB) denotes the function type ($0$ for CSPRNGs and $1$ for hash functions), while the remaining bits provide further differentiation based on the specific operational context and domain and image sets of each routine.
+
+
