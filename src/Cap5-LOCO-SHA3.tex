@@ -1,6 +1,9 @@
-\chapter{LOCO-SHA3: a LOosely-COupled data-stream coprocessor for SHA-3 functions} \label{cap:dev_LOCO_SHA3}
+\chapter{LOCO-SHA3 Coprocessor for SHA-3 Functions} \label{cap:dev_LOCO_SHA3}
 
-HADES is a data-stream coprocessor that supports arbitrary input and output sizes for SHAKE128 and SHAKE256 runs.
+%The majority of SHA-3 hardware implementations provide single message block processing, where the software scheduler is responsible for applying domain separation, padding and splitting the input message string into blocks of size $r$ that are then transmitted to the accelerator one at a time. For LOCO-SHA3, the design objective was to mimic the I/O structures in C reference implementations to minimize the scope of the software modifications necessary in the hardware-accelerated implementations. As a consequence, this implies the work done by the software to execute each CSPRNG or hash function call is minimal, and the goal was to offload as much of the processing as possible into LOCO-SHA3.
+
+LOCO-SHA3 is a data-stream coprocessor that supports arbitrary input and output sizes for SHAKE128 and SHAKE256 runs.
+
 Three input signals can be programmed via memory-mapped registers to configure the behavior of each HADES run: the \texttt{sha3\_mode} signal that selects the SHAKE128 or SHAKE256 mode, the \texttt{clear} signal that resets the HADES input and output buffers and the \texttt{output\_length} integer signal that determines the number of valid output blocks produces at the squeezing phase.
 
 \begin{figure}[h!]
@@ -16,7 +19,7 @@ In order to integrate the specialized hardware into the reference pure software 
 
 The functions to be modified are listed in a \texttt{sha3.h} header file in the C reference implementation. It is important to note that while the system firmware written for experiments re-implements multiple different software functions, the HADES driver always reuses the same hardware resources. For this reason, as application code grows the use of a hardware accelerator results in significant gains on the executable binary's size with a modest overhead on the FPGA's resource utilization.
 
-In Table \ref{tab:list_func} we observe that the targeted functions can be clustered into four distinct groups. First, there are \texttt{init} functions that set the Keccak state register to zero at the beggining of a SHA-3 mode evaluation. Second, there are \texttt{absorb} functions that compute Keccak permutation rounds to consume the input string in the absorbing stage. Third, there are \texttt{finalize} functions that add domain separation suffixes to the input message string and the necessary padding in order to finalize the absorbing phase. And finally, there are \texttt{squeeze} functions that compute multiple Keccak permutation rounds to produce the desired output string in the squeeze stage.
+In Table~\ref{tab:list_func} we observe that the targeted functions can be clustered into four distinct groups. First, there are \texttt{init} functions that set the Keccak state register to zero at the beggining of a SHA-3 mode evaluation. Second, there are \texttt{absorb} functions that compute Keccak permutation rounds to consume the input string in the absorbing stage. Third, there are \texttt{finalize} functions that add domain separation suffixes to the input message string and the necessary padding in order to finalize the absorbing phase. And finally, there are \texttt{squeeze} functions that compute multiple Keccak permutation rounds to produce the desired output string in the squeeze stage.
 
 \begin{table}[htbp]
 \centering
@@ -41,7 +44,7 @@ In Table \ref{tab:list_func} we observe that the targeted functions can be clust
 
 \section{Hardware implementation}
 
-Figure \ref{fig:HADESgeneral} shows the 3-stage approach used for the HADES design. The Keccak permutation stage and its data throughput are decoupled from the input and output data stream processing stages. In particular, this allows different word sizes to be adopted for the I/O streams with a minimal redesign effort to the core HADES components. Only the decoupling buffers linking the different architecture stages need to be redimensioned in case the data throughput of a particular stage changes.
+Figure~\ref{fig:HADESgeneral} shows the 3-stage approach used for the HADES design. The Keccak permutation stage and its data throughput are decoupled from the input and output data stream processing stages. In particular, this allows different word sizes to be adopted for the I/O streams with a minimal redesign effort to the core HADES components. Only the decoupling buffers linking the different architecture stages need to be redimensioned in case the data throughput of a particular stage changes.
 
 \begin{figure}[h!]
     \centering

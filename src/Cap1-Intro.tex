@@ -44,16 +44,18 @@ The transition to post-quantum cryptography is a highly relevant engineering cha
 
 The field of Post-Quantum Cryptography (PQC) studies the devolpment of cryptosystems, implemented on a classical computer infrastructure, secure against attacks by both classical and quantum computers. In response to advances in PQC research, the NIST initiated a standardization process for post-quantum cryptographic algorithms in December 2016 \cite{nist_timeline}. The standardization process is a competition, encouraging researches all over the world to submit proposals for two classes of asymetric cryptographic schemes: Key Encapsulation Mechanisms (KEMs) and Digital Signature Algorithms (DSAs).
 
-Each of the candidate schemes can be categorized based on the mathematical problem used in its construction. There are five major classes of post-quantum cryptographic algorithms:
+Each PQC schemes can be categorized based on the mathematical problem used in its construction. There are five major classes of post-quantum cryptographic algorithms:
 
 \begin{enumerate}[label=(\alph*)]
     \item \textbf{Lattice-based algorithms}: based on the hardness of lattice-based computational problems. These algorithms provide very efficient hardware implementations, even on constrained devices and have relatively small key sizes.
-    \item \textbf{Code-based algorithms}: based on the hardness of problems based on linear error-correcting codes. Security analysis of these schemes is very mature with the first code-based signature scheme was proposed by Robert McEliece in 1978 \cite{mceliece1978}. The main drawback for these algorithms is the typically large key sizes.
+    \item \textbf{Code-based algorithms}: based on the hardness of problems based on linear error-correcting codes. Security analysis of these schemes is very mature with the first code-based signature scheme being proposed by Robert McEliece in 1978 \cite{mceliece1978}. The main drawback for these algorithms is the typically large key sizes.
     \item \textbf{Multivariate polynomial algorithms}: based on the hardness of solving systems of multivariate polynomial equations over finite fields. One of the main advantages of multivariate cryptography is the speed of encryption and signature verification \cite{multivariate}.
     \item \textbf{Elliptic-curve isogeny-based algorithms}: based maps called isogenies between supersingular elliptic curves. Isogeny-based schemes are known for small key and signature sizes \cite{isogeny}.
-    \item \textbf{Hash-based algorithms}: rely only on the security of cryptographic hash functions, a very strong security assumption. These schemes are known for large signature sizes and complex key management requirements \cite{hashcrypto}.
+    \item \textbf{Hash-based algorithms}: used only for digital signatures, they rely only on the security of cryptographic hash functions which is a very strong security assumption. Security analysis of these schemes is very mature with the first hash-based signature scheme being proposed by Lampert in 1979 \cite{Lamport1979OTS}.The main drawback for these algorithms is the typically large key sizes \cite{hashcrypto}.
     \item \textbf{Multi-Party Computation-in-the-Head (MPCitH) based algorithms}: provide zero-knowledge proof systems and digital signatures based on emulating Multi-Party Computation (MPC) algorithms in a single party \cite{MPCitH}.
 \end{enumerate}
+
+It is important to note that each of these categories has its own strengths and weaknesses. The choice of which signature scheme to adopt in a certain application will depend on its specific requirements and constraints.
 
 \begin{figure}[h!]
     \centering
@@ -66,11 +68,129 @@ Each of the candidate schemes can be categorized based on the mathematical probl
     {\footnotesize \raggedright Source: \cite{nist_timeline} \par}
 \end{figure}
 
-The initial round of submissions finished in November 2017. Based on these initial submissions, several standards have already been announced. In August 2024, the NIST released standards for three PQC algorithms:  CRYSTALS-Kyber (renamed as ML-KEM \cite{fipsMLKEM}), CRYSTALS-Dilithium (renamed as ML-DSA \cite{fipsMLDSA}) and SPHINCS+ (renamed as SLH-DSA \cite{fipsSLHDSA}). The algorithms FALCON and HQC have also been selected and their standards will be released soon.
+\begin{figure}[h!]
+% Custom Colors matching image theme
+\definecolor{nistblue}{RGB}{20, 90, 160}
+\definecolor{nistred}{RGB}{200, 20, 20}
+\definecolor{darkgray}{RGB}{40, 40, 40}
+\centering
+\begin{tikzpicture}[
+    scale=1.1,
+    every node/.style={font=\small},
+    timeline arrow/.style={-Stealth, color=nistblue, thick},
+    stem line/.style={color=nistblue!70, thin},
+    event label/.style={align=left, text width=3.4cm, inner sep=2pt},
+    year style/.style={font=\bfseries\small}
+]
 
-In 2022 the process reopened for submissions to diversify the candidates for digital signature schemes. In this second wave of submissions for new digital signature schemes, the NIST has established two important criteria to evaluate the submitted schemes \cite{nist_status}. First, lattice-based schemes should provide at least one large performance advantage over the ML-DSA and Falcon standards. And second, non-lattice-based algorithms should provide at least one advantage over the hash-based SLH-DSA standard.
+  \draw[timeline arrow] (-0.5, 0) -- (14.5, 0);
 
-In May 2026, after two rounds of selection several of these new candidates were eliminated from the standardization process. Unfortunately, CROSS was one of the eliminated schemes. Currently, there are nine candidate signature schemes remaining:
+  % 2016 (Above)
+  \draw[stem line] (0,0) -- (0, 0.8);
+  \node[event label, anchor=south west] at (-0.2, 0.8) {
+    \textcolor{darkgray}{2016} Criteria and requirements and call for proposals
+  };
+
+  % 2017 (Below)
+  \draw[stem line] (1.3,0) -- (1.3, -0.8);
+  \node[event label, anchor=north west] at (1.1, -0.8) {
+    \textcolor{nistblue}{2017} Received 82 submissions and announced 69 $1^{\text{st}}$ round candidates
+  };
+
+  % 2018 (Above)
+  \draw[stem line] (2.6,0) -- (2.6, 0.8);
+  \node[event label, anchor=south west] at (2.4, 0.8) {
+    \textcolor{darkgray}{2018} The $1^{\text{st}}$ NIST PQC standardization Conference
+  };
+
+  % 2019 (Below)
+  \draw[stem line] (3.8,0) -- (3.8, -0.8);
+  \node[event label, anchor=north west] at (3.6, -0.8) {
+    \textcolor{darkgray}{2019} Announced 26 $2^{\text{nd}}$ round candidates. The $2^{\text{nd}}$ NIST PQC Standardization Conference
+  };
+
+  % 2020 (Above)
+  \draw[stem line] (5.1,0) -- (5.1, 0.8);
+  \node[event label, anchor=south west] at (4.9, 0.8) {
+    \textcolor{darkgray}{2020} Announced 3rd round 7 finalists and 8 alternate candidates
+  };
+
+  % 2021 (Below)
+  \draw[stem line] (6.2,0) -- (6.2, -0.8);
+  \node[event label, anchor=north west] at (6.0, -0.8) {
+    \textcolor{darkgray}{2021} The $3^{\text{rd}}$ NIST PQC Standardization Conference
+  };
+
+  % 2022 (Above)
+  \draw[stem line] (8.5,0) -- (8.5, 0.8);
+  \node[event label, anchor=south west, text width=4.0cm] at (8.3, 0.8) {
+    \textcolor{nistblue}{2022} Announced the $3^{\text{rd}}$ round selection and the $4^{\text{th}}$ round candidates, the $4^{\text{th}}$ NIST PQC conference
+  };
+
+  % 2023 (Below)
+  \draw[stem line] (10.2,0) -- (10.2, -0.8);
+  \node[event label, anchor=north west] at (10.0, -0.8) {
+    \textcolor{darkgray}{2023} Released draft standards for public comments
+  };
+
+  % 2024 (Above - 5th Conference)
+  \draw[stem line] (11.8,0) -- (11.8, 0.8);
+  \node[event label, anchor=south west] at (11.6, 0.8) {
+    \textcolor{darkgray}{2024} $5^{\text{th}}$ NIST PQC standardization conference (April 10--12)
+  };
+
+  % 2024 Highlight Dot & FIPS Release (Above Highlight)
+  \filldraw[fill=nistred, draw=nistblue, thick] (11.3,0) circle (3pt);
+  \draw[stem line, nistred, thick] (11.3,0) -- (11.3, 2.2);
+  \node[event label, anchor=south west, text width=3.5cm] at (11.1, 2.2) {
+    \textcolor{nistred}{2024 Publication of FIPS 203, 204, 205}
+  };
+
+  % 2025 (Dashed Box - Draft FIPS 206)
+  \draw[stem line] (13.5,0) -- (13.5, 0.8);
+  \node[event label, anchor=south west, draw=black, dashed, inner sep=4pt, text width=3.2cm] at (12.2, 0.9) {
+    \textcolor{darkgray}{2025} Released draft \textbf{FIPS 206} for public comments and $4^{\text{th}}$ round selection
+  };
+
+
+  % -------------------------------------------------------------
+  % BOTTOM TIMELINE (Additional Signatures Track)
+  % -------------------------------------------------------------
+  \draw[timeline arrow] (7.2, -3.5) -- (14.5, -3.5);
+
+  % 2022 (Below)
+  \draw[stem line] (7.9, -3.5) -- (7.9, -4.3);
+  \node[event label, anchor=north west] at (7.7, -4.3) {
+    \textcolor{darkgray}{2022} Called for additional signatures
+  };
+
+  % 2023 (Below)
+  \draw[stem line] (10.0, -3.5) -- (10.0, -4.3);
+  \node[event label, anchor=north west, text width=3.8cm] at (9.8, -4.3) {
+    \textcolor{darkgray}{2023} Received 50 signature submissions and 40 of them were selected as the first-round candidates
+  };
+
+  % 2024 (Below)
+  \draw[stem line] (12.5, -3.5) -- (12.5, -4.3);
+  \node[event label, anchor=north west, text width=3.8cm] at (12.3, -4.3) {
+    \textcolor{darkgray}{2024} Announced 14 candidates as the second-round additional signatures for PQC process
+  };
+
+  % Highlight dot on bottom line for second round signatures
+  \filldraw[fill=nistred, draw=nistblue, thick] (12.5, -3.5) circle (3pt);
+
+\end{tikzpicture}
+\caption{Timeline for the NIST standardization process}
+\label{fig:nist_timeline}
+\par\vspace{0.1cm}
+{\footnotesize \raggedright Source: the author \par}
+\end{figure}
+
+The initial round of submissions finished in November 2017. Based on these initial submissions, several standards have already been announced. In August 2024, the NIST released standards for three PQC algorithms:  CRYSTALS-Kyber (renamed as ML-KEM \cite{fipsMLKEM}), CRYSTALS-Dilithium (renamed as ML-DSA \cite{fipsMLDSA}) and SPHINCS+ (renamed as SLH-DSA \cite{fipsSLHDSA}). The algorithms FALCON (renamed as FN-DSA \cite{FALCON}) and HQC \cite{HQC} have also been selected and their standards will be released soon.
+
+In 2022 the process reopened for submissions to diversify the candidates for digital signature schemes. In this second wave of submissions for new digital signature schemes, the NIST has established two important criteria to evaluate the submitted schemes \cite{nist_status}. First, lattice-based schemes should provide at least one large performance advantage over the lattice-based ML-DSA and FN-DSA standards. And second, non-lattice-based algorithms should provide at least one advantage over the hash-based SLH-DSA standard.
+
+In May 2026, after two rounds of selection several of these new candidates were eliminated from the standardization process including the CROSS signature scheme, which will be discussed in more detail in this monograph. Currently, there are nine candidate signature schemes remaining:
 
 \begin{itemize}
     \item lattice-based scheme HAWK \cite{HAWK_Spec};
@@ -81,11 +201,11 @@ In May 2026, after two rounds of selection several of these new candidates were 
 
 The diversity in the types of mathematical problems used to design PQC schemes is important. The NIST call for proposals \cite{NISTcriteria} highlights that different PQC schemes may have completely different design attributes and mathematical foundations, so a direct comparison of candidates is very difficult in a general setting because each algorithm offers different trade-offs in performance, key sizes, ciphertext size, side-channel resistance. Also, in case an efficient attack is discovered that breaks a security assumption for a certain scheme, then systems can migrate to another algorithm using different security assumptions.
 
-To support applications with different computational resources and security requirements, the specification for a PQC scheme describes variants each targetting a different NIST security level. The NIST security levels $\lambda \in \{1,2,3,4,5\}$ are based on the range of security strenghts offered by previously existing NIST symmetric cryptography standards \cite{NISTcriteria}. In other words, an attack to break the security of a PQC scheme variant with parameters at security level $\lambda$ must require computational resources equivalent to a brute-force attack to the set symmetric cryptography standards that define security level $\lambda$ as shown in Table \ref{tab:security_levels}. Following the NIST call for proposals \cite{NISTcriteria}, the digital signature candidate schemes in the standardization process must provide tunable parameter sets for $\lambda \in \{1, 3, 5\}$.
+To support applications with different computational resources and security requirements, the specification for a PQC scheme describes variants each targetting a different NIST security level, also commonly referred to as NIST category. The NIST categories $\lambda \in \{1,2,3,4,5\}$ are based on the range of security strenghts offered by previously existing NIST symmetric cryptography standards \cite{NISTcriteria}. In other words, an attack to break the security of a PQC scheme variant with parameters at security level $\lambda$ must require computational resources equivalent to a brute-force attack to the set symmetric cryptography standards that define security level $\lambda$ as shown in Table~\ref{tab:security_levels}. Following the NIST call for proposals \cite{NISTcriteria}, the digital signature candidate schemes in the standardization process must provide tunable parameter sets for $\lambda \in \{1, 3, 5\}$.
 
 \begin{table}[h!]
     \centering
-    \caption{NIST security levels}
+    \caption{Symmetric primitive equivalents for each NIST category}
     \renewcommand{\arraystretch}{1.3}
     \setlength{\tabcolsep}{10pt}
     \rowcolors{2}{gray!5}{white}
@@ -105,6 +225,8 @@ To support applications with different computational resources and security requ
     \par\vspace{0.1cm}
     {\footnotesize \raggedright Source: the author\par}
 \end{table}
+
+According to the NIST's call for proposals, requirements for security levels 1, 2 and 3 are likely to provide sufficient security for the foreseeable future with Categories 4 and 5 were meant as future-proofing options. In practice, algorithms targeting higher security levels have higher latencies and larger parameter sizes since they carry a higher security overhead so, when transitioning to post-quantum solutions, organisations should choose  PQC algorithms at a category with equivalent security to the systems they are replacing \cite{NISTcriteria}.
 
 %In Figures \ref{fig:pqc_keysizes} and \ref{fig:pqc_latencies}, it is possible to visualize and compare different trade-offs for the signature schemes currently under consideration in the NIST standardization process as well as already standardized schemes in all possible security levels and optimization configurations provided at compilation time \cite{PQSORT}.
 
@@ -136,7 +258,7 @@ The IETF, in RFC 4949 \cite{rfc4949}, defines a security service as a processing
 
 We can categorize the different components in a security system by the security service that each of them provide. For example, the goal of cryptographic ciphers used for the encryption and decryption of messages is to provide a data confidentiality service, making the message contents accessible only to legitimate users.
 
-Digital signature algorithms aim to provide three different services: a data integrity service, giving the receiver assurance that data received is exactly as sent by an authorized entity, a data origin authentication service, giving the receiver assurance that the sender is exactly who they claim to be, and a non-repudiation service, the sender cannot deny having sent a message that they have signed.
+Digital signature algorithms aim to provide three different services: a \textbf{data integrity service}, giving the receiver assurance that data received is exactly as sent by an authorized entity, a \textbf{data origin authentication service}, giving the receiver assurance that the sender is exactly who they claim to be, and a \textbf{non-repudiation service}, that guarantees the sender cannot deny having sent a message that they have signed.
 
 We present a model to describe the general structure of a digital signature scheme, based on the basic communication model shown previously. We have two parties called Alice (the signer) and Bob (the verifier). The digital signature scheme is defined by a triplet of probabilistic polynomial-time algorithms $(\texttt{KeyGen}, \, \texttt{Sign}, \, \texttt{Verify})$.
 
@@ -179,14 +301,14 @@ In the model, we introduce a security parameter $\lambda \in \mathbb{N}$ that qu
 
 \begin{enumerate}[label=(\alph*)]
     \item $\texttt{KeyGen}(\lambda)$: the probabilistic key generation algorithm is run by the signer Alice. It outputs a pair of keys $(sk, pk)$. The key $pk$ is the public verification key, which is distributed openly, and $sk$ is the private signing key, which Alice must keep secret.
-    \item $\texttt{Sign}(sk, \mathrm{msg})$: signing algorithm takes Alice's secret key $sk$ and a message $\mathrm{msg}$ as input. It outputs a digital signature $\mathrm{sgn}$.
+    \item $\texttt{Sign}(sk, \mathrm{msg})$: signing algorithm takes Alice's secret key $sk$ and a message $\mathrm{msg}$ as input. It outputs the pair $(\mathrm{msg}, \mathrm{sgn})$ consisting of the message $\mathrm{msg}$ and the associated signature $\mathrm{sgn}$. It is important to note that a digital signature has no meaning without the accompanying message.
     \item $\texttt{Verify}(pk, \mathrm{msg}, \mathrm{sgn})$: verification algorithm is run by the verifier Bob (or any third party). It takes the public key $pk$, the message $\mathrm{msg}$, and the signature $\mathrm{sgn}$. It outputs $1$ if the signature is valid, and $0$ otherwise.
 \end{enumerate}
 
 It is important to observe that a digital signature scheme relies on the secure distribution of the public key $pk$ to potential verifiers. In our model, Bob must be confident that $pk$ belongs to Alice and malicious attempts to impersonate Alice and distribute a public key must be rejected. However, note that once $pk$ is distributed, the digital signaure scheme guarantees the security of an unlimited number of messages and can even be used to ensure the reliable distribution of other public keys in the future.
 
 %In this chapter, we also present identification protocols. An identification protocol aims to provide a peer entity authentication service. We focus on a subset of these protocols called Zero-Knowledge Identification (ZK-ID) Protocols. These protocols allow Alice to prove her identity to a verifier server without providing a password by means of a Zero-Knowledge (ZK) proof.
-For a detailed construction of the CROSS and SLH-DSA signature schemes, please check Appendixes \ref{cap:CROSSbackground} and \ref{cap:SLHDSAbackground}.
+For a detailed construction of the CROSS and SLH-DSA signature schemes, please check Appendix~\ref{cap:CROSSbackground} and Appendix~\ref{cap:SLHDSAbackground}.
 
 \subsection{Strategies for Cryptographic Hardware Implementations}
 
@@ -196,7 +318,7 @@ In general, hardware implementations are more energy efficient, which is particu
 
 There also disadvantages to fully hardware-based implementations. They require a significant design and verification effort, increase the area overhead for the physical design and have limited flexibility for design updates. For post-quantum cryptography implementations specifically, as the standardization process for many PQC algorithms is still ongoing, it is important to propose acceleration approaches with a high level of flexibility that can be adapted as the protocols change and their parameters evolve \cite{dolmeta_thesis}.
 
-The literature has progressively moved from fully hardware-based scheme implementations toward more specialized acceleration strategies \cite{keccakDMA}. Hardware acceleration strategies, shown in Figure \ref{fig:hw_acc_arqs}, adopt a hardware/software co-design paradigm, where a general-purpose core executing the system's software can offload specific program routines to specialized hardware modules, commonly called \textbf{coprocessors}. In this paradigm, most tasks are implemented in software to be compiled and executed by the general-purpose CPU, and only the compute-dominant primitives representing performance bottlenecks of the algorithm are implemented with specialized hardware \cite{schaumont2012}. The resulting systems combine the adaptability of software with the efficiency of specialized hardware.
+The literature has progressively moved from fully hardware-based scheme implementations toward more specialized acceleration strategies \cite{keccakDMA}. Hardware acceleration strategies, shown in Figure~\ref{fig:hw_acc_arqs}, adopt a hardware/software co-design paradigm, where a general-purpose core executing the system's software can offload specific program routines to specialized hardware modules, commonly called \textbf{coprocessors}. In this paradigm, most tasks are implemented in software to be compiled and executed by the general-purpose CPU, and only the compute-dominant primitives representing performance bottlenecks of the algorithm are implemented with specialized hardware \cite{schaumont2012}. The resulting systems combine the adaptability of software with the efficiency of specialized hardware.
 
 Note that this idea is closely related to Amdahl's law, which states that the performance improvement gained from using some faster mode of execution is limited by the fraction of the runtime where the faster mode is used \cite{hennessy2017}. For this reason, hardware implementations focus on specific program routines that contribute significantly to the program's runtime. This way, the performance improvement gained is sufficient to justify the higher costs involved in hardware implementation.
 
@@ -319,29 +441,113 @@ A more flexible implementation strategy for tightly-coupled accelerators is the 
 
 \section{C-code Profiling}
 
-For a given target algorithm, the performance improvement gained from using a hardware coprocessor implementing primitive $\mathcal{P}$ is limited by the fraction of time primitive $\mathcal{P}$ is used, according to Amdahl's law. For this reason, this section is dedicated to presenting profiling information for the reference implementations of CROSS and SLH-DSA. With the profiling data, we will conclude that main computational bottleneck for both algorithms are functions from the Secure Hash Algorithm-3 (SHA-3) NIST standard \cite{sha3} that defines a family of four cryptographic hash functions (SHA3-224, SHA3-256, SHA3-384 and SHA3-512) and two extendable-output functions (XOFs) used for sampling random numbers (SHAKE128 and SHAKE256). This provides strong motivation for integrating a SHA-3 hardware accelerator on applications using CROSS and SLH-DSA.
+For a given target algorithm, the performance improvement gained from using a hardware coprocessor implementing a primitive $\mathcal{P}$ is limited by the fraction of time primitive $\mathcal{P}$ is used, according to Amdahl's law. For this reason, this section is dedicated to presenting profiling information for the reference implementations of CROSS and SLH-DSA. With the profiling data, we will conclude that the main computational bottleneck for both algorithms are functions from the Secure Hash Algorithm-3 (SHA-3) NIST standard \cite{sha3}. This provides strong motivation for integrating a SHA-3 hardware accelerator on applications using CROSS and SLH-DSA.
 
-\begin{figure}[h!]
+At this point, it is important to provide some context for the SHA-3 standard. The six functions defined in the SHA-3 standard can be divided into two classes. In the first class, we have four cryptographic hash functions, namely SHA3-224, SHA3-256, SHA3-384 and SHA3-512 that consume an arbitrarily sized binary input string, called a \textit{message}, and output a short binary output, called the \textit{message digest}. And in the second class, we have two extendable-output functions (XOFs), namely SHAKE128 and SHAKE256 that consume an arbitrarily sized binary input string and output an arbitrarily sized binary output. The SHA-3 XOFs are very versatile and can be used to implement cryptographic hash functions with non-usual digest sizes and cryptographically secure pseudorandom number generatos (CSPRNGs). The constructions of the SHA-3 functions is discussed in more detail in Chapter~\ref{cap:sha3Background}.
+
+The profiling data shown in Table~\ref{tab:CROSS_profile} and Table~\ref{tab:SLHDSA_profile} was collected using the Linux perf tool on reference implementations of CROSS and SLH-DSA\footnote[1]{\href{https://github.com/ArkhamKnightGPC/profiling-PQC-digital-signatures}{github.com/ArkhamKnightGPC/profiling-PQC-digital-signatures}}. Functions are sorted by highest cumulative time metric, which measures the percentage of clock cycles spent inside the function body, including nested calls to other functions. In contrast, the self-time metric shown in the tables measures time spent not including nested calls. The data presented here represents specific parameter set choices for CROSS and SLH-DSA to keep the amount of data presented manageable.
+
+% ==============================================================================
+% TABLE 1: CROSS CONDENSED PROFILING DATA
+% ==============================================================================
+\begin{table}[h!]
     \centering
-    \caption{Profiling for the CROSS R-SDP variant reference benchmark}
-    \includegraphics[width=.9\textwidth]{images/profiling_CROSS_RSDP.png}
-    \label{fig:cross_rsdp_profiling}
-    \par\vspace{0.01cm}
+    \caption{Profiling results for CROSS sorted by highest cumulative time}
+    \renewcommand{\arraystretch}{1.25}
+    \setlength{\tabcolsep}{8pt}
+    \rowcolors{3}{gray!5}{white}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{|l|c|c|l|c|c|}
+        \hline
+        \textbf{Function} & \textbf{Cumul. (\%)} & \textbf{Self (\%)} & \textbf{Function} & \textbf{Cumul. (\%)} & \textbf{Self (\%)} \\
+        \hline
+        \multicolumn{3}{|c|}{\textbf{RSDP Cat.1 (CROSS-fast corner)}} & \multicolumn{3}{c|}{\textbf{RSDP(G) Cat.1 (CROSS-fast corner)}} \\
+        \hline
+        CROSS\_sign & 59.71 & 12.45 & CROSS\_sign & 59.71 & 14.31 \\
+        CROSS\_verify & 38.09 & 7.35 & CROSS\_verify & 38.50 & 8.88 \\
+        \textbf{KeccakF1600\_StatePermute} & \textbf{31.24} & 30.99 & \textbf{KeccakF1600\_StatePermute} & \textbf{28.57} & 28.28 \\
+        \textbf{shake128\_inc\_squeeze} & \textbf{27.17} & 0.73 & \textbf{shake128\_inc\_squeeze} & \textbf{22.78} & 0.87 \\
+        keccak\_inc\_squeeze & 27.07 & 0.00 & keccak\_inc\_squeeze & 22.54 & 0.00 \\
+        \textbf{shake128\_inc\_absorb} & \textbf{19.43} & 0.17 & \textbf{shake128\_inc\_absorb} & \textbf{21.95} & 0.21 \\
+        \hline
+        \multicolumn{3}{|c|}{\textbf{RSDP Cat.3 (CROSS-fast corner)}} & \multicolumn{3}{c|}{\textbf{RSDP(G) Cat.3 (CROSS-fast corner)}} \\
+        \hline
+        CROSS\_sign & 60.71 & 12.04 & CROSS\_sign & 59.17 & 14.77 \\
+        CROSS\_verify & 36.43 & 7.01 & CROSS\_verify & 38.51 & 9.76 \\
+        \textbf{KeccakF1600\_StatePermute} & \textbf{33.33} & 33.18 & \textbf{KeccakF1600\_StatePermute} & \textbf{36.05} & 35.71 \\
+        \textbf{shake256\_inc\_squeeze} & \textbf{26.30} & 0.58 & keccak\_inc\_squeeze & 26.71 & 0.00 \\
+        keccak\_inc\_squeeze & 26.23 & 0.00 & keccak\_inc\_absorb & 25.14 & 0.00 \\
+        \textbf{shake256\_inc\_absorb} & \textbf{21.29} & 0.11 & \textbf{shake256\_inc\_squeeze} & \textbf{22.15} & 0.15 \\
+        -- & -- & -- & \textbf{shake256\_inc\_absorb} & \textbf{21.99} & 0.60 \\
+        \hline
+        \multicolumn{3}{|c|}{\textbf{RSDP Cat.5 (CROSS-fast corner)}} & \multicolumn{3}{c|}{\textbf{RSDP(G) Cat.5 (CROSS-fast corner)}} \\
+        \hline
+        CROSS\_sign & 60.71 & 12.04 & CROSS\_sign & 58.96 & 17.34 \\
+        CROSS\_verify & 36.43 & 7.01 & CROSS\_verify & 38.66 & 11.56 \\
+        \textbf{KeccakF1600\_StatePermute} & \textbf{33.33} & 33.18 & \textbf{KeccakF1600\_StatePermute} & \textbf{31.71} & 31.63 \\
+        \textbf{shake256\_inc\_squeeze} & \textbf{26.30} & 0.58 & keccak\_inc\_absorb & 24.99 & 0.00 \\
+        keccak\_inc\_squeeze & 26.23 & 0.00 & \textbf{shake256\_inc\_absorb} & \textbf{24.44} & 0.10 \\
+        \textbf{shake256\_inc\_absorb} & \textbf{21.29} & 0.11 & keccak\_inc\_squeeze & 21.67 & 0.00 \\
+        -- & -- & -- & \textbf{shake256\_inc\_squeeze} & \textbf{20.29} & 0.52 \\
+        \hline
+    \end{tabular}%
+    }
+    \label{tab:CROSS_profile}
+    \par\vspace{0.1cm}
     {\footnotesize \raggedright Source: the author\par}
-\end{figure}
+\end{table}
 
-\begin{figure}[h!]
+% ==============================================================================
+% TABLE 2: SLH-DSA CONDENSED PROFILING DATA
+% ==============================================================================
+\begin{table}[h!]
     \centering
-    \caption{Profiling for the CROSS R-SDP(G) variant reference benchmark}
-    \includegraphics[width=.9\textwidth]{images/profiling_CROSS_RSDPG.png}
-    \label{fig:cross_rsdpg_profiling}
-    \par\vspace{0.01cm}
+    \caption{Profiling results for SLH-DSA sorted by highest cumulative time}
+    \renewcommand{\arraystretch}{1.25}
+    \setlength{\tabcolsep}{8pt}
+    \rowcolors{3}{gray!5}{white}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{|l|c|c|l|c|c|}
+        \hline
+        \textbf{Function} & \textbf{Cumul. (\%)} & \textbf{Self (\%)} & \textbf{Function} & \textbf{Cumul. (\%)} & \textbf{Self (\%)} \\
+        \hline
+        \multicolumn{3}{|c|}{\textbf{SHAKE-128f (Cat.1)}} & \multicolumn{3}{c|}{\textbf{SHAKE-128s (Cat.1)}} \\
+        \hline
+        \textbf{keccak\_f1600} & \textbf{95.02} & 94.70 & \textbf{keccak\_f1600} & \textbf{94.80} & 94.37 \\
+        slh\_sign & 90.81 & 0.00 & xmss\_node & 92.16 & 0.04 \\
+        slh\_sign\_digest & 90.80 & 0.00 & slh\_sign & 88.39 & 0.00 \\
+        \textbf{shake\_chain} & \textbf{84.01} & 0.79 & slh\_sign\_digest & 88.39 & 0.00 \\
+        xmss\_sign & 80.05 & 0.00 & \textbf{shake\_chain} & \textbf{82.01} & 0.79 \\
+        xmss\_node & 78.24 & 0.04 & xmss\_sign & 80.75 & 0.00 \\
+        \hline
+        \multicolumn{3}{|c|}{\textbf{SHAKE-192f (Cat.3)}} & \multicolumn{3}{c|}{\textbf{SHAKE-192s (Cat.3)}} \\
+        \hline
+        \textbf{keccak\_f1600} & \textbf{94.08} & 93.86 & \textbf{keccak\_f1600} & \textbf{93.51} & 93.00 \\
+        slh\_sign & 91.62 & 0.00 & slh\_sign & 90.13 & 0.00 \\
+        slh\_sign\_digest & 91.61 & 0.00 & slh\_sign\_digest & 90.13 & 0.00 \\
+        \textbf{shake\_chain} & \textbf{75.64} & 0.81 & xmss\_node & 78.36 & 0.04 \\
+        xmss\_sign & 72.32 & 0.00 & \textbf{shake\_chain} & \textbf{69.68} & 0.64 \\
+        xmss\_node & 70.85 & 0.02 & xmss\_sign & 69.68 & 0.64 \\
+        \hline
+        \multicolumn{3}{|c|}{\textbf{SHAKE-256f (Cat.5)}} & \multicolumn{3}{c|}{\textbf{SHAKE-256s (Cat.5)}} \\
+        \hline
+        \textbf{keccak\_f1600} & \textbf{94.18} & 93.62 & \textbf{keccak\_f1600} & \textbf{92.79} & 92.38 \\
+        slh\_sign & 92.98 & 0.00 & slh\_sign & 92.37 & 0.00 \\
+        slh\_sign\_digest & 92.97 & 0.00 & slh\_sign\_digest & 92.37 & 0.00 \\
+        xmss\_node & 77.28 & 0.04 & xmss\_node & 67.36 & 0.03 \\
+        xmss\_sign & 75.27 & 0.00 & \textbf{shake\_chain} & \textbf{60.10} & 0.65 \\
+        \textbf{shake\_chain} & \textbf{74.80} & 0.75 & xmss\_sign & 60.00 & 0.00 \\
+        \hline
+    \end{tabular}%
+    }
+    \label{tab:SLHDSA_profile}
+    \par\vspace{0.1cm}
     {\footnotesize \raggedright Source: the author\par}
-\end{figure}
+\end{table}
 
-The profiling data presented in Figures \ref{fig:cross_rsdp_profiling} and \ref{fig:cross_rsdpg_profiling} was collected using Linux's \texttt{perf} profiling tool on the reference benchmark for CROSS. The benchmark for CROSS supports the different parameter sets and optimization corners defined in its specification. For this analysis, we focused on the balanced configuration for each NIST security level. The data represents self-overhead, isolating the clock cycles spent within the code specific to each function and not inside its function calls.
+From the profiling data, we conclude that SHA-3 related functions, namely the core \texttt{Keccak-f[1600]} permutation and the incremental absorb and squeeze routines, dominate the execution footprint of both digital signature schemes. For CROSS, SHA-3 routines account for approximately 40\% of the cumulative execution time across all security categories, with the core state permutation alone consuming up to 35\% of self-time. The impact is even more severe in SLH-DSA, where the \texttt{keccak\_f1600} routine alone accounts for over 90\% of the total execution cycles across all variants.
 
-We observe for both variants of CROSS, R-SDP and R-SDP(G), the algorithm's main bottleneck are Keccak permutation routines. As we will discuss in Chapter \ref{cap:sha3Background}, these routines are called from SHA-3 functions. More specifically, in the case of CROSS, two different SHA-3 functions are used: the SHAKE128 and SHAKE256 functions.
+Making a very optimistic estimate, suppose that hardware acceleration reduces the footprint of SHA-3 related functions to 0\% of the cumulative execution time. This gives us an upper bound on the speedup we can expect from the hardware acceleration presented later on in this monograph. For CROSS, this maximal speed-up is $\frac{100\%}{100\% - 40\%} \approx 1.67\times$ and for SLH-DSA, it is $\frac{100\%}{100\% - 90\%} = 10\times$.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Objectives}
@@ -353,7 +559,19 @@ We observe for both variants of CROSS, R-SDP and R-SDP(G), the algorithm's main 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\textcolor{red}{acho que dá pra escrever melhor o objetivo, vamos voltar aqui depois!!}
+The main goal of this work is to design, implement, and evaluate a LOosely-COupled hardware coprocessor for SHA-3 functions, called LOCO-SHA3. As a case study for possible applications of the LOCO-SHA3 coprocessor, we also present a RISC-V System-on-Chip (SoC), called LOCO-SoC, and implement hardware-accelerated versions of CROSS and SLH-DSA. To achieve this primary goal, the specific objectives of this monograph are structured as follows:
+
+\begin{enumerate}[label=(\alph*)]
+    \item \textbf{C-code Profiling and Bottleneck Identification}: Collect detailed execution profiling metrics using the Linux \texttt{perf} tool on reference software implementations of the CROSS and SLH-DSA digital signature schemes to estimate the computational overhead of SHA-3 routines to establish empirical speedup upper bounds via Amdahl's law.
+
+    \item \textbf{Design and Implementation of LOCO-SHA3}: Model and implement a loosely-coupled hardware coprocessor architecture in VHDL supporting the full SHA-3 family (SHA3-224/256/384/512 and SHAKE128/256) as well as a specialized LOCO-SHAKE variant supporting only SHAKE128/256.
+
+    \item \textbf{Functional Verification}: Verify the RTL implementation of the coprocessor through randomized testbenches using the \texttt{cocotb} Python framework against a C reference model.
+
+    \item \textbf{System-on-Chip Integration (LOCO-SoC)}: Integrate the coprocessor into a 32-bit RISC-V processor capable of collecting performance data on both the reference and hardware-accelerated implementations of CROSS and SLH-DSA.
+
+    \item \textbf{FPGA Experiments}: Prototype the LOCO-SoC platform on a Digilent Nexys4 DDR development board (Xilinx Artix-7 FPGA), executing both reference and hardware-accelerated C implementations of CROSS and SLH-DSA.
+\end{enumerate}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Organisation}
@@ -364,21 +582,21 @@ We observe for both variants of CROSS, R-SDP and R-SDP(G), the algorithm's main 
 
 \textcolor{red}{vamos deixar para escrever esses resumos de capítulo no final para poder contar bem a história da monografia!!}
 
-Chapter \ref{cap:sha3Background} presents
+Chapter~\ref{cap:sha3Background} presents
 
-Chapter \ref{cap:relatedWorks} presents
+Chapter~\ref{cap:relatedWorks} presents
 
-Chapter \ref{cap:especificacao} presents
+%Chapter~\ref{cap:especificacao} presents
 
-Chapter \ref{cap:dev_LOCO_SHA3} presents
+Chapter~\ref{cap:dev_LOCO_SHA3} presents
 
-Chapter \ref{cap:dev_LOCO_SoC} presents
+Chapter~\ref{cap:dev_LOCO_SoC} presents
 
-Chapter \ref{cap:resultados} presents
+Chapter~\ref{cap:resultados} presents
 
-Chapter \ref{cap:consideracoes} presents
+Chapter~\ref{cap:consideracoes} presents
 
-Appendix \ref{cap:CROSSbackground} presents
+Appendix~\ref{cap:CROSSbackground} presents
 
-Appendix \ref{cap:SLHDSAbackground} presents
+Appendix~\ref{cap:SLHDSAbackground} presents
 

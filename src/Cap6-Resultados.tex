@@ -27,7 +27,7 @@
 \end{tabular}}
 \end{table}
 
-\section{Hardware Performance Monitor metrics for HADES-SoC}
+\section{Hardware Performance Monitor metrics for LOCO-SoC}
 
 \subsection{Metrics for SHAKE128 and SHAKE256 runs}
 
@@ -40,7 +40,7 @@
     \begin{tabular}{|c|c|ccc|ccc|}
         \hline
         I/O String Sizes & & \multicolumn{3}{c|}{SHAKE128} & \multicolumn{3}{c|}{SHAKE256} \\
-         & & Reference & Accelerated with HADES & Gain & Reference & Accelerated with HADES & Gain \\
+         & & Reference & Accelerated with LOCO-SHAKE & Gain & Reference & Accelerated with LOCO-SHAKE & Gain \\
         \hline
         64 bytes & active clock cycles & 108468 & 7034 & \cellcolor{gainGreen}15.42$\times$ & 108468 & 7036 & \cellcolor{gainGreen}15.42$\times$ \\
         & retired instructions & 176007 & 152907 & \cellcolor{gainGreen}1.15$\times$ & 176007 & 152908 & \cellcolor{gainGreen}1.15$\times$ \\
@@ -68,57 +68,9 @@
 
 \subsection{Metrics for CROSS signature scheme functions}
 
-As discussed in Appendix \ref{cap:cryptographyBackground}, a critical parameter for the soundness error of the CROSS signature scheme is the number of elements in the challenge and response vectors, represented by the parameter $t \in \mathbb{N}$. In other words, $t$ represents the number of parallel executions of the algorithm, since the probabilities of forgery in each execution are independent, the soundness error decreases exponentially as a function of $t$. The CROSS specification \cite{cross_specs} defines three different optimization corners for both variants, R-SDP and R-SDP(G), of CROSS:
-\begin{enumerate}[label=(\alph*)]
-    \item \textbf{CROSS-fast}: small values of $t$ to reduce the signature and verification times.
-    \item \textbf{CROSS-small}: large values of $t$ to reduce signature sizes (in bytes), resulting in larger latencies and a larger memory footprint.
-    \item \textbf{CROSS-balanced}: moderate values of $t$ to offer a trade-off between the fast and small variants.
-\end{enumerate}
-
 \begin{table}[h!]
     \centering
-    \caption{Parameter sets proposed in the CROSS specification}
-    \label{tab:cross_params}
-    \resizebox{.99\textwidth}{!}{
-    \begin{tabular}{c c | c c c c c | c c | c c c}
-        \hline
-        \textbf{\begin{tabular}[c]{@{}c@{}}Algorithm and\\ Security Category\end{tabular}} & \textbf{\begin{tabular}[c]{@{}c@{}}Optim.\\ Corner\end{tabular}} & $p$ & $z$ & $n$ & $k$ & $m$ & $t$ & $w$ & \textbf{\begin{tabular}[c]{@{}c@{}}Pri. Key\\ Size (B)\end{tabular}} & \textbf{\begin{tabular}[c]{@{}c@{}}Pub. Key\\ Size (B)\end{tabular}} & \textbf{\begin{tabular}[c]{@{}c@{}}Signature\\ Size (B)\end{tabular}} \\
-        \hline
-        & \textbf{fast} & 127 & 7 & 127 & 76 & - & 157 & 82 & 32 & 77 & 18432 \\
-        \textbf{CROSS-R-SDP 1} & \textbf{balanced} & 127 & 7 & 127 & 76 & - & 256 & 215 & 32 & 77 & 13152 \\
-        & \textbf{small} & 127 & 7 & 127 & 76 & - & 520 & 488 & 32 & 77 & 12432 \\
-        \hline
-        & \textbf{fast} & 127 & 7 & 187 & 111 & - & 239 & 125 & 48 & 115 & 41406 \\
-        \textbf{CROSS-R-SDP 3} & \textbf{balanced} & 127 & 7 & 187 & 111 & - & 384 & 321 & 48 & 115 & 29853 \\
-        & \textbf{small} & 127 & 7 & 187 & 111 & - & 580 & 527 & 48 & 115 & 28391 \\
-        \hline
-        & \textbf{fast} & 127 & 7 & 251 & 150 & - & 321 & 167 & 64 & 153 & 74590 \\
-        \textbf{CROSS-R-SDP 5} & \textbf{balanced} & 127 & 7 & 251 & 150 & - & 512 & 427 & 64 & 153 & 53527 \\
-        & \textbf{small} & 127 & 7 & 251 & 150 & - & 832 & 762 & 64 & 153 & 50818 \\
-        \hline
-        \hline
-        & \textbf{fast} & 509 & 127 & 55 & 36 & 25 & 147 & 76 & 32 & 54 & 11980 \\
-        \textbf{CROSS-R-SDP($G$) 1} & \textbf{balanced} & 509 & 127 & 55 & 36 & 25 & 256 & 220 & 32 & 54 & 9120 \\
-        & \textbf{small} & 509 & 127 & 55 & 36 & 25 & 512 & 484 & 32 & 54 & 8960 \\
-        \hline
-        & \textbf{fast} & 509 & 127 & 79 & 48 & 40 & 224 & 119 & 48 & 83 & 26772 \\
-        \textbf{CROSS-R-SDP($G$) 3} & \textbf{balanced} & 509 & 127 & 79 & 48 & 40 & 268 & 196 & 48 & 83 & 22464 \\
-        & \textbf{small} & 509 & 127 & 79 & 48 & 40 & 512 & 463 & 48 & 83 & 20452 \\
-        \hline
-        & \textbf{fast} & 509 & 127 & 106 & 69 & 48 & 300 & 153 & 64 & 106 & 48102 \\
-        \textbf{CROSS-R-SDP($G$) 5} & \textbf{balanced} & 509 & 127 & 106 & 69 & 48 & 356 & 258 & 64 & 106 & 40100 \\
-        & \textbf{small} & 509 & 127 & 106 & 69 & 48 & 642 & 575 & 64 & 106 & 36454 \\
-        \hline
-    \end{tabular}}
-    \par\vspace{0.01cm}
-    {\footnotesize \raggedright Source: \cite{cross_specs}\par}
-\end{table}
-
-In total, the CROSS specification defines 18 different parameter sets (2 variants $\times$ 3 NIST security levels $\times$ 3 optimization corners) shown in Table \ref{tab:cross_params}. In order to work under smaller memory requirements, the experiments reported in this chapter are performed for the \textbf{CROSS-fast CATEGORY 1} parameter set for both the RSDP and RSDP($G$) variants.
-
-\begin{table}[h!]
-    \centering
-    \caption{HPM metrics for RSDP \textbf{CROSS-small CATEGORY 1}}
+    \caption{HPM metrics for RSDP \textbf{CROSS-fast CATEGORY 1}}
     \label{tab:hpms_rsdp}
     \resizebox{\textwidth}{!}{
     \begin{tabular}{|c|c|ccc|c|}
@@ -128,7 +80,7 @@ In total, the CROSS specification defines 18 different parameter sets (2 variant
         Reference & active clock cycles & 5309620 & 353461408 & 184549756 & 543320784 \\
         & retired instructions & 1301158 & 83242706 & 42752582 & 127296446 \\
         \hline
-        Accelerated with HADES & active clock cycles & 2838674 & 304840544 & 181861383 & 489540601 \\
+        Accelerated with LOCO-SHAKE & active clock cycles & 2838674 & 304840544 & 181861383 & 489540601 \\
         & retired instructions & 876033 & 75020987 & 42381336 & 118278356 \\
         \hline
         \hline
@@ -140,7 +92,7 @@ In total, the CROSS specification defines 18 different parameter sets (2 variant
 
 \begin{table}[h!]
     \centering
-    \caption{HPM metrics for RSDP($G$) \textbf{CROSS-small CATEGORY 1}}
+    \caption{HPM metrics for RSDP($G$) \textbf{CROSS-fast CATEGORY 1}}
     \label{tab:hpms_rsdpg}
     \resizebox{\textwidth}{!}{
     \begin{tabular}{|c|c|ccc|c|}
@@ -150,7 +102,7 @@ In total, the CROSS specification defines 18 different parameter sets (2 variant
         Reference & active clock cycles & 10888975 & 594410838 & 331002073 & 936301886 \\
         & retired instructions & 2192751 & 113649767 & 64621418 & 180463936 \\
         \hline
-        Accelerated with HADES & active clock cycles & 9653499 & 568673154 & 329149975 & 907476628 \\
+        Accelerated with LOCO-SHAKE & active clock cycles & 9653499 & 568673154 & 329149975 & 907476628 \\
         & retired instructions & 1980986 & 109275265 & 64318563 & 175574814 \\
         \hline
         \hline

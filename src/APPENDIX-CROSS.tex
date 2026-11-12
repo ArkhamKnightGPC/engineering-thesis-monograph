@@ -1,4 +1,6 @@
-\chapter{Construction of the CROSS signature scheme} \label{cap:CROSSbackground}
+\chapter{The CROSS Digital Signature Scheme} \label{cap:CROSSbackground}
+
+In this appendix, we present the building blocks of the CROSS signature scheme, highlighting the uses of SHA-3 functions and why they are the scheme's main computational bottleneck. We start with an overview of necessary concepts from the theory of linear codes, present the Syndrome Decoding Problem (SDP) used in CROSS and many other code-based cryptographic algorithms, and then move on to important cryptographic constructions such as Zero-Knowledge Proofs (ZKPs), identification protocols and the Fiat-Shamir transform.
 
 \section{Theory of Linear Codes}
 
@@ -62,7 +64,9 @@ Let matrix $\bar{M} = (\bar{a_{i,j}}) \in \mathbb{F}_z^{m \times n}$ be the matr
 
 In the R-SDP(G) problem, we are given the parity-check matrix $H$,a syndrome $s$, a generator $g  \in \mathbb{F}_q^\ast$ defining a subspace $E = \{g,..., g^z\}^n \subset \mathbb{F}_q^n$ and a matrix $\bar{M} = (\bar{a_{i,j}}) \in \mathbb{F}_q^{m \times n}$ built over the entries of the generating set $\{a_1,...,a_m\}$ with $a_i \in E^n$ defining a group $\mathcal{G} = \langle a_1,...,a_m \rangle $. We must find an error vector $e \in \mathcal{G}$ such that $\mathbf{s} = \mathbf{e}H^\intercal$.
 
-Both R-SDP and R-SDP(G) are proven to be NP-hard. While the security hypothesis of R-SDP is considered more robust than that of R-SDP(G), working with a proper subgroup allows for smaller vector representations of size $m < n$ providing smaller signatures and a smaller run time for $\texttt{KeyGen}$, $\texttt{Sign}$ and $\texttt{Verify}$ \cite{cross_specs}. For this reason, the specification for CROSS proposes variants for both R-SDP and R-SDP(G).
+The specification for CROSS proposes variants for both R-SDP and R-SDP(G). Both R-SDP and R-SDP(G) are proven to be NP-hard, while the security hypothesis of R-SDP is considered more robust than that of R-SDP(G), working with a proper subgroup allows for smaller vector representations ($m < n$) providing smaller signatures and a smaller run time for $\texttt{KeyGen}$, $\texttt{Sign}$ and $\texttt{Verify}$ \cite{cross_specs}.
+
+From a hardware acceleration point of view, there is another important difference between the RSDP and RSDP(G) variants of CROSS. While R-SDP uses small parameters for highly efficient arithmetic, R-SDP(G) adopts larger primes to compress the error vector. For this reason, the relative footprint of matrix and vector calculations is bigger for the R-SDP(G) variant of CROSS as evidenced in the profiling data presented in Chapter~\ref{cap:introducao}.
 
 \section{Zero-Knowledge and the Fiat-Shamir Transform}
 
@@ -88,7 +92,7 @@ It is important to note that the demonstration is probabilistic. To increase his
 
 The ordered set of messages $T = \bigl( \mathrm{cmt}, \mathrm{chall}, \mathrm{rsp} \bigr)$ is called the transcript of the protocol. For a transcript of size $n$, we call the protocol a $n$-pass Sigma protocol.
 
-Instead of listing the various algorithms used to process the messages exchanged between the prover $\mathcal{P}$ and the verifier $\mathcal{V}$, ZK proofs and ZK-ID protocols are usually presented with message charts like the one in Figure \ref{fig:sigma_protocol}. In the figure, we use the $(sk, pk)$ notation for the secret and public data for convenience.
+Instead of listing the various algorithms used to process the messages exchanged between the prover $\mathcal{P}$ and the verifier $\mathcal{V}$, ZK proofs and ZK-ID protocols are usually presented with message charts like the one in Figure~\ref{fig:sigma_protocol}. In the figure, we use the $(sk, pk)$ notation for the secret and public data for convenience.
 
 \begin{figure}[h!]
     \centering
@@ -143,7 +147,7 @@ Instead of listing the various algorithms used to process the messages exchanged
 
 %\subsubsection{Example: Zero-Knowledge Proof of Quadratic Residuosity}
 
-The concept of a ZK proof was introduced in the pionnering paper by Goldwasser, Micali and Rackoff \cite{ZKproof}. Here, we present an example described in their paper for a ZK interactive proof system for quadratic residuosity.
+The concept of a ZK proof was introduced in the pionnering paper by Goldwasser, Micali and Rackoff \cite{ZKproof}. Here, we present an example described in their paper for a ZK interactive proof system for quadratic residuosity. A detailed diagram for the proof is shown in Figure~\ref{fig:ZK_quad}.
 
 Let $x = pq$ be a natural number with $p,q$ large prime numbers, and $y \in \mathbb{Z}_x^\ast$. We say that $y$ is a quadratic residue modulo $x$ if there exists some $w \in \mathbb{Z}_x^\ast$ such that $w^2 \equiv y \pmod{x}$.
 
@@ -151,7 +155,7 @@ The security of the proof relies on the one-way property of the function $w \map
 
 Suppose that both Alice and Bob are given $(x, y)$ and Alice knows the secret $w$. Now, Alice wants to prove to Bob that $y$ is a quadratic residue modulo $x$ without revealing any information about the secret $w$.
 
-The message chart for the ZK Proof of Quadratic Reciprocity is shown in Figure \ref{fig:ZK_quad}. The algorithm for the ZK proof follows the 3-pass Sigma protocol structure, with a single bit challenge $\mathrm{chall} \in \mathcal{C} = \{0,1\}$.
+The message chart for the ZK Proof of Quadratic Reciprocity is shown in Figure~\ref{fig:ZK_quad}. The algorithm for the ZK proof follows the 3-pass Sigma protocol structure, with a single bit challenge $\mathrm{chall} \in \mathcal{C} = \{0,1\}$.
 
 \begin{figure}[h!]
     \centering
@@ -200,9 +204,9 @@ The message chart for the ZK Proof of Quadratic Reciprocity is shown in Figure \
         % VERIFICATION
         \node[anchor=west, protocolstep] at (6.2,-5.8) (verify) {
             \textbf{If} $c = 0$ \textbf{then} \\
-                Accept proof $\iff \mathrm{rsp}^2 \equiv \mathrm{cmt} \pmod{x}$ \\
+                Accept $\iff \mathrm{rsp}^2 \equiv \mathrm{cmt} \pmod{x}$ \\
             \textbf{else then} \\
-                Accept proof $\iff \mathrm{rsp}^2 \equiv \mathrm{cmt} \cdot y \pmod{x}$
+                Accept $\iff \mathrm{rsp}^2 \equiv \mathrm{cmt} \cdot y \pmod{x}$
         };
 
     \end{tikzpicture}
@@ -225,7 +229,7 @@ If Bob repeats $t$ rounds of this protocol, he will accept the falsified proof w
 
 In a cryptosystem, Alice's identity is represented by the key pair $(sk, pk)$, satisfying a specific mathematical relation. In a ZK-ID protocol, we assume that Bob's given access to the public key $pk$ and needs to verify that Alice posesses the corresponding private key $sk$. For security, Alice uses a ZK proof to demonstrate to Bob that she posesses her private key $pk$ without providing any information about the value of the private key.
 
-A classical example of a digital signature scheme obtained by applying the Fiat-Shamir transform on a ZK-ID protocol is the Schnorr signature \cite{schnorr1990}. We begin by presenting the Schnorr identification protocol to illustrate the construction of a ZK-ID protocol. We will return to this protocol after presenting the Fiat Shamir transform.
+A classical example of a digital signature scheme obtained by applying the Fiat-Shamir transform on a ZK-ID protocol is the Schnorr signature \cite{schnorr1990}, shown in Figure~\ref{fig:ZK_SchnorrID}. We begin by presenting the Schnorr identification protocol to illustrate the construction of a ZK-ID protocol. We will return to this protocol after presenting the Fiat Shamir transform.
 
 \begin{figure}[h!]
     \centering
@@ -288,7 +292,7 @@ The security of the proof relies on the one-way property of the function $w \map
 
 In the setup for the proof, we suppose that both Alice and Bob are given the parameters $(p,q,\alpha,\lambda,h)$ and the public key $pk$ and Alice posesses the secret $sk$.
 
-The message chart for the Schnorr Identification Protocol is shown in Figure \ref{fig:ZK_SchnorrID}. The algorithm for the ZK proof follows the 3-pass Sigma protocol structure, with an integer challenge $\mathrm{chall} \in \mathcal{C} = [0, 2^\lambda-1]$.
+The message chart for the Schnorr Identification Protocol is shown in Figure~\ref{fig:ZK_SchnorrID}. The algorithm for the ZK proof follows the 3-pass Sigma protocol structure, with an integer challenge $\mathrm{chall} \in \mathcal{C} = [0, 2^\lambda-1]$.
 
 Observe that $\alpha^{\mathrm{rsp}} \cdot pk^{\mathrm{chall}} \equiv (\alpha^u \cdot \alpha^{sk \cdot \mathrm{chall}}) (\alpha^{-sk})^{\mathrm{chall}} \equiv \alpha^u \equiv \mathrm{cmt} \pmod{p}$, so the scheme satifies the completeness property.
 
@@ -304,7 +308,7 @@ The Fiat-Shamir transform, introduced in a paper by Amos Fiat and Adi Shamir \ci
 
 It is important to note that the verifier's role in the ZK-ID protocol is important, but passive. The random challenge $\mathrm{chall}$ contains no information, but its unpredictability prevents cheating by a malicious third party that is forced to send the commitment $\mathrm{cmt}$ without any knowledge of the challenge $\mathrm{chall}$. In the Fiat-Shamir transform we replace Bob's verifier role by a function $\mathrm{Hash}: (\mathrm{cmt}, \mathrm{msg}) \mapsto \mathrm{chall} \in \mathcal{C}$ called a random oracle. A random oracle is a function with a random response for every unique query, this is a formal abstraction to represent an idealised cryptographic hash function. The security of the signature scheme relies on the one-way property of the random oracle.
 
-After computing $(sk,pk) \xleftarrow{\$} KeyGen(\lambda)$, the structure of the new $\texttt{Sign}$ algorithm for a message $\mathrm{msg}$ is the following:
+After computing $(sk,pk) \xleftarrow{\$} \texttt{KeyGen}(\lambda)$, the structure of the new $\texttt{Sign}$ algorithm for a message $\mathrm{msg}$ is the following:
 
 \begin{itemize}
     \item the prover Alice computes $(u, \mathrm{cmt})$;
@@ -367,12 +371,13 @@ Observe that in this setup, the value of the challenge $\mathrm{chall}$ remains 
 
 Also, observe that the signature $\mathrm{sgn}$ contains the pair $(\mathrm{cmt}, \mathrm{rsp})$ because in order to verify this proof, Bob will need the commitment $\mathrm{cmt}$ to independently generate the random challenge $\mathrm{chall} = \mathrm{Hash}(\mathrm{cmt}, \mathrm{msg})$ using the same function $H$ and check that the response $\mathrm{rsp}$ satisfies the verification equations defined in the underlying identification protocol.
 
-Now, we will apply the Fiat Shamir transform to the Schnorr identification protocol discussed in order to obtain a digital signature scheme.
+Now, we will apply the Fiat Shamir transform to the Schnorr identification protocol discussed in order to obtain a digital signature scheme, as shown in Figure~\ref{fig:fiat_shamir_structure}.
 
-Let $m \in \mathcal{M}$ be a message in some message space $\mathcal{M}$ and let $H: \mathbb{Z}_p \times \mathcal{M} \to [0,2^\lambda-1]$ be a random oracle. We define the Schnorr Signature Scheme with the following triplet of algorithms:
+Let $m \in \mathcal{M}$ be a message in some message space $\mathcal{M}$ and let $H: \mathbb{Z}_p \times \mathcal{M} \to [0,2^\lambda-1]$ be a random oracle. We define the Schnorr Signature Scheme with Algorithm~\ref{algo:schnorrKeyGen}, Algorithm~\ref{algo:schnorrSign} and Algorithm~\ref{algo:schnorrVerify}.
 
 \begin{algorithm}[H]
     \caption{Prover.\texttt{KeyGen} for the Schnorr Signature Scheme}
+    \label{algo:schnorrKeyGen}
     \textbf{Input}: \\
     \textbf{Output}: $sk$, $pk$ \\
 
@@ -383,6 +388,7 @@ Let $m \in \mathcal{M}$ be a message in some message space $\mathcal{M}$ and let
 
 \begin{algorithm}[H]
     \caption{Prover.\texttt{Sign} for the Schnorr Signature Scheme}
+    \label{algo:schnorrSign}
     \textbf{Input}: secret key $sk$, message $\mathrm{msg}$ \\
     \textbf{Output}: signature $\mathrm{sgn} \in \mathbb{Z}_p \times \mathbb{Z}_p$ \\
 
@@ -397,6 +403,7 @@ Let $m \in \mathcal{M}$ be a message in some message space $\mathcal{M}$ and let
 
 \begin{algorithm}[H]
     \caption{Verifier.\texttt{Verify} for the Schnorr Signature Scheme}
+    \label{algo:schnorrVerify}
     \textbf{Input}: public key $pk$, message $\mathrm{msg}$, signature $\mathrm{sgn} = (\mathrm{cmt}, \mathrm{rsp})$ \\
     \textbf{Output}: $1$ if the signature is accepted, $0$ otherwise \\
 
@@ -456,12 +463,15 @@ Without loss of generality, we present the algorithm with $t=1$ to simplify nota
         &= \mathbf{u} \cdot H^\intercal \\
         &= \mathbf{s}_{\mathbf{u}}
     \end{align*}
-    and assert that $\mathrm{Hash}(\mathbf{y}) = \mathrm{rsp}_1$, $\mathbf{v} \in \mathcal{G}$ and $\mathrm{Hash}(\mathrm{verify}_0 \parallel \mathbf{v}) = \mathrm{cmt}_0$. Now, if $\mathrm{chall}_2 = 0$, the verifier can sample $\mathbf{e}^\prime, \mathbf{u}^\prime$ to assert that $\mathrm{Hash}(\mathbf{u}^\prime \parallel \mathbf{e}^\prime) = \mathrm{cmt}_1$. This proves that the scheme satisfies the completeness property.
+    and assert that $\mathrm{Hash}(\mathbf{y}) = \mathrm{rsp}_1$, $\mathbf{v} \in \mathcal{G}$ and $\mathrm{Hash}(\mathrm{verify}_0 \parallel \mathbf{v}) = \mathrm{cmt}_0$. Now, if $\mathrm{chall}_2 = 1$, the verifier can sample $\mathbf{e}^\prime, \mathbf{u}^\prime$ to assert that $\mathrm{Hash}(\mathbf{u}^\prime \parallel \mathbf{e}^\prime) = \mathrm{cmt}_1$. This proves that the scheme satisfies the completeness property.
 \end{enumerate}
+
+An algorithmic formulation for the CROSS-ID identification protocol is shown in Algorithm~\ref{algo:crossID}.
 
 \begin{algorithm}[H]
 \DontPrintSemicolon
 \caption{CROSS-ID}
+\label{algo:crossID}
 \resizebox{.95\textwidth}{!}{
     \begin{tabular}{lcl}
     \textbf{PROVER} $\mathcal{P}$ & & \textbf{VERIFIER} $\mathcal{V}$ \\
@@ -501,7 +511,7 @@ Without loss of generality, we present the algorithm with $t=1$ to simplify nota
 
 \subsection{CROSS Digital Signature Scheme}
 
-Now, we will apply the Fiat Shamir transform to the CROSS-ID protocol discussed in order to obtain a simplified version of the CROSS digital signature scheme. Note that there are important security and performance optimizations (randomized salts, Merkle Trees, GGM Trees and more) required on top of the simplified version presented here to obtain the algorithm in the CROSS specification \cite{cross_specs}.
+Now, we will apply the Fiat Shamir transform to the CROSS-ID protocol discussed in order to obtain a simplified version of the CROSS digital signature scheme.
 
 To reduce key sizes, the prover's secret key is a secret seed $sk = \mathrm{seed}_{sk}$ used to sample a seed $\mathrm{seed}_e$ that samples the error vector $\mathbf{e}$. Similarly, the verifier's public key is a pair $pk = (\mathrm{seed}_{pk}, \mathbf{s})$ where $\mathrm{seed}_{pk}$ is a seed used to sample the parity-check matrix $H$. As a result, the secret key $sk$ has size $2\lambda$ bits, while the public key has size $2\lambda + (n-k)\log_2(p)$ bits.
 
@@ -509,11 +519,12 @@ To compensate for this size compression in the scheme's key pair, two auxiliary 
 
 Note that the size of the response object $\mathrm{rsp}_2$ depends on the value of challenge $\mathrm{chall}_2$. In order to provide a constant size signature, the Hamming weight of the size $t$ vector $\mathrm{chall}_2$ must be fixed. In other words, exactly $w \in \mathbb{N}$ iterations have $\mathrm{chall}_2 = 1$ and the remaining $t - w$ iterations have $\mathrm{chall}_2 = 0$. Again, we adopt $t=1$ for convenience, sidestepping the sampling restrictions on $\mathrm{chall}_2$.
 
-Let $m \in \mathcal{M}$ be a message in some message space $\mathcal{M}$ and let $\mathrm{Hash}$ be a random oracle. We define the simplified CROSS Signature Scheme with the following triplet of algorithms:
+Let $m \in \mathcal{M}$ be a message in some message space $\mathcal{M}$ and let $\mathrm{Hash}$ be a random oracle. We define the simplified CROSS Signature Scheme with Algorithm~\ref{algo:crossKeyGen}, Algorithm~\ref{algo:crossSign} and Algorithm~\ref{algo:crossVerify}.
 
-\begin{algorithm}[H]
+\begin{algorithm}[htbp]
     \footnotesize
     \caption{Prover.\texttt{KeyGen} for the simplified CROSS Signature Scheme}
+    \label{algo:crossKeyGen}
     \textbf{Input}: \\
     \textbf{Output}: $sk$, $pk$ \\
 
@@ -534,11 +545,12 @@ Let $m \in \mathcal{M}$ be a message in some message space $\mathcal{M}$ and let
     \textbf{return} $(sk, pk)$\;
 \end{algorithm}
 
-\begin{algorithm}[H]
+\begin{algorithm}[htbp]
     \footnotesize
     \caption{Prover.\texttt{Sign} for the simplified CROSS Signature Scheme}
+    \label{algo:crossSign}
     \textbf{Input}: secret key $sk$, message $\mathrm{msg}$ \\
-    \textbf{Output}: signature $\mathrm{sgn} = ((\mathrm{cmt}_0, \mathrm{cmt}_1), \mathrm{rsp}_1, \mathrm{rsp}_2)$ \\
+    \textbf{Output}: signature $\mathrm{sgn} = ((\mathrm{cmt}_0, \mathrm{cmt}_1), \mathrm{rsp}_1, \mathrm{rsp}_2)$ and message $\mathrm{msg}$ \\
 
     $(\bar{\mathbf{e}}, \bar{\mathbf{e}}_G, \mathbf{e}, \mathbf{s}, V, H, \bar{M}) \gets \mathrm{ExpandSK}(sk)$\;
     \textcolor{blue}{preparing mapping $\mathbf{v}$ to compute commitment} \\
@@ -559,13 +571,15 @@ Let $m \in \mathcal{M}$ be a message in some message space $\mathcal{M}$ and let
     $\mathrm{digest}_{\mathrm{chall}_2} \gets \mathrm{Hash}(\mathrm{rsp}_1 \parallel \mathrm{digest}_{\mathrm{chall}_1})$\;
     $\mathrm{chall}_2 \gets \mathrm{XOF}_{\mathrm{digest}_{\mathrm{chall}_2}}(\{0, 1\})$\;
     $\mathrm{rsp}_2 \gets (\mathrm{rsp}_1, \mathbf{v})$ \textbf{if} $\mathrm{chall}_2 = 0$ \textbf{else} $\mathrm{seed}_{\mathrm{cmt}}$\;
-    \textcolor{blue}{return signature} \\
-    \textbf{return} $\mathrm{sgn} \gets (\mathrm{cmt}, \mathrm{rsp}_1, \mathrm{rsp}_2)$\;
+    \textcolor{blue}{return pair $(\mathrm{msg}, \mathrm{sgn})$} \\
+    $\mathrm{sgn} \gets (\mathrm{cmt}, \mathrm{rsp}_1, \mathrm{rsp}_2)$\;
+    \textbf{return} $(\mathrm{msg}, \mathrm{sgn})$\;
 \end{algorithm}
 
-\begin{algorithm}[H]
+\begin{algorithm}[htbp]
     \footnotesize
     \caption{Verifier.\texttt{Verify} for the simplified CROSS Signature Scheme}
+    \label{algo:crossVerify}
     \textbf{Input}: public key $pk= (\mathrm{seed}_{pk}, s)$, message $\mathrm{msg}$, signature $\mathrm{sgn} = (\mathrm{cmt}, \mathrm{rsp}_1, \mathrm{rsp}_2)$ \\
     \textbf{Output}: $1$ if the signature is accepted, $0$ otherwise \\
 
@@ -587,8 +601,65 @@ Let $m \in \mathcal{M}$ be a message in some message space $\mathcal{M}$ and let
         $ \quad$ \textbf{return} $1$ \textbf{if} $\mathrm{Hash}(\mathbf{e}^\prime \parallel \mathbf{u}^\prime) = \mathrm{cmt}_1$ \textbf{and} $\mathrm{Hash}(\mathbf{\mathbf{u^\prime} + \mathrm{chall}_1 \cdot \mathbf{e^\prime}}) = \mathrm{rsp}_1$ \textbf{Else} $0$\;
 \end{algorithm}
 
-Note that the SHA-3 family of functions is used to provide two different security primitives used in CROSS. First, SHA-3 functions are used in CROSS as cryptographically secure random number generators and second, SHA-3 functions are also used as cryptographic hash functions.
+To conclude this discussion, it is important to analyse why SHA-3 functions are such an important computational bottleneck for the CROSS signature scheme. Note that SHA-3 functions are used to provide two different security primitives used in CROSS. First, SHA-3 functions are used in CROSS as cryptographically secure random number generators and second, SHA-3 functions are also used as cryptographic hash functions.
 
-It is important to note that the hash function instances in the pseudocode shown in this section are not implemented by SHA-3 hash functions in the CROSS reference implementation. Instead, SHAKE128 is used for NIST category 1 with a 256 bit output and SHAKE256 is used for NIST categories 3 and 5 with a 384 bit and 512 bit output respectively. In the CROSS specification \cite{cross_specs}, this choice is said to provide a small gain in execution time with no impact of the collision resistance property of the hash.
+An important cause for the high cumulative time of SHA-3 functions is the recurrent use of the $\mathrm{ExpandSK}$ and $\mathrm{ExpandPK}$ functions.
+
+More importantly, the CROSS reference implementation includes loops for the  $t \in \mathbb{N}$ parallel iterations of the ZK proof procedure that can range from $t=147$ in the category 1 CROSS-fast corner to $t=642$ in the category 5 CROSS-small corner. Each loop iteration includes different seed expansions to generate different matrix and vector arguments for the ZK proof and hashing to generate or verify the corresponding commitment values.
+
+Many costly operations in this loop are related to SHA-3 functions. First, to prevent commitment collisions, each $\mathrm{cmt_0}, \mathrm{cmt}_1$ value is expanded with a randomized salt generated by a CSPRNG. Second, a GGM tree to generate the round seeds. A GGM tree is a binary tree generated from top to bottom where a small seed at the root is gradually expanded at each child node by adding a randomly sampled suffix. This means that all round seeds in CROSS share a common prefix depending on their lowest common ancestor in the GGM tree. Their different suffixes are sufficient to guarantee domain separation for the CSPRNG outputs, so there is no compromise in security. Finally, another hash-tree structure called a Merkle Tree is used in the CROSS-small and CROSS-balanced optimization corners to compress signature size.
+
+It is important to note that the hash function instances in the pseudocode shown in this section are not implemented by SHA-3 hash functions in the CROSS reference implementation. Instead, SHAKE128 is used for NIST category 1 with a 256 bit output and SHAKE256 is used for NIST categories 3 and 5 with a 384 bit and 512 bit output respectively. In the CROSS specification \cite{cross_specs}, this choice is said to provide a small gain in execution time with no impact on the collision resistance property of the hash.
 
 As for the extendable output functions used for sampling, SHAKE128 is used for NIST category 1 and SHAKE256 is used for NIST categories 3 and 5.
+
+\subsection{Parameter Sets and Optimization Corners}
+
+A critical parameter for the soundness error of the CROSS signature scheme is the number of elements in the challenge and response vectors, represented by the parameter $t \in \mathbb{N}$. In other words, $t$ represents the number of parallel executions of the algorithm, since the probabilities of forgery in each execution are independent, the soundness error decreases exponentially as a function of $t$. The CROSS specification \cite{cross_specs} defines three different optimization corners for both variants, R-SDP and R-SDP(G), of CROSS:
+
+\begin{enumerate}[label=(\alph*)]
+    \item \textbf{CROSS-fast}: small values of $t$ to reduce the signature and verification latencies.
+    \item \textbf{CROSS-small}: large values of $t$ to reduce signature sizes (in bytes), resulting in larger latencies and a larger memory footprint.
+    \item \textbf{CROSS-balanced}: moderate values of $t$ to offer a trade-off between the fast and small variants.
+\end{enumerate}
+
+\begin{table}[h!]
+    \centering
+    \caption{Parameter sets proposed in the CROSS specification}
+    \label{tab:cross_params}
+    \resizebox{.99\textwidth}{!}{
+    \begin{tabular}{c c | c c c c c | c c | c c c}
+        \hline
+        \textbf{\begin{tabular}[c]{@{}c@{}}Algorithm and\\ Security Category\end{tabular}} & \textbf{\begin{tabular}[c]{@{}c@{}}Optim.\\ Corner\end{tabular}} & $p$ & $z$ & $n$ & $k$ & $m$ & $t$ & $w$ & \textbf{\begin{tabular}[c]{@{}c@{}}Pri. Key\\ Size (B)\end{tabular}} & \textbf{\begin{tabular}[c]{@{}c@{}}Pub. Key\\ Size (B)\end{tabular}} & \textbf{\begin{tabular}[c]{@{}c@{}}Signature\\ Size (B)\end{tabular}} \\
+        \hline
+        & \textbf{fast} & 127 & 7 & 127 & 76 & - & 157 & 82 & 32 & 77 & 18432 \\
+        \textbf{CROSS-R-SDP 1} & \textbf{balanced} & 127 & 7 & 127 & 76 & - & 256 & 215 & 32 & 77 & 13152 \\
+        & \textbf{small} & 127 & 7 & 127 & 76 & - & 520 & 488 & 32 & 77 & 12432 \\
+        \hline
+        & \textbf{fast} & 127 & 7 & 187 & 111 & - & 239 & 125 & 48 & 115 & 41406 \\
+        \textbf{CROSS-R-SDP 3} & \textbf{balanced} & 127 & 7 & 187 & 111 & - & 384 & 321 & 48 & 115 & 29853 \\
+        & \textbf{small} & 127 & 7 & 187 & 111 & - & 580 & 527 & 48 & 115 & 28391 \\
+        \hline
+        & \textbf{fast} & 127 & 7 & 251 & 150 & - & 321 & 167 & 64 & 153 & 74590 \\
+        \textbf{CROSS-R-SDP 5} & \textbf{balanced} & 127 & 7 & 251 & 150 & - & 512 & 427 & 64 & 153 & 53527 \\
+        & \textbf{small} & 127 & 7 & 251 & 150 & - & 832 & 762 & 64 & 153 & 50818 \\
+        \hline
+        \hline
+        & \textbf{fast} & 509 & 127 & 55 & 36 & 25 & 147 & 76 & 32 & 54 & 11980 \\
+        \textbf{CROSS-R-SDP($G$) 1} & \textbf{balanced} & 509 & 127 & 55 & 36 & 25 & 256 & 220 & 32 & 54 & 9120 \\
+        & \textbf{small} & 509 & 127 & 55 & 36 & 25 & 512 & 484 & 32 & 54 & 8960 \\
+        \hline
+        & \textbf{fast} & 509 & 127 & 79 & 48 & 40 & 224 & 119 & 48 & 83 & 26772 \\
+        \textbf{CROSS-R-SDP($G$) 3} & \textbf{balanced} & 509 & 127 & 79 & 48 & 40 & 268 & 196 & 48 & 83 & 22464 \\
+        & \textbf{small} & 509 & 127 & 79 & 48 & 40 & 512 & 463 & 48 & 83 & 20452 \\
+        \hline
+        & \textbf{fast} & 509 & 127 & 106 & 69 & 48 & 300 & 153 & 64 & 106 & 48102 \\
+        \textbf{CROSS-R-SDP($G$) 5} & \textbf{balanced} & 509 & 127 & 106 & 69 & 48 & 356 & 258 & 64 & 106 & 40100 \\
+        & \textbf{small} & 509 & 127 & 106 & 69 & 48 & 642 & 575 & 64 & 106 & 36454 \\
+        \hline
+    \end{tabular}}
+    \par\vspace{0.01cm}
+    {\footnotesize \raggedright Source: \cite{cross_specs}\par}
+\end{table}
+
+In total, the CROSS specification defines 18 different parameter sets (2 variants $\times$ 3 NIST security levels $\times$ 3 optimization corners) shown in Table~\ref{tab:cross_params}. In order to work under smaller memory requirements, the experiments reported in this chapter are performed for the \textbf{CROSS-fast CATEGORY 1} parameter set for both the RSDP and RSDP($G$) variants.
