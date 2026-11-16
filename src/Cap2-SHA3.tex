@@ -68,11 +68,11 @@ Let $A$ denote the $5 \times 5 \times w$ array of bits representation of the sta
 
 \begin{figure}[h!]
     \centering
-    \caption{The $x,y,z$ coordinates in the array of bits representation of the state string $S$}
-    \includegraphics[width=.5\textwidth]{images/keccak_coords.png}
+    \caption{Visualization of lanes and planes in the array of bits representation}
+    \includegraphics[width=.75\textwidth]{images/LanesPlanes.pdf}
     \label{fig:keccak_coords}
     \par\vspace{0.01cm}
-    {\footnotesize \raggedright Source: \cite{sha3}\par}
+    {\footnotesize \raggedright Source: the author\par}
 \end{figure}
 
 To compute mapping $f$, we set $A[x,y,z] = S[w(5y+x)+z]$ for all triples $(x,y,z)$ with $0 \leq x, y < 5$ and $0 \leq z < w$, as shown in Algorithm~\ref{algo:fMapping}.
@@ -90,7 +90,7 @@ To compute mapping $f$, we set $A[x,y,z] = S[w(5y+x)+z]$ for all triples $(x,y,z
     \textbf{return} $A$\;
 \end{algorithm}
 
-To define the inverse mapping $f^{-1}$, we first need to define certain structures in the Keccak state array. We let $Lane: [0, 4] \times [0, 4] \to \{0,1\}^w$ be a function satisfying
+To define the inverse mapping $f^{-1}$, we first need to define certain structures in the Keccak state array, as shown in Figure~\ref{fig:keccak_coords}. We let $Lane: [0, 4] \times [0, 4] \to \{0,1\}^w$ be a function satisfying
 \[Lane(i,j) = A[i,j,0] \parallel ... \parallel A[i,j,w-1]\]
 where $\parallel$ denotes the string concatenation operation and let $Plane:[0,4] \to \{0,1\}^(5w)$ be a function satisfying
 \[Plane(j) = Lane(0,j) \parallel ... \parallel Lane(4,j). \]
@@ -287,7 +287,7 @@ Observe that $b = 1600$ for all the six functions in the SHA-3 standard, so Kecc
         \hline
     \end{tabular}
     \label{tab:sha3_par}}
-    \par\vspace{0.1cm}different
+    \par\vspace{0.1cm}
     {\footnotesize \raggedright Source: the author\par}
 \end{table}
 

@@ -1,31 +1,22 @@
 \chapter{Results} \label{cap:resultados}
 
-\section{Synthesis metrics for the HADES Keccak permutation stage}
-
-\begin{table}[h!]
-\centering
-\caption{Synthesis metrics for the Keccak permutation core in hardware implementations of SHA-3 cryptographic primitives}
-\label{tab:related_works_comparison}
-\resizebox{\textwidth}{!}{
-\begin{tabular}{|llccccc|}
-\hline
-\textbf{Implementation} & \textbf{Target FPGA} & \textbf{Architecture} & \begin{tabular}[c]{@{}c@{}}\textbf{$F_{\text{max}}$}\\ \textbf{(MHz)}\end{tabular} & \begin{tabular}[c]{@{}c@{}}\textbf{Area}\\ \textbf{(Slices)}\end{tabular} & \begin{tabular}[c]{@{}c@{}}\textbf{Throughput}\\ \textbf{(Gbps)}\end{tabular} & \begin{tabular}[c]{@{}c@{}}\textbf{Efficiency}\\ \textbf{(Mbps/Slice)}\end{tabular} \\ \hline
-\cite{sha3_ref6} & Virtex-6 & Baseline & 412 & 1115 & 9.89 & 8.87 \\
-\cite{sha3_ref6} & Virtex-6 & 2-Stage Inter-Round Pipeline & 391 & 2296 & 18.77 & 8.17 \\ \hline
-\cite{sha3_ref7} & Virtex-6 & 3-Stage Inter-Round Pipeline & 391 & 3965 & 28.15 & 7.10 \\
-\cite{sha3_ref7} & Virtex-6 & 4-Stage Inter-Round Pipeline & 392 & 4117 & 37.63 & 9.14 \\ \hline
-\cite{sha3_ref8} & Virtex-6 & Intra-Round Sub-Pipeline ($\pi/\chi$) & 397 & 1649 & 19.10 & 11.60 \\
-\cite{sha3_ref8} & Virtex-7 & Intra-Round Sub-Pipeline ($\pi/\chi$) & 434 & 1618 & 20.80 & 12.90 \\ \hline
-\cite{sha3_ref9} & Virtex-6 & Unrolled ($k=1$, 24 cycles) & 413 & 1432 & 9.93 & 6.93 \\
-\cite{sha3_ref9} & Virtex-6 & Unrolled ($k=12$, 2 cycles) & 57.9 & 15579 & 33.35 & 2.14 \\ \hline
-\cite{sha3_ref12} & Virtex-6 & Baseline & 153 & 871 & 3.68 & 4.22 \\
-\cite{sha3_ref12} & Virtex-6 & Unrolled $k=2$ & 45 & 2145 & 2.16 & 1.00 \\
-\cite{sha3_ref12} & Virtex-6 & Unrolled $k=2$ + Pipeline $n=2$ & 85 & 1416 & 4.08 & 2.88 \\ \hline
-\rowcolor{blue!20} HADES & Artix-7 & Baseline & 196.54 & 4699 & & \\
-\rowcolor{blue!15} HADES & Artix-7 & 2-Stage Intra-Round Pipeline & & & & \\
-\rowcolor{blue!20} HADES & Artix-7 & 5-Stage Intra-Round Pipeline & & & & \\ \hline
-\end{tabular}}
-\end{table}
+%\section{Vivado synthesis metrics}
+%\begin{table}[h!]
+%\centering
+%\caption{Synthesis metrics on Xilinx Artix-7 XC7A100T}
+%\label{tab:related_works_comparison}
+%%\setlength{\tabcolsep}{20pt}
+%\renewcommand{\arraystretch}{1.2}
+%\resizebox{\textwidth}{!}{
+%\begin{tabular}{|l|cccc|}
+%\hline
+%\textbf{Module} & \begin{tabular}[c]{@{}c@{}}\textbf{$F_{\text{max}}$}\\ \textbf{(MHz)}\end{tabular} & \begin{tabular}[c]{@{}c@{}}\textbf{LUTs}\\ \textbf{(logic slices)}\end{tabular} & \begin{tabular}[c]{@{}c@{}}\textbf{Flip-Flops}\\ \textbf{(register slices)}\end{tabular} & \begin{tabular}[c]{@{}c@{}}\textbf{Total Area}\\ \textbf{(Slices)}\end{tabular} \\ \hline
+%Keccak permutation stage & 196.54 & & & 4699\\
+%LOCO-SHAKE & & & & \\
+%LOCO-SHA3 & 128.97 & 44742 & 43297 & \\
+%NEORV32 CPU (base) & & & & \\ \hline
+%\end{tabular}}
+%\end{table}
 
 \section{Hardware Performance Monitor metrics for LOCO-SoC}
 
@@ -66,11 +57,11 @@
     {\footnotesize \raggedright Source: the author \par}
 \end{figure}
 
-\subsection{Metrics for CROSS signature scheme functions}
+\subsection{Metrics for CROSS functions}
 
 \begin{table}[h!]
     \centering
-    \caption{HPM metrics for RSDP \textbf{CROSS-fast CATEGORY 1}}
+    \caption{HPM metrics for CROSS (RSDP category 1 CROSS-fast)}
     \label{tab:hpms_rsdp}
     \resizebox{\textwidth}{!}{
     \begin{tabular}{|c|c|ccc|c|}
@@ -80,19 +71,21 @@
         Reference & active clock cycles & 5309620 & 353461408 & 184549756 & 543320784 \\
         & retired instructions & 1301158 & 83242706 & 42752582 & 127296446 \\
         \hline
-        Accelerated with LOCO-SHAKE & active clock cycles & 2838674 & 304840544 & 181861383 & 489540601 \\
-        & retired instructions & 876033 & 75020987 & 42381336 & 118278356 \\
+        Accelerated with LOCO-SHAKE & active clock cycles & 2933805 & 263842804 & 129495020 & 396271629 \\
+        & retired instructions & 902827 & 67470671 & 33031981 & 101405479 \\
         \hline
         \hline
-        \rowcolor{green!5} \multicolumn{2}{|c|}{Speedup} & 1.87$\times$ & 1.16$\times$ & 1.01$\times$ & 1.11$\times$ \\
-        \rowcolor{green!5} \multicolumn{2}{|c|}{Retired Instructions Gain} & 1.49$\times$ & 1.11$\times$ & 1.01$\times$ & 1.08$\times$ \\
+        \rowcolor{green!5} \multicolumn{2}{|c|}{Speedup} & 1.81$\times$ & 1.34$\times$ & 1.43$\times$ & 1.37$\times$ \\
+        \rowcolor{green!5} \multicolumn{2}{|c|}{Retired Instructions Gain} & 1.44$\times$ & 1.23$\times$ & 1.29$\times$ & 1.26$\times$ \\
         \hline
     \end{tabular}}
 \end{table}
+%Accelerated with LOCO-SHAKE & active clock cycles & 2838674 & 304840544 & 181861383 & 489540601 \\
+        %& retired instructions & 876033 & 75020987 & 42381336 & 118278356 \\
 
 \begin{table}[h!]
     \centering
-    \caption{HPM metrics for RSDP($G$) \textbf{CROSS-fast CATEGORY 1}}
+    \caption{HPM metrics for CROSS (RSDP(G) category 1 CROSS-fast)}
     \label{tab:hpms_rsdpg}
     \resizebox{\textwidth}{!}{
     \begin{tabular}{|c|c|ccc|c|}
@@ -102,12 +95,38 @@
         Reference & active clock cycles & 10888975 & 594410838 & 331002073 & 936301886 \\
         & retired instructions & 2192751 & 113649767 & 64621418 & 180463936 \\
         \hline
-        Accelerated with LOCO-SHAKE & active clock cycles & 9653499 & 568673154 & 329149975 & 907476628 \\
-        & retired instructions & 1980986 & 109275265 & 64318563 & 175574814 \\
+        Accelerated with LOCO-SHAKE & active clock cycles & 9664991 & 534593663 & 285061960 & 829320614 \\
+        & retired instructions & 1982618 & 103350486 & 55943830 & 161276934 \\
         \hline
         \hline
-        \rowcolor{green!5} \multicolumn{2}{|c|}{Speedup} & 1.13$\times$ & 1.05$\times$ & 1.01$\times$ & 1.03$\times$ \\
-        \rowcolor{green!5} \multicolumn{2}{|c|}{Retired Instructions Gain} & 1.11$\times$ & 1.04$\times$ & 1.01$\times$ & 1.03$\times$ \\
+        \rowcolor{green!5} \multicolumn{2}{|c|}{Speedup} & 1.13$\times$ & 1.11$\times$ & 1.16$\times$ & 1.13$\times$ \\
+        \rowcolor{green!5} \multicolumn{2}{|c|}{Retired Instructions Gain} & 1.11$\times$ & 1.10$\times$ & 1.16$\times$ & 1.12$\times$ \\
+        \hline
+    \end{tabular}}
+\end{table}
+%Accelerated with LOCO-SHAKE & active clock cycles & 9653499 & 568673154 & 329149975 & 907476628 \\
+        %& retired instructions & 1980986 & 109275265 & 64318563 & 175574814 \\
+
+\subsection{Metrics for SLH-DSA functions}
+
+\begin{table}[h!]
+    \centering
+    \caption{HPM metrics for SLH-DSA (shake-128f parameter set)}
+    \label{tab:hpms_128f}
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{|c|c|ccc|c|}
+        \hline
+        & & KEYGEN & SIGN & VERIFY & TOTAL \\
+        \hline
+        Reference & active clock cycles & 452304849 & 1975794896 & 632470551 & 3060570296 \\
+        & retired instructions & 76326569 & 1779918092 & 106715279 & 1962959940 \\
+        \hline
+        Accelerated with LOCO-SHAKE & active clock cycles & 27758604 & 649635942 & 71449494 & 748844040 \\
+        & retired instructions & 4521074 & 102139307 & 11370320 & 118030701 \\
+        \hline
+        \hline
+        \rowcolor{green!5} \multicolumn{2}{|c|}{Speedup} & 16.29$\times$ & 3.04$\times$ & 8.85$\times$ & 4.09$\times$ \\
+        \rowcolor{green!5} \multicolumn{2}{|c|}{Retired Instructions Gain} & 16.88$\times$ & 17.43$\times$ & 9.39$\times$ & 16.63$\times$ \\
         \hline
     \end{tabular}}
 \end{table}

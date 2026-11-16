@@ -1,143 +1,209 @@
 \chapter{LOCO-SHA3 Coprocessor for SHA-3 Functions} \label{cap:dev_LOCO_SHA3}
 
-%The majority of SHA-3 hardware implementations provide single message block processing, where the software scheduler is responsible for applying domain separation, padding and splitting the input message string into blocks of size $r$ that are then transmitted to the accelerator one at a time. For LOCO-SHA3, the design objective was to mimic the I/O structures in C reference implementations to minimize the scope of the software modifications necessary in the hardware-accelerated implementations. As a consequence, this implies the work done by the software to execute each CSPRNG or hash function call is minimal, and the goal was to offload as much of the processing as possible into LOCO-SHA3.
+For LOCO-SHA3, the main design objective was to mimic the I/O structures in the C implementation of the SHA-3 standard from the CROSS reference implementation, shown in Table~\ref{tab:list_func}. Providing an I/O interface in hardware compatible with C data types means minimizing the scope of the software modifications necessary to achieve a hardware-accelerated implementation. As a consequence, this implies the work done by the software scheduler to orchestrate each CSPRNG or hash function call with LOCO-SHA3 should be minimal, allowing us to offload as much of the processing as possible into LOCO-SHA3\footnote[1]{\href{https://github.com/ArkhamKnightGPC/LOCO-SHA3}{github.com/ArkhamKnightGPC/LOCO-SHA3}}.
 
-LOCO-SHA3 is a data-stream coprocessor that supports arbitrary input and output sizes for SHAKE128 and SHAKE256 runs.
-
-Three input signals can be programmed via memory-mapped registers to configure the behavior of each HADES run: the \texttt{sha3\_mode} signal that selects the SHAKE128 or SHAKE256 mode, the \texttt{clear} signal that resets the HADES input and output buffers and the \texttt{output\_length} integer signal that determines the number of valid output blocks produces at the squeezing phase.
-
-\begin{figure}[h!]
-    \centering
-    \caption{I/O Interface for the HADES core}
-    \includegraphics[width=.6\textwidth]{images/HADES_IO_interface.png}
-    \label{fig:HADES_IO}
-    \par\vspace{0.01cm}
-    {\footnotesize \raggedright Source: the author \par}
-\end{figure}
-
-In order to integrate the specialized hardware into the reference pure software implementation, parts of the application code targeted for acceleration are modified in order to swap the original code for calls to the new hardware component. The approach chosen in this work is to select the SHA-3 related functions used in the CROSS reference implementation and provide modified versions where calls to our loosely-coupled hardware accelerator are used. For this reason, from the early design stages, compatibility with the endpoint software functions is an important consideration.
-
-The functions to be modified are listed in a \texttt{sha3.h} header file in the C reference implementation. It is important to note that while the system firmware written for experiments re-implements multiple different software functions, the HADES driver always reuses the same hardware resources. For this reason, as application code grows the use of a hardware accelerator results in significant gains on the executable binary's size with a modest overhead on the FPGA's resource utilization.
-
-In Table~\ref{tab:list_func} we observe that the targeted functions can be clustered into four distinct groups. First, there are \texttt{init} functions that set the Keccak state register to zero at the beggining of a SHA-3 mode evaluation. Second, there are \texttt{absorb} functions that compute Keccak permutation rounds to consume the input string in the absorbing stage. Third, there are \texttt{finalize} functions that add domain separation suffixes to the input message string and the necessary padding in order to finalize the absorbing phase. And finally, there are \texttt{squeeze} functions that compute multiple Keccak permutation rounds to produce the desired output string in the squeeze stage.
+The LOCO-SHA3 coprocessor supports all six functions SHA-3 functions. In this chapter, we also present a specialized variant of the LOCO-SHA3 coprocessor called LOCO-SHAKE, which implements exclusively the extendable-output functions SHAKE128 and SHAKE256. While LOCO-SHAKE provides less functionality, it also has a smaller area footprint, which can be beneficial for systems targeting applications that use only SHAKE128 and SHAKE256. For this reason, since both CROSS and SLH-DSA do not use the SHA-3 hash modes to instantiate their cryptographic hash functions and CSPRNGs, we chose to develop LOCO-SHAKE for our FPGA experiments to reduce the consumption of FPGA resources.
 
 \begin{table}[htbp]
 \centering
-\caption{List of SHA-3 related functions targeted for hardware acceleration}
+\footnotesize
+\caption{Signature of SHA-3 functions targeted for hardware acceleration}
 \label{tab:list_func}
 \begin{tabularx}{\textwidth}{l X}
 \toprule
-\textbf{Sponge Phase} & \textbf{SHA-3 software function} \\
+\textbf{Sponge Phase} & \textbf{SHA-3 Software Function Signature} \\
 \midrule
-\textbf{1. Initialization} & \texttt{shake128\_inc\_init()} \newline \texttt{shake256\_inc\_init()} \\
+1. \textbf{Initialization} & \texttt{void <shake128|256|sha3\_224|256|384|512>\_inc\_init(uint64\_t *state)} \\
 \addlinespace
-\textbf{2. Absorbing Stage} & \texttt{shake128\_inc\_absorb()} \newline \texttt{shake256\_inc\_absorb()} \\
+\textbf{2. Absorbing} & \texttt{void <shake128|256|sha3\_224|256|384|512>\_inc\_absorb(uint64\_t *state, const uint8\_t *input, size\_t inlen)} \\
 \addlinespace
-\textbf{3. Finalization} & \texttt{shake128\_inc\_finalize()} \newline \texttt{shake256\_inc\_finalize()} \\
+\textbf{3. Finalization} & \texttt{void shake<128|256>\_inc\_finalize(uint64\_t *state)} \newline \texttt{void sha3\_<224|256|384|512>\_inc\_finalize(uint8\_t *output, uint64\_t *state)} \\
 \addlinespace
-\textbf{4. Squeezing Stage} & \texttt{shake128\_inc\_squeeze()} \newline \texttt{shake256\_inc\_squeeze()} \\
+\textbf{4. Squeezing} & \texttt{void shake<128|256>\_inc\_squeeze(uint8\_t *output, size\_t outlen, uint64\_t *state)} \\
 \bottomrule
 \end{tabularx}
-\par\vspace{0.01cm}
+\par\vspace{0.05cm}
 {\footnotesize \raggedright Source: the author \par}
 \end{table}
 
 \section{Hardware implementation}
 
-Figure~\ref{fig:HADESgeneral} shows the 3-stage approach used for the HADES design. The Keccak permutation stage and its data throughput are decoupled from the input and output data stream processing stages. In particular, this allows different word sizes to be adopted for the I/O streams with a minimal redesign effort to the core HADES components. Only the decoupling buffers linking the different architecture stages need to be redimensioned in case the data throughput of a particular stage changes.
-
 \begin{figure}[h!]
     \centering
-    \caption{High-level structure for the HADES architecture}
-    \includegraphics[width=.9\textwidth]{images/HADES_general_idea.png}
-    \label{fig:HADESgeneral}
-    \par\vspace{0.01cm}
+    \caption{LOCO-SHA3 top-level interface}
+    \includegraphics[width=\textwidth]{images/LOCO_SHA3_interface.pdf}
+    \par\vspace{0.05cm}
     {\footnotesize \raggedright Source: the author \par}
+    \label{fig:loco_sha3_io}
 \end{figure}
 
-Because the CROSS parameters define input and output sizes for SHA-3 functions that are not multiples of 64 or 32 bits, an 8-bit word size is the simplest choice to simplify the firmware code integrating the HADES driver to the CROSS reference implementation. The 8-bit \texttt{uint8\_t} elements from the reference code can then be directly mapped to the HADES I/O interface and allow HADES to perform $10*1$ padding in hardware and support incremental squeeze operations.
+The top-level interface of LOCO-SHA3 shown in Figure~\ref{fig:loco_sha3_io} contains two types of signals: control signals meant to be integrated to larger systems as memory-mapped inputs and data-stream inteface signals meant to be compatible with unidirectional stream interfaces. The integer input \texttt{output\_length} specifies the requested digest or XOF output length in bits and the 1-bit \texttt{clear} input is used to clear internal registers between consecutive calls to the coprocessor. The 3-bit mode selector \texttt{sha3\_mode} configures the SHA-3 function to be executed. In the LOCO-SHAKE variant, \texttt{sha3\_mode} is simplified to a 1-bit selector, as shown in Table~\ref{tab:sha3_mode}.
+
+\begin{table}[h!]
+    \centering
+    \caption{Mode selector values for LOCO-SHA3 and LOCO-SHAKE}
+    \renewcommand{\arraystretch}{1.3}
+    \setlength{\tabcolsep}{10pt}
+    \rowcolors{2}{gray!5}{white}
+    \resizebox{0.99\textwidth}{!}{
+    \begin{tabular}{|c|c|c|c|}
+        \hline
+        \multicolumn{2}{|c|}{LOCO-SHA3} & \multicolumn{2}{c|}{LOCO-SHAKE} \\
+        \hline
+        \texttt{sha3\_mode} & SHA-3 function & \texttt{sha3\_mode} & SHA-3 function \\
+        \hline
+        000 & SHA3-224 & 0 & SHAKE128 \\
+        001 & SHA3-256 & 1 & SHAKE256 \\
+        010 & SHA3-384 & & \\
+        011 & SHA3-512 & & \\
+        100 & SHAKE128 & & \\
+        101 & SHAKE256 & & \\
+        \hline
+    \end{tabular}
+    \label{tab:sha3_mode}}
+    \par\vspace{0.1cm}
+    {\footnotesize \raggedright Source: the author\par}
+\end{table}
+
+
+Internally, the LOCO-SHA3 datapath is split into three stages: an input processing stage, a Keccak-$f$ permutation stage and an output processing stage, as shown in Figure~\ref{fig:loco_sha3_datapath}. It is important to note that the input and output processing stage will take $r \div 8$ clock cycles to receive and transmit the $r$ bits on the outer part of the Keccak state, respectively, where $r$ is the bitrate parameter that defines each SHA-3 function.
+
+Because the data throughput of the input and output procesing stages depends on the value set on the \texttt{sha3\_mode} bits, the Keccak permutation stage that must interact with both I/O stages needs to adapt to this varying throughput. If the input processing stage has a higher data throughput than the Keccak-$f$ permutation stage, then the number of clock cycles between consecutive message blocks will not be enough for the Keccak-$f$ permutation stage to perform all 24 rounds in the Keccak-$f$ permutation. If, on the other hand, the Keccak-$f$ permutation stage has a higher data throughput than the output processing stage, then the output data stream will not have enough clock cycles to transmit each $r$-bit block received from the Keccak-$f$ stage.
+
+To solve this problem, the design decision was to make the input processing stage slower than the Keccak-$f$ stage and to make the difference in throughputs between the Keccak-$f$ stage and the output processing stage as small as possible. This way, while the Keccak-$f$ stage is faster than the output processing stage, we introuduce a buffer between the two modules to make sure no permuted states are dropped by the output stage.
+
+We called these special buffers, \textit{decoupling buffers} because they allow stages with coupled data throughput constraints to work together while violating the constraint. Because the last message block from the input stream can be arbitrarily small, we also need a very small decoupling buffer at the output of the input stage just to make sure the last input block is not dropped. However, it is important to highlight that the second decoupling buffer is larger and has a much more critical function. We shall dedicate a section to cover its design and dimensioning in detail.
+
+\begin{sidewaysfigure}[p]
+    \centering
+    \caption{Three-stage structure of the LOCO-SHA3 datapath}
+    \includegraphics[width=\textheight, height=0.88\textwidth, keepaspectratio]{images/LOCO_SHA3_datapath.pdf}
+    \label{fig:loco_sha3_datapath}
+    \par\vspace{0.1cm}
+    {\footnotesize \raggedright Source: the author\par}
+\end{sidewaysfigure}
 
 \subsection{Input and Output Processing Stages}
 
-The input and output processing stages in the architecture perform closely related functions. The input stage must transform a serialized input stream and parallel input blocks and must bridge two components with different data throughputs: the system bus where the processor writes the input stream and the HADES Keccak permutation stage. Similarly, the output stage must transform a 1600-bit parallel Keccak state block into a serialized output stream and bridges the HADES Keccak permutation stage data throughput rate back into the system bus where the output is written back to the system processor.
+The input and output processing stages in the architecture perform closely related functions. The input stage must transform a serialized input stream into parallel input message blocks of size $r$ and must bridge two components with different data throughputs: the system bus where the processor writes the input stream and the LOCO-SHA3 Keccak permutation stage. Similarly, the output stage must transform a 1600-bit parallel Keccak state block into a serialized output stream and bridges the LOCO-SHA3 Keccak permutation stage data throughput rate back into the system bus where the output is written back to the system processor.
 
-These functionalities are implemented by two different types of shift registers: a Serial-Input-Parallel-Output (SIPO) register and a Parallel-Input-Serial-Output (PISO) register. Both are implemented as linked-lists of flip-flops where input is fed to the leftmost flip-flop and each pulse of a dedicated shift signal moves the input to the next flip flop.
+These functionalities are implemented by two different types of shift registers: a Serial-Input-Parallel-Output (SIPO) register and a Parallel-Input-Serial-Output (PISO) register. Both are implemented as linked-lists of flip-flops where input is fed to the leftmost flip-flop and each pulse of a dedicated shift signal moves the input to the next flip-flop.
+
+\textcolor{red}{Precisamos explicar em detalhe como funciona a corrente de registradores do SIPO e do PISO (bom colocar uma imagem!)}
 
 \subsection{Decoupling Buffers}
 
+\textcolor{red}{explicar bem a propagação das bolhas dentro do buffer}
+
 \subsection{Keccak Permutation Stage}
 
-\begin{figure}[h!]
-    \centering
-    \caption{Datapath Diagram for the Keccak Permutation Stage of HADES}
-    \includegraphics[width=.9\textwidth]{images/Keccak_Permutation_Stage.png}
-    \label{fig:KeccakPermutationStage}
-    \par\vspace{0.01cm}
-    {\footnotesize \raggedright Source: the author \par}
-\end{figure}
+\textcolor{red}{importante explicar VSX, geração das constantes de round e número adaptável de estágio no sub-pipeline}
 
-\section{Constrained-Random Verification}
+\section{Control unit}
 
-The goal of functional verification is to verify HADES compliance with a reference C implementation of the SHA-3 standard. Before collecting any performance metrics, it is important to verify that the designed architecture matches the expected behavior for the SHAKE128 and SHAKE256 functions.
-
-\textcolor{red}{Importante comentar como testbench foi construído com cocotb e mostrar waveform de test run bem sucedida!}
+Finally, we present LOCO-SHA3's centralized control-unit responsible for emitting the control signals that orchestrate the different datapath modules we covered. The control uni implements a six-state Finite State Machine (FSM), as shown in Figure~\ref{fig:loco_sha3_fsm}.
 
 \begin{figure}[h!]
-    \centering
-    \caption{Waveforms from successful cocotb test run}
-    \includegraphics[width=.9\textwidth]{images/cocotb_successful_run.png}
-    \label{fig:cocotb}
-    \par\vspace{0.01cm}
-    {\footnotesize \raggedright Source: the author \par}
+\centering
+\caption{Finite state machine implemented by the LOCO-SHA3 control unit}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    >=Stealth,
+    node distance=2.6cm and 4.2cm,
+    every state/.style={
+        draw=black,
+        thick,
+        rounded corners=6pt,
+        rectangle,
+        align=center,
+        minimum width=3.8cm,
+        minimum height=1.2cm,
+        font=\scriptsize\ttfamily,
+        fill=blue!5
+    },
+    every edge/.style={
+        draw=black,
+        thick,
+        ->
+    },
+    lbl/.style={
+        font=\tiny\ttfamily,
+        align=center
+    }
+]
+
+% States
+\node[state, initial, initial text={rst\_n='0'}] (idle) {
+    IDLE (000)\\[2pt]
+    \normalfont\tiny\texttt{init\_keccak\_state='1'}
+};
+
+\node[state, below=2.2cm of idle] (abs_wait) {
+    ABSORBING\_WAIT\_FOR\_\\MESSAGE\_BLOCK (001)\\[2pt]
+    \normalfont\tiny\texttt{keccak\_stage\_wants\_data}
+};
+
+\node[state, right=4.5cm of abs_wait] (abs_proc) {
+    ABSORBING\_PROCESSING\_\\MESSAGE\_BLOCK (011)\\[2pt]
+    \normalfont\tiny\texttt{trigger\_permutation='1'}
+};
+
+\node[state, below=2.6cm of abs_wait] (sq_send) {
+    SQUEEZING\_SEND\_STATE\_\\TO\_PERMUTE\_TO\_OUTPUT (010)\\[2pt]
+    \normalfont\tiny\texttt{absorb\_or\_squeeze='1'}\\
+    \normalfont\tiny\texttt{trigger\_flush='1'}
+};
+
+\node[state, right=4.5cm of sq_send] (sq_perm) {
+    SQUEEZING\_PERMUTE\_\\STATE (110)\\[2pt]
+    \normalfont\tiny\texttt{absorb\_or\_squeeze='1'}\\
+    \normalfont\tiny\texttt{trigger\_permutation='1'}
+};
+
+\node[state, below=2.2cm of sq_send] (done) {
+    DONE (111)\\[2pt]
+    \normalfont\tiny\texttt{state\_done='1'}\\
+    \normalfont\tiny\texttt{absorb\_or\_squeeze='1'}
+};
+
+% Transitions
+\path
+    % IDLE
+    (idle) edge[loop right] node[lbl, right] {din\_valid='0'} (idle)
+    (idle) edge node[lbl, right] {din\_valid='1'} (abs_wait)
+
+    % ABSORBING_WAIT
+    (abs_wait) edge[loop left] node[lbl, left] {absorb\_stage\_over='0'\\$\land$ keccak\_input\_valid='0'} (abs_wait)
+    (abs_wait) edge[bend left=15] node[lbl, above] {absorb\_stage\_over='0'\\$\land$ keccak\_input\_valid='1'} (abs_proc)
+    (abs_wait) edge node[lbl, left] {absorb\_stage\_over='1'} (sq_send)
+
+    % ABSORBING_PROCESSING
+    (abs_proc) edge[loop right] node[lbl, right] {done\_counter='0'} (abs_proc)
+    (abs_proc) edge[bend left=15] node[lbl, below] {done\_counter='1'\\$\land$ absorb\_stage\_over='0'} (abs_wait)
+    (abs_proc) edge node[lbl, sloped, above] {done\_counter='1' $\land$ absorb\_stage\_over='1'} (sq_send)
+
+    % SQUEEZING_SEND
+    (sq_send) edge[bend left=15] node[lbl, above] {done\_output\_buffer='0'} (sq_perm)
+    (sq_send) edge node[lbl, left] {done\_output\_buffer='1'} (done)
+
+    % SQUEEZING_PERMUTE
+    (sq_perm) edge[loop right] node[lbl, right] {done\_output\_buffer='0'\\$\land$ done\_counter='0'} (sq_perm)
+    (sq_perm) edge[bend left=15] node[lbl, below] {done\_output\_buffer='0'\\$\land$ done\_counter='1'} (sq_send)
+    (sq_perm) edge node[lbl, sloped, below] {done\_output\_buffer='1'} (done)
+
+    % DONE
+    (done) edge[loop right] node[lbl, right] {clear='0'} (done)
+    (done.west) edge[bend left=65] node[lbl, left] {clear='1'} (idle.west);
+
+\end{tikzpicture}%
+}
+\label{fig:loco_sha3_fsm}
+\par\vspace{0.1cm}
+{\footnotesize \raggedright Source: the author\par}
 \end{figure}
 
-In order to show the value of the constrained-random verification flow, the following subsections presents two bugs discovered in runs of the cocotb testbench and describes the fixes implemented to solve them.
+\section{Constrained-random verification}
 
-\subsection{[SOLVED] Bug Report 1: Early Exit Condition}
+The goal of functional verification is to verify LOCO-SHA3 compliance with a reference C implementation of the SHA-3 standard. Before collecting any performance metrics, it is important to verify that the designed architecture matches the expected behavior for the SHAKE128 and SHAKE256 functions, as well as the four fixed-digest SHA-3 hash functions.
 
-\begin{figure}[h!]
-    \centering
-    \caption{Log for randomized test run shows that generated output did not match C reference}
-    \includegraphics[width=.9\textwidth]{images/BugReport1.png}
-    \label{fig:BugReport1}
-    \par\vspace{0.01cm}
-    {\footnotesize \raggedright Source: the author \par}
-\end{figure}
-
-\begin{figure}[h!]
-    \centering
-    \caption{Waveforms show early exit from absorbing phase}
-    \includegraphics[width=.9\textwidth]{images/BugReport1_evidence.png}
-    \label{fig:BugReport1_evidence}
-    \par\vspace{0.01cm}
-    {\footnotesize \raggedright Source: the author \par}
-\end{figure}
-
-\begin{figure}[h!]
-    \centering
-    \caption{After the fix, waveform shows expected behavior with no early exit}
-    \includegraphics[width=.9\textwidth]{images/BugReport1_fix.png}
-    \label{fig:BugReport1_fix}
-    \par\vspace{0.01cm}
-    {\footnotesize \raggedright Source: the author \par}
-\end{figure}
-
-\subsection{[SOLVED] Bug Report 2: Small Decoupling Buffer}
-
-\begin{figure}[h!]
-    \centering
-    \caption{Log for randomized test run shows errors appear in output at the end of the squeezing phase}
-    \includegraphics[width=.9\textwidth]{images/BugReport2.png}
-    \label{fig:BugReport2}
-    \par\vspace{0.01cm}
-    {\footnotesize \raggedright Source: the author \par}
-\end{figure}
-
-\begin{figure}[h!]
-    \centering
-    \caption{Waveforms show that output decoupling buffer overflows, discarding relevant output}
-    \includegraphics[width=.9\textwidth]{images/BugReport2_evidence.png}
-    \label{fig:BugReport2_evidence}
-    \par\vspace{0.01cm}
-    {\footnotesize \raggedright Source: the author \par}
-\end{figure}
+Functional verification was conducted using a constrained-random testbench built with the \texttt{cocotb} Python verification framework. The testbench compiles the reference C routines from the CROSS reference implementation into a golden-model library loaded via Python's \texttt{ctypes} foreign-function interface, computing the expected outputs values dynamically for every randomized stimulus vector.

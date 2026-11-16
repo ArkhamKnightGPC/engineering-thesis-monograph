@@ -1,69 +1,67 @@
 \chapter{The SLH-DSA Digital Signature Scheme} \label{cap:SLHDSAbackground}
 
-In Chapter~\ref{cap:sha3Background}, we presented the basic properties of cryptographic hash functions in order to present the construction of the SHA-3 functions. Unlike CROSS, the SPHINCS+ signature scheme (that was selected by the NIST and renamed SLH-DSA) uses several hash-based signatures as building blocks in its constructions. In this Appendix, we present the algorithms used in the SPHINCS+ signature scheme and then present a construction for a simplified version of SPHINCS+. The algorithms are presented in a self-contained manner and in the chronological order in which they were developed, highlighting what are the different drawbacks and advantages of each construction.
+In Chapter~\ref{cap:sha3Background}, we presented the basic properties of cryptographic hash functions in order to present the construction of the SHA-3 functions. Unlike CROSS, the SLH-DSA signature scheme uses several hash-based signatures as building blocks in its constructions. In this Appendix, we present the algorithms used in the SLH-DSA signature scheme and then present a construction for a simplified version of SLH-DSA. The algorithms are presented in a self-contained manner and in the chronological order in which they were developed, highlighting what are the different drawbacks and advantages of each construction.
 
 Throughout this section, we use $n \in \mathbb{N}$ to refer to the message length.
 
 \section{Lamport's One-Time Signature Scheme}
 
-We begin the presentation of Lamport's One-Time Signature Scheme \cite{Lamport1979OTS} stating a very important (and evident) drawback of the scheme: a key-pair $(sk_i, pk_i) \in \{0,1\}^n \times \{0,1\}^n$ must be generated for each bit $i \in \{1, n\}$ and $\mathrm{msg}_i \in \{0, 1\}$ of each message $\mathrm{msg}$ that Alice, the prover, sends.
+\textcolor{red}{vamos finalizar o restante da monografia primeiro, depois voltamos para escrever esse apêndice}
 
-The cryptographic hash function $\mathrm{Hash}_{\text{LOTS}}: \{0,1\}^n \to \{0,1\}^n$ instatiated for Lamport's construction has a digest length equal to the message length $n$.
-
-\begin{algorithm}[H]
-    \footnotesize
-    \caption{Prover.\texttt{KeyGen} for Lamport's One-Time Signature Scheme}
-    \textbf{Input}: message length $n$\\
-    \textbf{Output}: $sk$, $pk$ \\
-
-    \textbf{For} $i \in \{1, n\}$ \textbf{loop} \\
-        $\quad sk_i^0 \xleftarrow{\$} \{0, 1\}^n$\;
-        $\quad sk_i^1 \xleftarrow{\$} \{0, 1\}^n$\;
-        $\quad pk_i^0 \gets \mathrm{Hash}_{\text{LOTS}}(sk_i^0) $\;
-        $\quad pk_i^1 \gets \mathrm{Hash}_{\text{LOTS}}(sk_i^1) $\;
-    \textcolor{blue}{private key consists of $2n$ random bit sequences of size $n$ each} \\
-    $sk_0 \gets (sk_1^0, \ldots, sk_n^0)$\;
-    $sk_1 \gets (sk_1^1, \ldots, sk_n^1)$\;
-    $sk \gets (sk_0, sk_1)$\;
-    \textcolor{blue}{public key consists of the hash of the private key sequences and has the same size} \\
-    $pk_0 \gets (pk_1^0, \ldots, pk_n^0)$\;
-    $pk_1 \gets (pk_1^1, \ldots, pk_n^1)$\;
-    $pk \gets (pk_0, pk_1)$\;
-    \textcolor{blue}{note that the key pair has size $2n^2+ 2n^2 = 4n^2$} \\
-    \textbf{return} $(sk, pk)$\;
-\end{algorithm}
-
-\begin{algorithm}[H]
-    \footnotesize
-    \caption{Prover.\texttt{Sign} for Lamport's One-Time Signature Scheme}
-    \textbf{Input}: secret key $sk$, message $\mathrm{msg}$\\
-    \textbf{Output}: signature $\mathrm{sgn}$, message $\mathrm{msg}$ \\
-
-    \textbf{For} $i \in \{1, n\}$ \textbf{loop} \\
-        $\quad$ \textcolor{blue}{if $\mathrm{msg}_i=0$, then $sk_i^0$ is a part of the signature, otherwise $sk_i^i$ is a part of the signature} \\
-        $\quad \mathrm{sgn}_i  \gets sk_i^{\mathrm{msg}_i}$\;
-    $\mathrm{sgn} = (\mathrm{sgn}_1, \ldots, \mathrm{sgn}_n)$\;
-    \textcolor{blue}{note that the signature has size $n^2$} \\
-    \textbf{return} $(\mathrm{msg}, \mathrm{sgn})$\;
-\end{algorithm}
-
-\begin{algorithm}[H]
-    \footnotesize
-    \caption{Prover.\texttt{Verify} for Lamport's One-Time Signature Scheme}
-    \textbf{Input}: public key $pk= (\mathrm{seed}_{pk}, s)$, message $\mathrm{msg}$, signature $\mathrm{sgn}$\\
-    \textbf{Output}: $1$ if the signature is accepted, $0$ otherwise \\
-
-    \textbf{For} $i \in \{1, n\}$ \textbf{loop} \\
-        $\quad$ \textbf{If} $\mathrm{Hash}_{\text{LOTS}} \not= pk_i^{\mathrm{msg}_i}$ \textbf{then}\\
-        $\quad \quad$ \textbf{return} $0$\;
-    \textbf{return} $1$\;
-\end{algorithm}
+%\begin{algorithm}[H]
+%    \footnotesize
+%    \caption{Prover.\texttt{KeyGen} for Lamport's One-Time Signature Scheme}
+%    \textbf{Input}: message length $n$\\
+%    \textbf{Output}: $sk$, $pk$ \\
+%
+%    \textbf{For} $i \in \{1, n\}$ \textbf{loop} \\
+%        $\quad sk_i^0 \xleftarrow{\$} \{0, 1\}^n$\;
+%        $\quad sk_i^1 \xleftarrow{\$} \{0, 1\}^n$\;
+%        $\quad pk_i^0 \gets \mathrm{Hash}_{\text{LOTS}}(sk_i^0) $\;
+%        $\quad pk_i^1 \gets \mathrm{Hash}_{\text{LOTS}}(sk_i^1) $\;
+%    \textcolor{blue}{private key consists of $2n$ random bit sequences of size $n$ each} \\
+%    $sk_0 \gets (sk_1^0, \ldots, sk_n^0)$\;
+%    $sk_1 \gets (sk_1^1, \ldots, sk_n^1)$\;
+%    $sk \gets (sk_0, sk_1)$\;
+%    \textcolor{blue}{public key consists of the hash of the private key sequences and has the same size} \\
+%    $pk_0 \gets (pk_1^0, \ldots, pk_n^0)$\;
+%    $pk_1 \gets (pk_1^1, \ldots, pk_n^1)$\;
+%    $pk \gets (pk_0, pk_1)$\;
+%    \textcolor{blue}{note that the key pair has size $2n^2+ 2n^2 = 4n^2$} \\
+%    \textbf{return} $(sk, pk)$\;
+%\end{algorithm}
+%
+%\begin{algorithm}[H]
+%    \footnotesize
+%    \caption{Prover.\texttt{Sign} for Lamport's One-Time Signature Scheme}
+%    \textbf{Input}: secret key $sk$, message $\mathrm{msg}$\\
+%    \textbf{Output}: signature $\mathrm{sgn}$, message $\mathrm{msg}$ \\
+%
+%    \textbf{For} $i \in \{1, n\}$ \textbf{loop} \\
+%        $\quad$ \textcolor{blue}{if $\mathrm{msg}_i=0$, then $sk_i^0$ is a part of the signature, otherwise $sk_i^i$ is a part of the signature} \\
+%        $\quad \mathrm{sgn}_i  \gets sk_i^{\mathrm{msg}_i}$\;
+%    $\mathrm{sgn} = (\mathrm{sgn}_1, \ldots, \mathrm{sgn}_n)$\;
+%    \textcolor{blue}{note that the signature has size $n^2$} \\
+%    \textbf{return} $(\mathrm{msg}, \mathrm{sgn})$\;
+%\end{algorithm}
+%
+%\begin{algorithm}[H]
+%    \footnotesize
+%    \caption{Prover.\texttt{Verify} for Lamport's One-Time Signature Scheme}
+%    \textbf{Input}: public key $pk= (\mathrm{seed}_{pk}, s)$, message $\mathrm{msg}$, signature $\mathrm{sgn}$\\
+%    \textbf{Output}: $1$ if the signature is accepted, $0$ otherwise \\
+%
+%    \textbf{For} $i \in \{1, n\}$ \textbf{loop} \\
+%        $\quad$ \textbf{If} $\mathrm{Hash}_{\text{LOTS}} \not= pk_i^{\mathrm{msg}_i}$ \textbf{then}\\
+%        $\quad \quad$ \textbf{return} $0$\;
+%    \textbf{return} $1$\;
+%\end{algorithm}
 
 \section{WOTS+ One-Time Signature Scheme}
 
-\section{Merkle Signature Scheme}
+\section{Merkle Signature Scheme (MSS)}
 
-\section{Forest Of Random Subsets Signature Scheme}
+\section{Forest Of Random Subsets (FORS) Signature Scheme}
 
-\section{SPHINCS+ Signature Scheme}
+\section{SLH-DSA}
 

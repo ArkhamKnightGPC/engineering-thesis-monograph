@@ -9,12 +9,12 @@ The goal of this chapter is to present a comparative overview of published works
 
 It is important to highlight that the implementations presented here are works in hardware-software codesign with different partitions of responsability between the specialized hardware accelerator and the coupled software scheduler that offloads tasks to the accelerator and can do additional processing if necessary. This partition is a design decision that can affect the design complexity and performance metrics of the integrated system and direct comparison of the architectures requires attention to these nuances.
 
-Design space exploration also includes consideration of data path synthesis techniques such as inter-round pipelining, intra-round sub-pipelining, combinational loop unrolling, and combinational loop folding. Definition for each of these techniques are presented and explained in the context of the examined SHA-3 implementation.
+Design space exploration also includes consideration of data path synthesis techniques such as inter-round pipelining, intra-round sub-pipelining, combinational loop unrolling, and combinational loop folding. Definition for each of these techniques are presented and explained in the context of the examined SHA-3 implementations.
 
 \begin{figure}[h!]
     \centering
     \caption{Two-stage pipeline architecture for SHA-3 cryptographic hash functions}
-    \includegraphics[width=.75\textwidth]{images/related_works/ref6_2stagePipeline.png}
+    \includegraphics[width=.9\textwidth]{images/related_works/ref6_2stagePipeline.png}
     \label{fig:ref6_2stagePipeline}
     \par\vspace{0.01cm}
     {\footnotesize \raggedright Source: \cite{sha3_ref6}\par}
@@ -29,7 +29,7 @@ The synthesis analysis shown in their work across multiple FPGA device generatio
 \begin{figure}[h!]
     \centering
     \caption{Four-stage pipeline architecture for SHA-3 cryptographic hash functions}
-    \includegraphics[width=.75\textwidth]{images/related_works/ref7_4stagePipeline.png}
+    \includegraphics[width=.9\textwidth]{images/related_works/ref7_4stagePipeline.png}
     \label{fig:ref7_4stagePipeline}
     \par\vspace{0.01cm}
     {\footnotesize \raggedright Source: \cite{sha3_ref7}\par}
@@ -39,20 +39,20 @@ An alternative to inserting pipeline stages between full round modules is intra-
 
 \begin{figure}[h!]
     \centering
-    \caption{Sub-pipelined architecture for the Keccak Round function module}
-    \includegraphics[width=.75\textwidth]{images/related_works/ref8_subPipelining.png}
+    \caption{Sub-pipelined architecture for the Keccak Round function}
+    \includegraphics[width=.9\textwidth]{images/related_works/ref8_subPipelining.png}
     \label{fig:ref8_subPipelining}
     \par\vspace{0.01cm}
     {\footnotesize \raggedright Source: \cite{sha3_ref8}\par}
 \end{figure}
 
-In contrast to register insertion, combinational loop unrolling cascades $k$ transformation rounds within a single clock cycle without intermediate flip-flops, reducing execution cycle counts per block from 24 to $24/k$. This technique is particularly interesting for single message block processing, where the software schedulers provides one message block for the hardware accelerator at a time. Figure~\ref{fig:ref9_unrolledRoundModule} illustrates an unrolled round module for $k=2$ (12 clock cycles per block), and Figure~\ref{fig:ref9_unrolledArchitecture} outlines the full hardware data path.
+In contrast to register insertion, combinational loop unrolling cascades $n$ transformation rounds within a single clock cycle without intermediate flip-flops, reducing execution cycle counts per block from 24 to $24/n$. This technique is particularly interesting for single message block processing, where the software schedulers provides one message block for the hardware accelerator at a time. Figure~\ref{fig:ref9_unrolledRoundModule} illustrates an unrolled Keccak round function module for $n=2$ (12 clock cycles per block), and Figure~\ref{fig:ref9_unrolledArchitecture} outlines the full hardware data path for a generic value of $n$.
 
 \begin{figure}[h!]
     \centering
-    \caption{Unrolled architecture for the Keccak Round function module}
+    \caption{Unrolled architecture for the Keccak Round function}
     \label{fig:ref9_unrolledRoundModule}
-    \includegraphics[width=.75\textwidth]{images/related_works/ref9_unrolledRoundModule.png}
+    \includegraphics[width=.85\textwidth]{images/related_works/ref9_unrolledRoundModule.png}
     \par\vspace{0.01cm}
     {\footnotesize \raggedright Source: \cite{sha3_ref9}\par}
 \end{figure}
@@ -62,7 +62,7 @@ El Moumni et al. \cite{sha3_ref9} evaluated multiple possible unrolling factors 
 \begin{figure}[h!]
     \centering
     \caption{Unrolled architecture for SHA-3 cryptographic hash functions}
-    \includegraphics[width=.65\textwidth]{images/related_works/ref9_unrolledArchitecture.png}
+    \includegraphics[width=.85\textwidth]{images/related_works/ref9_unrolledArchitecture.png}
     \label{fig:ref9_unrolledArchitecture}
     \par\vspace{0.01cm}
     {\footnotesize \raggedright Source: \cite{sha3_ref9}\par}
@@ -73,7 +73,7 @@ To address the latency penalties of combinational loop unrolling and the frequen
 \begin{figure}[h!]
     \centering
     \caption{Implementation combining inter-round pipelining, intra-round sub-pipelined and loop unrolling}
-    \includegraphics[width=.4\textwidth]{images/related_works/ref12_PipelinedSubPipelinedRoundModule.png}
+    \includegraphics[width=.5\textwidth]{images/related_works/ref12_PipelinedSubPipelinedRoundModule.png}
     \label{fig:ref12_PipelinedSubPipelinedRoundModule}
     \par\vspace{0.01cm}
     {\footnotesize \raggedright Source: \cite{sha3_ref12}\par}
@@ -84,12 +84,12 @@ Wong et al. also implements an optimization for round constant generation by exp
 \begin{figure}[h!]
     \centering
     \caption{Round function module implementing the combinational loop folding technique}
-    \includegraphics[width=.5\textwidth]{images/related_works/ref15_Folding.png}
+    \includegraphics[width=.6\textwidth]{images/related_works/ref15_Folding.png}
     \label{fig:ref15_Folding}
     \par\vspace{0.01cm}
     {\footnotesize \raggedright Source: \cite{sha3_ref15}\par}
 \end{figure}
 
-Finally, Vik Sundal et al. \cite{sha3_ref15} investigated a lightweight design strategy called combinational loop folding. In this configuration, the round transformation logic is split across multiple clock cycles with a time-multiplexing strategy to drastically reduce hardware area. Instead of processing 1600 Keccak state bits per clock cycle, the reduced round function module processes $\frac{1600}{\mathrm{FF}}$ bits where the parameter $\mathrm{FF}$ is called the folding factor. Loop folding reduces resource utilization for area-critical embedded systems, but the data throughput is heavily impacted.
+Finally, Vik Sundal et al. \cite{sha3_ref15} investigated a lightweight design strategy called combinational loop folding. In this configuration, the round transformation logic is split across multiple clock cycles with a time-multiplexing strategy to drastically reduce hardware area. Instead of processing 1600 Keccak state bits per clock cycle, the reduced round function module processes $\frac{1600}{\mathrm{FF}}$ bits where the parameter $\mathrm{FF}$ is called the folding factor, as shown in Figure~\ref{fig:ref15_Folding}. Loop folding reduces resource utilization for area-critical embedded systems, but the data throughput is heavily impacted.
 
-Because the Keccak-$f$ permutation introduces dependencies between the Keccak state bits, the folding strategy needs to split the state bits very carefully otherwise resolving these dependencies can require significant additional logic. Vik Sundal et al. present a folded architecture with a folding factor $FF = 4$, where the 1600-bit state is split into 4 slices of 400 bits, requiring 4 clock cycles per permutation round for a total latency of 96 cycles per message block.
+Because the Keccak-$f$ permutation introduces dependencies between the Keccak state bits, the folding strategy needs to split the state bits very carefully otherwise resolving these dependencies can require significant additional logic. Vik Sundal et al. \cite{sha3_ref15} present a folded architecture with a folding factor $FF = 4$, where the 1600-bit state is split into 4 slices of 400 bits, requiring 4 clock cycles per permutation round for a total latency of 96 cycles per message block.

@@ -58,128 +58,8 @@ Each PQC schemes can be categorized based on the mathematical problem used in it
 It is important to note that each of these categories has its own strengths and weaknesses. The choice of which signature scheme to adopt in a certain application will depend on its specific requirements and constraints.
 
 \begin{figure}[h!]
-    \centering
-    \caption{Timeline for the NIST standardization process}
-    \resizebox{.99\textwidth}{!}{
-        \includegraphics{images/nist_timeline.png}
-    }
-    \label{fig:nist_timeline}
-    \par\vspace{0.1cm}
-    {\footnotesize \raggedright Source: \cite{nist_timeline} \par}
-\end{figure}
-
-\begin{figure}[h!]
-% Custom Colors matching image theme
-\definecolor{nistblue}{RGB}{20, 90, 160}
-\definecolor{nistred}{RGB}{200, 20, 20}
-\definecolor{darkgray}{RGB}{40, 40, 40}
 \centering
-\begin{tikzpicture}[
-    scale=1.1,
-    every node/.style={font=\small},
-    timeline arrow/.style={-Stealth, color=nistblue, thick},
-    stem line/.style={color=nistblue!70, thin},
-    event label/.style={align=left, text width=3.4cm, inner sep=2pt},
-    year style/.style={font=\bfseries\small}
-]
-
-  \draw[timeline arrow] (-0.5, 0) -- (14.5, 0);
-
-  % 2016 (Above)
-  \draw[stem line] (0,0) -- (0, 0.8);
-  \node[event label, anchor=south west] at (-0.2, 0.8) {
-    \textcolor{darkgray}{2016} Criteria and requirements and call for proposals
-  };
-
-  % 2017 (Below)
-  \draw[stem line] (1.3,0) -- (1.3, -0.8);
-  \node[event label, anchor=north west] at (1.1, -0.8) {
-    \textcolor{nistblue}{2017} Received 82 submissions and announced 69 $1^{\text{st}}$ round candidates
-  };
-
-  % 2018 (Above)
-  \draw[stem line] (2.6,0) -- (2.6, 0.8);
-  \node[event label, anchor=south west] at (2.4, 0.8) {
-    \textcolor{darkgray}{2018} The $1^{\text{st}}$ NIST PQC standardization Conference
-  };
-
-  % 2019 (Below)
-  \draw[stem line] (3.8,0) -- (3.8, -0.8);
-  \node[event label, anchor=north west] at (3.6, -0.8) {
-    \textcolor{darkgray}{2019} Announced 26 $2^{\text{nd}}$ round candidates. The $2^{\text{nd}}$ NIST PQC Standardization Conference
-  };
-
-  % 2020 (Above)
-  \draw[stem line] (5.1,0) -- (5.1, 0.8);
-  \node[event label, anchor=south west] at (4.9, 0.8) {
-    \textcolor{darkgray}{2020} Announced 3rd round 7 finalists and 8 alternate candidates
-  };
-
-  % 2021 (Below)
-  \draw[stem line] (6.2,0) -- (6.2, -0.8);
-  \node[event label, anchor=north west] at (6.0, -0.8) {
-    \textcolor{darkgray}{2021} The $3^{\text{rd}}$ NIST PQC Standardization Conference
-  };
-
-  % 2022 (Above)
-  \draw[stem line] (8.5,0) -- (8.5, 0.8);
-  \node[event label, anchor=south west, text width=4.0cm] at (8.3, 0.8) {
-    \textcolor{nistblue}{2022} Announced the $3^{\text{rd}}$ round selection and the $4^{\text{th}}$ round candidates, the $4^{\text{th}}$ NIST PQC conference
-  };
-
-  % 2023 (Below)
-  \draw[stem line] (10.2,0) -- (10.2, -0.8);
-  \node[event label, anchor=north west] at (10.0, -0.8) {
-    \textcolor{darkgray}{2023} Released draft standards for public comments
-  };
-
-  % 2024 (Above - 5th Conference)
-  \draw[stem line] (11.8,0) -- (11.8, 0.8);
-  \node[event label, anchor=south west] at (11.6, 0.8) {
-    \textcolor{darkgray}{2024} $5^{\text{th}}$ NIST PQC standardization conference (April 10--12)
-  };
-
-  % 2024 Highlight Dot & FIPS Release (Above Highlight)
-  \filldraw[fill=nistred, draw=nistblue, thick] (11.3,0) circle (3pt);
-  \draw[stem line, nistred, thick] (11.3,0) -- (11.3, 2.2);
-  \node[event label, anchor=south west, text width=3.5cm] at (11.1, 2.2) {
-    \textcolor{nistred}{2024 Publication of FIPS 203, 204, 205}
-  };
-
-  % 2025 (Dashed Box - Draft FIPS 206)
-  \draw[stem line] (13.5,0) -- (13.5, 0.8);
-  \node[event label, anchor=south west, draw=black, dashed, inner sep=4pt, text width=3.2cm] at (12.2, 0.9) {
-    \textcolor{darkgray}{2025} Released draft \textbf{FIPS 206} for public comments and $4^{\text{th}}$ round selection
-  };
-
-
-  % -------------------------------------------------------------
-  % BOTTOM TIMELINE (Additional Signatures Track)
-  % -------------------------------------------------------------
-  \draw[timeline arrow] (7.2, -3.5) -- (14.5, -3.5);
-
-  % 2022 (Below)
-  \draw[stem line] (7.9, -3.5) -- (7.9, -4.3);
-  \node[event label, anchor=north west] at (7.7, -4.3) {
-    \textcolor{darkgray}{2022} Called for additional signatures
-  };
-
-  % 2023 (Below)
-  \draw[stem line] (10.0, -3.5) -- (10.0, -4.3);
-  \node[event label, anchor=north west, text width=3.8cm] at (9.8, -4.3) {
-    \textcolor{darkgray}{2023} Received 50 signature submissions and 40 of them were selected as the first-round candidates
-  };
-
-  % 2024 (Below)
-  \draw[stem line] (12.5, -3.5) -- (12.5, -4.3);
-  \node[event label, anchor=north west, text width=3.8cm] at (12.3, -4.3) {
-    \textcolor{darkgray}{2024} Announced 14 candidates as the second-round additional signatures for PQC process
-  };
-
-  % Highlight dot on bottom line for second round signatures
-  \filldraw[fill=nistred, draw=nistblue, thick] (12.5, -3.5) circle (3pt);
-
-\end{tikzpicture}
+\includegraphics[width=\textwidth]{images/Timeline.pdf}
 \caption{Timeline for the NIST standardization process}
 \label{fig:nist_timeline}
 \par\vspace{0.1cm}
@@ -478,17 +358,17 @@ The profiling data shown in Table~\ref{tab:CROSS_profile} and Table~\ref{tab:SLH
         \textbf{shake256\_inc\_squeeze} & \textbf{26.30} & 0.58 & keccak\_inc\_squeeze & 26.71 & 0.00 \\
         keccak\_inc\_squeeze & 26.23 & 0.00 & keccak\_inc\_absorb & 25.14 & 0.00 \\
         \textbf{shake256\_inc\_absorb} & \textbf{21.29} & 0.11 & \textbf{shake256\_inc\_squeeze} & \textbf{22.15} & 0.15 \\
-        -- & -- & -- & \textbf{shake256\_inc\_absorb} & \textbf{21.99} & 0.60 \\
+        keccak\_inc\_absorb & 21.26 & 0.00 & \textbf{shake256\_inc\_absorb} & \textbf{21.99} & 0.60 \\
         \hline
         \multicolumn{3}{|c|}{\textbf{RSDP Cat.5 (CROSS-fast corner)}} & \multicolumn{3}{c|}{\textbf{RSDP(G) Cat.5 (CROSS-fast corner)}} \\
         \hline
-        CROSS\_sign & 60.71 & 12.04 & CROSS\_sign & 58.96 & 17.34 \\
-        CROSS\_verify & 36.43 & 7.01 & CROSS\_verify & 38.66 & 11.56 \\
-        \textbf{KeccakF1600\_StatePermute} & \textbf{33.33} & 33.18 & \textbf{KeccakF1600\_StatePermute} & \textbf{31.71} & 31.63 \\
-        \textbf{shake256\_inc\_squeeze} & \textbf{26.30} & 0.58 & keccak\_inc\_absorb & 24.99 & 0.00 \\
-        keccak\_inc\_squeeze & 26.23 & 0.00 & \textbf{shake256\_inc\_absorb} & \textbf{24.44} & 0.10 \\
-        \textbf{shake256\_inc\_absorb} & \textbf{21.29} & 0.11 & keccak\_inc\_squeeze & 21.67 & 0.00 \\
-        -- & -- & -- & \textbf{shake256\_inc\_squeeze} & \textbf{20.29} & 0.52 \\
+        CROSS\_sign & 59.76 & 11.61 & CROSS\_sign & 58.96 & 17.34 \\
+        CROSS\_verify & 37.73 & 7.54 & CROSS\_verify & 38.66 & 11.56 \\
+        \textbf{KeccakF1600\_StatePermute} & \textbf{33.35} & 33.29 & \textbf{KeccakF1600\_StatePermute} & \textbf{31.71} & 31.63 \\
+        keccak\_inc\_squeeze & 26.15 & 0.00 & keccak\_inc\_absorb & 24.99 & 0.00 \\
+        \textbf{shake256\_inc\_squeeze} & \textbf{25.12} & 0.76 & \textbf{shake256\_inc\_absorb} & \textbf{24.44} & 0.10 \\
+        \textbf{shake256\_inc\_absorb} & \textbf{21.49} & 0.08 & keccak\_inc\_squeeze & 21.67 & 0.00 \\
+        keccak\_inc\_absorb & 21.49 & 0.00 & \textbf{shake256\_inc\_squeeze} & \textbf{20.29} & 0.52 \\
         \hline
     \end{tabular}%
     }
@@ -545,9 +425,9 @@ The profiling data shown in Table~\ref{tab:CROSS_profile} and Table~\ref{tab:SLH
     {\footnotesize \raggedright Source: the author\par}
 \end{table}
 
-From the profiling data, we conclude that SHA-3 related functions, namely the core \texttt{Keccak-f[1600]} permutation and the incremental absorb and squeeze routines, dominate the execution footprint of both digital signature schemes. For CROSS, SHA-3 routines account for approximately 40\% of the cumulative execution time across all security categories, with the core state permutation alone consuming up to 35\% of self-time. The impact is even more severe in SLH-DSA, where the \texttt{keccak\_f1600} routine alone accounts for over 90\% of the total execution cycles across all variants.
+From the profiling data, we conclude that SHA-3 related functions, namely the core \texttt{Keccak-f[1600]} permutation and the incremental absorb and squeeze routines, dominate the execution footprint of both digital signature schemes. For CROSS, SHA-3 routines account for at least 44\% of the cumulative execution time across all security categories, with the core state permutation alone consuming up to 36\% of self-time. The impact is even more severe in SLH-DSA, where the \texttt{keccak\_f1600} routine alone accounts for over 90\% of the total execution cycles across all variants.
 
-Making a very optimistic estimate, suppose that hardware acceleration reduces the footprint of SHA-3 related functions to 0\% of the cumulative execution time. This gives us an upper bound on the speedup we can expect from the hardware acceleration presented later on in this monograph. For CROSS, this maximal speed-up is $\frac{100\%}{100\% - 40\%} \approx 1.67\times$ and for SLH-DSA, it is $\frac{100\%}{100\% - 90\%} = 10\times$.
+Making a very optimistic estimate, suppose that hardware acceleration reduces the footprint of SHA-3 related functions to 0\% of the cumulative execution time. This gives us an upper bound on the speedup we can expect from the hardware acceleration presented later on in this monograph. For CROSS, this maximal speed-up is $\frac{100\%}{100\% - 44\%} \approx 1.79\times$ and for SLH-DSA, it is $\frac{100\%}{100\% - 90\%} = 10\times$.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Objectives}
@@ -562,9 +442,9 @@ Making a very optimistic estimate, suppose that hardware acceleration reduces th
 The main goal of this work is to design, implement, and evaluate a LOosely-COupled hardware coprocessor for SHA-3 functions, called LOCO-SHA3. As a case study for possible applications of the LOCO-SHA3 coprocessor, we also present a RISC-V System-on-Chip (SoC), called LOCO-SoC, and implement hardware-accelerated versions of CROSS and SLH-DSA. To achieve this primary goal, the specific objectives of this monograph are structured as follows:
 
 \begin{enumerate}[label=(\alph*)]
-    \item \textbf{C-code Profiling and Bottleneck Identification}: Collect detailed execution profiling metrics using the Linux \texttt{perf} tool on reference software implementations of the CROSS and SLH-DSA digital signature schemes to estimate the computational overhead of SHA-3 routines to establish empirical speedup upper bounds via Amdahl's law.
+    \item \textbf{C-code Profiling and Bottleneck Identification}: Collect profiling data using the Linux \texttt{perf} tool on reference software implementations of the CROSS and SLH-DSA digital signature schemes to estimate the computational overhead of SHA-3 routines to establish empirical speedup upper bounds using Amdahl's law.
 
-    \item \textbf{Design and Implementation of LOCO-SHA3}: Model and implement a loosely-coupled hardware coprocessor architecture in VHDL supporting the full SHA-3 family (SHA3-224/256/384/512 and SHAKE128/256) as well as a specialized LOCO-SHAKE variant supporting only SHAKE128/256.
+    \item \textbf{Design and Implementation of LOCO-SHA3}: Model and implement a loosely-coupled hardware coprocessor architecture supporting the full SHA-3 family (SHA3-224/256/384/512 and SHAKE128/256) as well as a specialized LOCO-SHAKE variant supporting only SHAKE128/256.
 
     \item \textbf{Functional Verification}: Verify the RTL implementation of the coprocessor through randomized testbenches using the \texttt{cocotb} Python framework against a C reference model.
 
@@ -585,8 +465,6 @@ The main goal of this work is to design, implement, and evaluate a LOosely-COupl
 Chapter~\ref{cap:sha3Background} presents
 
 Chapter~\ref{cap:relatedWorks} presents
-
-%Chapter~\ref{cap:especificacao} presents
 
 Chapter~\ref{cap:dev_LOCO_SHA3} presents
 
