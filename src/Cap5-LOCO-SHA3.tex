@@ -1,8 +1,10 @@
 \chapter{LOCO-SHA3 Coprocessor for SHA-3 Functions} \label{cap:dev_LOCO_SHA3}
 
-For LOCO-SHA3, the main design objective was to mimic the I/O structures in the C implementation of the SHA-3 standard from the CROSS reference implementation, shown in Table~\ref{tab:list_func}. Providing an I/O interface in hardware compatible with C data types means minimizing the scope of the software modifications necessary to achieve a hardware-accelerated implementation. As a consequence, this implies the work done by the software scheduler to orchestrate each CSPRNG or hash function call with LOCO-SHA3 should be minimal, allowing us to offload as much of the processing as possible into LOCO-SHA3\footnote[1]{\href{https://github.com/ArkhamKnightGPC/LOCO-SHA3}{github.com/ArkhamKnightGPC/LOCO-SHA3}}.
+For LOCO-SHA3, the main design objective was to mimic the I/O structures in the C implementation of the SHA-3 standard from the CROSS reference implementation, shown in Table~\ref{tab:list_func}. Providing an I/O interface in hardware compatible with C data types means minimizing the scope of the software modifications necessary to achieve a hardware-accelerated implementation. As a consequence, this implies the work done by the software scheduler to orchestrate each CSPRNG or hash function call with LOCO-SHA3 should be minimal, allowing us to offload as much of the processing as possible into LOCO-SHA3.
 
-The LOCO-SHA3 coprocessor supports all six functions SHA-3 functions. In this chapter, we also present a specialized variant of the LOCO-SHA3 coprocessor called LOCO-SHAKE, which implements exclusively the extendable-output functions SHAKE128 and SHAKE256. While LOCO-SHAKE provides less functionality, it also has a smaller area footprint, which can be beneficial for systems targeting applications that use only SHAKE128 and SHAKE256. For this reason, since both CROSS and SLH-DSA do not use the SHA-3 hash modes to instantiate their cryptographic hash functions and CSPRNGs, we chose to develop LOCO-SHAKE for our FPGA experiments to reduce the consumption of FPGA resources.
+The LOCO-SHA3 coprocessor supports all six SHA-3 functions. In this chapter, we also present a specialized variant of the LOCO-SHA3 coprocessor called LOCO-SHAKE, which implements exclusively the extendable-output functions SHAKE128 and SHAKE256. While LOCO-SHAKE provides less functionality, it also has a smaller area footprint, which can be beneficial for systems targeting applications that use only SHAKE128 and SHAKE256.
+
+The VHDL implementation of the LOCO-SHA3 and LOCO-SHAKE coprocessors is open-source and available on GitHub\footnote[1]{\href{https://github.com/ArkhamKnightGPC/LOCO-SHA3}{github.com/ArkhamKnightGPC/LOCO-SHA3}}.
 
 \begin{table}[htbp]
 \centering
@@ -26,18 +28,26 @@ The LOCO-SHA3 coprocessor supports all six functions SHA-3 functions. In this ch
 {\footnotesize \raggedright Source: the author \par}
 \end{table}
 
+As shown in Table~\ref{tab:list_func}, the SHA-3 software implementation used as reference in the LOCO-SHA3 design process has an incremental API with four separate functions to cover the Keccak$[r,c]$ sponge function phases we covered in Chapter~\ref{cap:sha3Background}. To develop hardware-accelerated code with LOCO-SHA3 following the same structure as the original software implementations, we decided to support the same incremental API in the LOCO-SHA3 driver.
+
+The initialization functions provided for each SHA-3 mode reset the Keccak state object to zero to start a new sponge function run. The incremental absorb functions allow the input message string to be provided sequentially in different byte array objects instead of requiring them to be concatenated into a single object. The finalize functions apply the domain separation suffixes we covered in Table~\ref{tab:sha3_par} and necessary padding to finish the absorbing phase. Finally, the incremental squeeze functions allow the squeezing phase to fill different byte array objects sequentially, a necessary feature for CSPRNGs.
+
+It is important to highlight that LOCO-SHA3 was designed for a single sponge function run at a time. The experimental setup used in the FPGA experiments has a single-core RISC-V system, but in case a multi-core system was used then a synchronization tool, such as a semaphore, would be necessary to prevent race conditions.
+
+Additionally, in LOCO-SHA3, the Keccak state is stored in an internal 1600-bit register that is not exposed to the programmer in the driver interface, so hardware-accelerated implementations using LOCO-SHA3 have no representation of the Keccak state in the software level.
+
 \section{Hardware implementation}
 
 \begin{figure}[h!]
     \centering
     \caption{LOCO-SHA3 top-level interface}
-    \includegraphics[width=\textwidth]{images/LOCO_SHA3_interface.pdf}
+    \includegraphics[width=.7\textwidth]{images/LOCO_SHA3_interface_bw.pdf}
     \par\vspace{0.05cm}
     {\footnotesize \raggedright Source: the author \par}
     \label{fig:loco_sha3_io}
 \end{figure}
 
-The top-level interface of LOCO-SHA3 shown in Figure~\ref{fig:loco_sha3_io} contains two types of signals: control signals meant to be integrated to larger systems as memory-mapped inputs and data-stream inteface signals meant to be compatible with unidirectional stream interfaces. The integer input \texttt{output\_length} specifies the requested digest or XOF output length in bits and the 1-bit \texttt{clear} input is used to clear internal registers between consecutive calls to the coprocessor. The 3-bit mode selector \texttt{sha3\_mode} configures the SHA-3 function to be executed. In the LOCO-SHAKE variant, \texttt{sha3\_mode} is simplified to a 1-bit selector, as shown in Table~\ref{tab:sha3_mode}.
+The top-level interface of LOCO-SHA3 shown in Figure~\ref{fig:loco_sha3_io} contains two types of signals: control signals meant to be integrated as memory-mapped inputs and data-stream inteface signals meant to be compatible with unidirectional stream interfaces. The integer input \texttt{output\_length} specifies the requested digest or XOF output length in bits and the 1-bit \texttt{clear} input is used to clear internal registers between consecutive calls to the coprocessor. The 3-bit mode selector \texttt{sha3\_mode} configures the SHA-3 function to be executed. In the LOCO-SHAKE variant, \texttt{sha3\_mode} is simplified to a 1-bit selector, as shown in Table~\ref{tab:sha3_mode}.
 
 \begin{table}[h!]
     \centering
@@ -45,7 +55,7 @@ The top-level interface of LOCO-SHA3 shown in Figure~\ref{fig:loco_sha3_io} cont
     \renewcommand{\arraystretch}{1.3}
     \setlength{\tabcolsep}{10pt}
     \rowcolors{2}{gray!5}{white}
-    \resizebox{0.99\textwidth}{!}{
+    \resizebox{0.7\textwidth}{!}{
     \begin{tabular}{|c|c|c|c|}
         \hline
         \multicolumn{2}{|c|}{LOCO-SHA3} & \multicolumn{2}{c|}{LOCO-SHAKE} \\
@@ -65,19 +75,24 @@ The top-level interface of LOCO-SHA3 shown in Figure~\ref{fig:loco_sha3_io} cont
     {\footnotesize \raggedright Source: the author\par}
 \end{table}
 
+Internally, the LOCO-SHA3 datapath is split into three stages: an input processing stage, a Keccak permutation stage and an output processing stage, as shown in Figure~\ref{fig:loco_sha3_datapath}.
 
-Internally, the LOCO-SHA3 datapath is split into three stages: an input processing stage, a Keccak-$f$ permutation stage and an output processing stage, as shown in Figure~\ref{fig:loco_sha3_datapath}. It is important to note that the input and output processing stage will take $r \div 8$ clock cycles to receive and transmit the $r$ bits on the outer part of the Keccak state, respectively, where $r$ is the bitrate parameter that defines each SHA-3 function.
+It is important to note that the input and output processing stage operate on batches of $r$ bits, where $r$ is the bitrate parameter that defines each SHA-3 function. The input stage will accumulate $8$-bit input words until a message block of size $r$ formed after $r \div 8$ clock cycles to be dispatched to the Keccak permutation stage. Similarly, the output stage will receive $r$-bits on the outer part of the Keccak state and serialize them over $r \div 8$ clock cycles into $8$-bit output words.
 
-Because the data throughput of the input and output procesing stages depends on the value set on the \texttt{sha3\_mode} bits, the Keccak permutation stage that must interact with both I/O stages needs to adapt to this varying throughput. If the input processing stage has a higher data throughput than the Keccak-$f$ permutation stage, then the number of clock cycles between consecutive message blocks will not be enough for the Keccak-$f$ permutation stage to perform all 24 rounds in the Keccak-$f$ permutation. If, on the other hand, the Keccak-$f$ permutation stage has a higher data throughput than the output processing stage, then the output data stream will not have enough clock cycles to transmit each $r$-bit block received from the Keccak-$f$ stage.
+Because the data throughput of the input and output procesing stages depends on the value set on the \texttt{sha3\_mode} bits, the Keccak permutation stage needs to adapt to this varying throughput in order to interact with both I/O stages. If the input processing stage has a higher data throughput than the Keccak-$f$ permutation stage, then the number of clock cycles between consecutive message blocks will not be enough for the Keccak-$f$ permutation stage to perform all 24 rounds in the Keccak-$f$ permutation. If, on the other hand, the Keccak-$f$ permutation stage has a higher data throughput than the output processing stage, then the output data stream will not have enough clock cycles to transmit each $r$-bit block received from the Keccak-$f$ stage. In both cases, mismatched throughputs cause relevant data to be dropped.
 
-To solve this problem, the design decision was to make the input processing stage slower than the Keccak-$f$ stage and to make the difference in throughputs between the Keccak-$f$ stage and the output processing stage as small as possible. This way, while the Keccak-$f$ stage is faster than the output processing stage, we introuduce a buffer between the two modules to make sure no permuted states are dropped by the output stage.
+To solve this problem, the design decision was to make the input processing stage slower than the Keccak-$f$ stage and to make the difference in throughputs between the Keccak-$f$ stage and the output processing stage as small as possible. Because the Keccak-$f$ producer remains slightly faster than the output stage consumer, their performance remains coupled by a strict throughput bottleneck, risking dropped output blocks. To break this dependency, we introduce a buffer between the two modules, implemented as a linked list of flip flops.
 
-We called these special buffers, \textit{decoupling buffers} because they allow stages with coupled data throughput constraints to work together while violating the constraint. Because the last message block from the input stream can be arbitrarily small, we also need a very small decoupling buffer at the output of the input stage just to make sure the last input block is not dropped. However, it is important to highlight that the second decoupling buffer is larger and has a much more critical function. We shall dedicate a section to cover its design and dimensioning in detail.
+We use the term \textit{decoupling buffer} to highlight its role in absorbing this rate mismatch. Note that it is important to make the difference in throughputs between the Keccak-$f$ stage and the output processing stage as small as possible to keep the buffer's size small. The bigger the throughput difference is, the bigger the buffer will need to be.
+
+It is also important to note that no matter how big the buffer is, it will only be able to handle output sizes up to a certain threshold. Eventually, a finite decoupling buffer will always fail. However, because the specifications of post-quantum signatures define precise parameter sets with know output sizes for each of a SHA-3 function, we can dimension the LOCO-SHA3 decoupling buffer accordingly so it doesn't fail.
+
+Because the last message block from the input stream can be arbitrarily small, we also need a very small decoupling buffer at the output of the input stage, with two registers, just to make sure the last input block is never dropped.
 
 \begin{sidewaysfigure}[p]
     \centering
     \caption{Three-stage structure of the LOCO-SHA3 datapath}
-    \includegraphics[width=\textheight, height=0.88\textwidth, keepaspectratio]{images/LOCO_SHA3_datapath.pdf}
+    \includegraphics[width=\textheight, height=0.88\textwidth, keepaspectratio]{images/LOCO_SHA3_datapath_bw.pdf}
     \label{fig:loco_sha3_datapath}
     \par\vspace{0.1cm}
     {\footnotesize \raggedright Source: the author\par}
@@ -88,8 +103,6 @@ We called these special buffers, \textit{decoupling buffers} because they allow 
 The input and output processing stages in the architecture perform closely related functions. The input stage must transform a serialized input stream into parallel input message blocks of size $r$ and must bridge two components with different data throughputs: the system bus where the processor writes the input stream and the LOCO-SHA3 Keccak permutation stage. Similarly, the output stage must transform a 1600-bit parallel Keccak state block into a serialized output stream and bridges the LOCO-SHA3 Keccak permutation stage data throughput rate back into the system bus where the output is written back to the system processor.
 
 These functionalities are implemented by two different types of shift registers: a Serial-Input-Parallel-Output (SIPO) register and a Parallel-Input-Serial-Output (PISO) register. Both are implemented as linked-lists of flip-flops where input is fed to the leftmost flip-flop and each pulse of a dedicated shift signal moves the input to the next flip-flop.
-
-\textcolor{red}{Precisamos explicar em detalhe como funciona a corrente de registradores do SIPO e do PISO (bom colocar uma imagem!)}
 
 \subsection{Decoupling Buffers}
 
@@ -207,3 +220,12 @@ Finally, we present LOCO-SHA3's centralized control-unit responsible for emittin
 The goal of functional verification is to verify LOCO-SHA3 compliance with a reference C implementation of the SHA-3 standard. Before collecting any performance metrics, it is important to verify that the designed architecture matches the expected behavior for the SHAKE128 and SHAKE256 functions, as well as the four fixed-digest SHA-3 hash functions.
 
 Functional verification was conducted using a constrained-random testbench built with the \texttt{cocotb} Python verification framework. The testbench compiles the reference C routines from the CROSS reference implementation into a golden-model library loaded via Python's \texttt{ctypes} foreign-function interface, computing the expected outputs values dynamically for every randomized stimulus vector.
+
+\begin{sidewaysfigure}[p]
+    \centering
+    \caption{Waveforms for a successful \texttt{cocotb} testbench run}
+    \includegraphics[width=\textheight, height=0.88\textwidth, keepaspectratio]{images/cocotb_waves.png}
+    \label{fig:cocotb_waves}
+    \par\vspace{0.1cm}
+    {\footnotesize \raggedright Source: the author\par}
+\end{sidewaysfigure}

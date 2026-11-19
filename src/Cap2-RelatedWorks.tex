@@ -5,11 +5,9 @@
 %    \item Apresentar porque o trabalho desenvolvido é importante (importância e necessidade para a sociedade, comparação com trabalhos relevantes consultados etc.).
 %\end{itemize}
 
-The goal of this chapter is to present a comparative overview of published works for hardware implementations of SHA-3 security primitives. Although all implementations share the same underlying algorithm, they represent different design space decisions and implement different data path synthesis techniques resulting in different trade-offs on speed, power efficiency and resource utilization when synthesized for FPGA.
+The goal of this chapter is to present a comparative overview of the state of the art for hardware implementations of SHA-3 functions. As discussed in Chapter~\ref{cap:introducao}, designing digital hardware architectures involves competing optimization objectives such as data throughput, latency, clock frequency, and area on silicon or equivalently, resource utilization on FPGA. These objectives directly influence how responsibilities are partitioned between the specialized hardware accelerator and the coupled software scheduler that offloads tasks to it. They also dictate the choice of datapath synthesis techniques, including inter-round pipelining, intra-round sub-pipelining, combinational loop unrolling, and combinational loop folding. We will present each of these techniques in the context of the examined SHA-3 implementations.
 
-It is important to highlight that the implementations presented here are works in hardware-software codesign with different partitions of responsability between the specialized hardware accelerator and the coupled software scheduler that offloads tasks to the accelerator and can do additional processing if necessary. This partition is a design decision that can affect the design complexity and performance metrics of the integrated system and direct comparison of the architectures requires attention to these nuances.
-
-Design space exploration also includes consideration of data path synthesis techniques such as inter-round pipelining, intra-round sub-pipelining, combinational loop unrolling, and combinational loop folding. Definition for each of these techniques are presented and explained in the context of the examined SHA-3 implementations.
+The state of the art for SHA-3 hardware implementations is very mature, even though many published works do not provide open-source RTL code. This is not unusual given the commercial interests in hardware research. In this work, the choice of implementing a new coprocessor is motivated by a hands-on, educational goal. Rather than aiming to surpass existing state-of-the-art architectures, the focus for this project was to cover the complete engineering workflow from analysing a reference software implementation, to defining the accelerator functionality, to RTL design and functional verification, to writing C software drivers and hardware-accelerated application code, to designing a custom soft-core microprocessor for experimentation on FPGA.
 
 \begin{figure}[h!]
     \centering
@@ -20,11 +18,14 @@ Design space exploration also includes consideration of data path synthesis tech
     {\footnotesize \raggedright Source: \cite{sha3_ref6}\par}
 \end{figure}
 
-Inter-round pipelining refers to the insertion of pipeline registers to address parallel processing of two separate runs. In our context, for Keccak permutation cores, this means placing pipeline registers between complete 24-round core replicas for parallel multi-message hashing. For example, as illustrated in Figure~\ref{fig:ref6_2stagePipeline}, Ioannou et al. \cite{sha3_ref6} implemented a two-stage inter-round pipeline architecture where each pipeline stage contains a round function module with the full round transformation logic ($\theta, \rho, \pi, \chi, \iota$) driven by 4-bit counters to execute half of the 24 rounds in a Keccak-$f$ permutation. In this configuration, the first message block is processed in 24 cycles and after, a new block is processed every 12 cycles. The critical path for this design resides within the round function module.
+The remainder of this chapter examines the primary architectural strategies found in existing SHA-3 hardware literature. This provides important context for the design trade-offs discussed for LOCO-SHA3 in the next chapter.
 
-Observe that inter-round pipelining can augment data throughput, but each pipeline stage uses significant hardware resources requiring a new pipeline register, a counter and a round function module. Extending the depth of inter-round register insertion, Michail et al. \cite{sha3_ref7} systematically explored pipeline configurations up to four pipeline stages ($N = 1, 2, 3, 4$), dividing the 24 iterations across the pipeline stages as shown in Figure~\ref{fig:ref7_4stagePipeline}.
+First, we consider different approaches to pipelining in SHA-3 hardware implementations.  Inter-round pipelining refers to the insertion of pipeline registers to address parallel processing of two separate Keccak-f permutation runs. In our context, for Keccak permutation cores, this means placing pipeline registers between complete 24-round core
+replicas for parallel multi-message hashing.
 
-The synthesis analysis shown in their work across multiple FPGA device generations demonstrated that while data throughput scales nearly linearly with pipeline depth, resource utilization (representing by the physical slice count on FPGA) grows at a higher rate. Consequently, the optimal pipeline depth for area-performance efficiency is technology-dependent. On Xilinx Virtex-5, the maximal area-performance efficiency (7.93 Mbps/slice) is achieved with 3 pipeline stages, while on Xilinx Virtex-6, the maximal area-performance efficiency (9.14 Mbps/slice) is achieves with 4 pipeline stages.
+For example, as illustrated in Figure~\ref{fig:ref6_2stagePipeline}, Ioannou et al. \cite{sha3_ref6} implemented a two-stage inter-round pipeline architecture where each pipeline stage contains a round function module with the complete Keccak round function datapath. The $\theta$, $\rho$, $\pi$, $\chi$ and $\iota$ step mapping modules are driven by 4-bit counters to execute 12 rounds in a Keccak-f permutation. After being processed by both pipeline stages, a Keccak-f permutation with 24 execution of the Keccak round function is completed.
+
+In this configuration, with two inter-round pipeline stages, the first message block is processed in 24 cycles and after, a new block is processed every 12 cycles. For applications processing high input or output volumes, this causes a big gain in data throughput. The critical path for these configurations usually resides within the round function module, which must fit into a single clock cycle.
 
 \begin{figure}[h!]
     \centering
@@ -35,7 +36,19 @@ The synthesis analysis shown in their work across multiple FPGA device generatio
     {\footnotesize \raggedright Source: \cite{sha3_ref7}\par}
 \end{figure}
 
-An alternative to inserting pipeline stages between full round modules is intra-round sub-pipelining, where the pipeline register is inserted between step mappings of the same round. The goal of intra-round sub-pipelining is to break the critical path of the round module into two smaller paths to maximize clock frequency. Because the round module has five step-mappings ($\theta, \rho, \pi, \chi, \iota$), there are four locations to consider the insertion of an internal pipeline register. Athanasiou et al. \cite{sha3_ref8} placed an internal pipeline register between the $\pi$ and $\chi$ step-mappings as illustrated in Figure~\ref{fig:ref8_subPipelining}. Note that their architecture also includes registers before and after the round function module to avoid adding additional propagation delays to the critical path.
+Because the propagation delay of a Keccak round function is so important, all the works consulted include registers before and after the round function module to avoid adding additional propagation delays to the critical path.
+
+Observe that inter-round pipelining can be extended to more stages for applications requiring even more data throughput, but each inter-round pipeline stage uses significant hardware resources requiring a new pipeline register, a counter and a round function module. Michail et al. \cite{sha3_ref7} explored this trade-off between FPGA resource utilization and data throughput with various depths of inter-round pipelining as shown in Figure~\ref{fig:ref7_4stagePipeline}.
+
+The synthesis analysis shown in their work with configurations up to four pipeline
+stages across multiple FPGA device generations demonstrated that while data throughput
+scales linearly with pipeline depth, the physical slice count on FPGA grows at a higher
+rate. So the cost of adding a new inter-round pipeline stage grows with each added stage.
+On Xilinx Virtex-5, the maximal area-performance efficiency (7.93 Mbps/slice) is achieved
+with 3 pipeline stages, while on Xilinx Virtex-6, the maximal area-performance efficiency
+(9.14 Mbps/slice) is achieves with 4 pipeline stages. Consequently, the optimal pipeline
+depth to maximize area-performance efficiency depends on the hardware platform being
+targeted.
 
 \begin{figure}[h!]
     \centering
@@ -46,7 +59,9 @@ An alternative to inserting pipeline stages between full round modules is intra-
     {\footnotesize \raggedright Source: \cite{sha3_ref8}\par}
 \end{figure}
 
-In contrast to register insertion, combinational loop unrolling cascades $n$ transformation rounds within a single clock cycle without intermediate flip-flops, reducing execution cycle counts per block from 24 to $24/n$. This technique is particularly interesting for single message block processing, where the software schedulers provides one message block for the hardware accelerator at a time. Figure~\ref{fig:ref9_unrolledRoundModule} illustrates an unrolled Keccak round function module for $n=2$ (12 clock cycles per block), and Figure~\ref{fig:ref9_unrolledArchitecture} outlines the full hardware data path for a generic value of $n$.
+It is important to mention that all SHA-3 hardware architectures presented report performance metrics on Xilinx Virtex FPGAs. Virtex FPGAs are the Xilinx product line targeting highest system performance and capacity, so the maximum achievable clock frequency and data throughputs reported in these works is higher than what would be achievable on Xilinx Spartan, Kintex or Artix FPGAs. It’s important to mention this because the FPGA used to report metrics for this work and the reference platform recommended by the NIST to report hardware-acceleration results for post-quantum schemes is the Artix-7 line, consisting of mid-range FPGAs.
+
+An alternative to inserting pipeline stages between full round modules is intra-round sub-pipelining, where the pipeline register is inserted between step mappings of the same round. The goal of intra-round sub-pipelining is to break the critical path of the round module into two smaller paths to maximize clock frequency. Because the round module has five step-mappings ($\theta, \rho, \pi, \chi, \iota$), there are four locations to consider the insertion of an internal pipeline register. The most common location is between the $\theta$ and $\rho$ step-mapping modules, but in one of the works consulted an intra-round pipeline register can be found between the $\pi$ and $\chi$ modules \cite{sha3_ref8} as shown in Figure~\ref{fig:ref8_subPipelining}.
 
 \begin{figure}[h!]
     \centering
@@ -57,7 +72,14 @@ In contrast to register insertion, combinational loop unrolling cascades $n$ tra
     {\footnotesize \raggedright Source: \cite{sha3_ref9}\par}
 \end{figure}
 
-El Moumni et al. \cite{sha3_ref9} evaluated multiple possible unrolling factors $k \in \{2, 3, 4, 6, 8, 12, 24\}$ to prove that unrolling provides significant gains in data throughput for single message block processing, but the critical path propagation delay grows at a much higher rate. As a consequence, the maximum achievable clock frequency degrades fast for higher unrolling factors, from 413.77 MHz down to 57.91 MHz, while hardware resource consumption increases from 1,432 slices to 15,579 slices.
+Intra-round pipeline registers are used when the system clock period is not large enough to fit the Keccak round function's latency. In contrast, if multiple Keccak round functions can be fitted within a single clock period then unrolling the 24 Keccak-$f$ round loop can be interesting to increase the architecture's data throughput.
+
+Combinational loop unrolling cascades n transformation rounds within a single clock cycle without intermediate flip-flops, reducing execution cycle counts per block from 24 to $24/n$. This technique is particularly interesting for architectures targeting single message block processing, where the software schedulers provides one message block for the hardware accelerator at a time instead of a continuous data stream. Because there is
+no buffer in these architectures to accumulate serial input blocks or to serialize output
+blocks, there are softer constraints on the architecture's throughput to the system bus.
+Figure~\ref{fig:ref9_unrolledRoundModule} illustrates an unrolled Keccak round function module for $n = 2$ corresponding to 12 clock cycles per block, and Figure~\ref{fig:ref9_unrolledArchitecture} outlines the full hardware data path for a generic value of $n$.
+
+El Moumni et al. \cite{sha3_ref9} evaluated multiple possible unrolling factors $k \in \{2, 3, 4, 6, 8, 12, 24\}$ to prove that unrolling provides significant gains in data throughput for a single message block processing context. However, the performance data they reported shows that the critical path propagation delay grows at a much higher rate than the data throughput. Consequently, the maximum achievable clock frequency degrades fast for high unrolling factors, from 413.77 MHz for $k=2$ down to 57.91 MHz for $k=24$, while hardware resource consumption increases from 1432 slices to 15579 slices which is enough, for example, to consume all available slices in the Nexys4 DDR board we used for experimentation.
 
 \begin{figure}[h!]
     \centering
@@ -68,7 +90,9 @@ El Moumni et al. \cite{sha3_ref9} evaluated multiple possible unrolling factors 
     {\footnotesize \raggedright Source: \cite{sha3_ref9}\par}
 \end{figure}
 
-To address the latency penalties of combinational loop unrolling and the frequency limitations of non-sub-pipelined structures, Wong et al. \cite{sha3_ref12} investigated a hybrid architecture combining loop unrolling ($k=2$), inter-round pipelining ($n=2$), and a intra-round sub-pipelining. As illustrated in Figure~\ref{fig:ref12_PipelinedSubPipelinedRoundModule}, their internal pipeline register is inserted immediately following the $\theta$ step.
+To address the latency penalties of combinational loop unrolling and the frequency limitations of non-sub-pipelined structures, Wong et al. \cite{sha3_ref12} investigated a hybrid architecture combining loop unrolling with an unrolling factor $k=2$, inter-round pipelining with $n=2$ stages, and a intra-round sub-pipelining as shown in Figure~\ref{fig:ref12_PipelinedSubPipelinedRoundModule}. Note that the internal pipeline register is inserted immediately following the $\theta$ step.
+
+At first sight, this architecture seems a bit odd. each inter-round pipeline stage performs 12 Keccak round function runs per input block. But since each run will Keccak round function run takes 2 clock cycles to go through the intra-round pipeline, the total latency per input is 24 clock cycles. This is the same as a basic architecture with no pipeline registers and no loop unrolling with two important differences. First, the maximum achievable clock frequency is higher because of the intra-round pipeline registers. And second, the resource utilization is more than doubled because of the duplicated Keccak round function module and the added pipeline registers.
 
 \begin{figure}[h!]
     \centering
@@ -79,7 +103,13 @@ To address the latency penalties of combinational loop unrolling and the frequen
     {\footnotesize \raggedright Source: \cite{sha3_ref12}\par}
 \end{figure}
 
-Wong et al. also implements an optimization for round constant generation by exploiting the property that each 64-bit constant contains at most 8 non-zero bits, storing only these 8-bit non-zero representations slightly reduces memory footprint.
+Wong et al. also implements an important contribution that is seen in all subsequent implementations consulted, an optimization for round constant generation exploiting the property that each 64-bit constant contains at most 8 non-zero bits. The round constant generation module proposed stores only these 8-bit non-zero representations instead of the full 64-bit constants which slightly reduces memory footprint. There are 24 round constants in total, so this optimization stores $(64-8)*24 = 1344$ less than a basic implementation of the same module.
+
+We present one final datapath synthesis technique, called combinational loop folding, that unlike previous techniques, reduces resource utilization for the SHA-3 implementation. In the architecture presented in Vik Sundal et al. \cite{sha3_ref15}, the Keccak round function module is split across multiple clock cycles so only a fraction of the 1600 Keccak state bits are used as input in each clock cycle. This is a time-multiplexing strategy where the reduced round function module processes $\frac{1600}{\mathrm{FF}}$ bits where the parameter $\mathrm{FF}$ is called the folding factor.
+
+Figure~\ref{fig:ref15_Folding} shows a basic implementation on the left, with all $1600$ state bits used as input to the round function module, and a folded implementation on the right, with only $1600/\mathrm{FF}$ input bits to the reduced round function module and additional multiplexers to update only $1600/\mathrm{FF}$ state bits per clock cycle
+
+As we discussed in Chapter~\ref{cap:sha3Background} the dependency trace of each bit at the output of a Keccak round function is very complex, so splitting the hardware for the round function modules is not simple at all and requires additional logic to keep the procedure correct. Loop folding drastically reduces resource utilization targeting area-critical embedded systems. Note that area is reduced by a factor of $\approx\mathrm{FF}$ but since each Keccak round now takes $\mathrm{FF}$ rounds, the data throughput is heavily impacted.
 
 \begin{figure}[h!]
     \centering
@@ -90,6 +120,4 @@ Wong et al. also implements an optimization for round constant generation by exp
     {\footnotesize \raggedright Source: \cite{sha3_ref15}\par}
 \end{figure}
 
-Finally, Vik Sundal et al. \cite{sha3_ref15} investigated a lightweight design strategy called combinational loop folding. In this configuration, the round transformation logic is split across multiple clock cycles with a time-multiplexing strategy to drastically reduce hardware area. Instead of processing 1600 Keccak state bits per clock cycle, the reduced round function module processes $\frac{1600}{\mathrm{FF}}$ bits where the parameter $\mathrm{FF}$ is called the folding factor, as shown in Figure~\ref{fig:ref15_Folding}. Loop folding reduces resource utilization for area-critical embedded systems, but the data throughput is heavily impacted.
-
-Because the Keccak-$f$ permutation introduces dependencies between the Keccak state bits, the folding strategy needs to split the state bits very carefully otherwise resolving these dependencies can require significant additional logic. Vik Sundal et al. \cite{sha3_ref15} present a folded architecture with a folding factor $FF = 4$, where the 1600-bit state is split into 4 slices of 400 bits, requiring 4 clock cycles per permutation round for a total latency of 96 cycles per message block.
+The architecture presented by Vik Sundal et al. \cite{sha3_ref15} achieves a folding factor $FF = 4$, so the 1600-bit state is split into 4 slices of 400 bits, requiring 4 clock cycles per permutation round for a total latency of 96 cycles per message block instead of the 24 cycles required by the basic implementation.
