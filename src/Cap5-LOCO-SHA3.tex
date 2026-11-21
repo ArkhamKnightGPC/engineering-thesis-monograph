@@ -41,13 +41,15 @@ Additionally, in LOCO-SHA3, the Keccak state is stored in an internal 1600-bit r
 \begin{figure}[h!]
     \centering
     \caption{LOCO-SHA3 top-level interface}
-    \includegraphics[width=.7\textwidth]{images/LOCO_SHA3_interface_bw.pdf}
+    \includegraphics[width=.7\textwidth]{images/LOCO_SHA3_interface.pdf}
     \par\vspace{0.05cm}
     {\footnotesize \raggedright Source: the author \par}
     \label{fig:loco_sha3_io}
 \end{figure}
 
-The top-level interface of LOCO-SHA3 shown in Figure~\ref{fig:loco_sha3_io} contains two types of signals: control signals meant to be integrated as memory-mapped inputs and data-stream inteface signals meant to be compatible with unidirectional stream interfaces. The integer input \texttt{output\_length} specifies the requested digest or XOF output length in bits and the 1-bit \texttt{clear} input is used to clear internal registers between consecutive calls to the coprocessor. The 3-bit mode selector \texttt{sha3\_mode} configures the SHA-3 function to be executed. In the LOCO-SHAKE variant, \texttt{sha3\_mode} is simplified to a 1-bit selector, as shown in Table~\ref{tab:sha3_mode}.
+The top-level interface of LOCO-SHA3 shown in Figure~\ref{fig:loco_sha3_io} contains two types of signals: control signals meant to be integrated as memory-mapped inputs and data-stream inteface signals meant to be compatible with unidirectional stream interfaces.
+
+The integer input \texttt{output\_length} specifies the requested digest or XOF output length in bits and the 1-bit \texttt{clear} input is used to clear internal registers between consecutive calls to the coprocessor. The 3-bit mode selector \texttt{sha3\_mode} configures the SHA-3 function to be executed. In the LOCO-SHAKE variant, \texttt{sha3\_mode} is simplified to a 1-bit selector, as shown in Table~\ref{tab:sha3_mode}.
 
 \begin{table}[h!]
     \centering
@@ -79,11 +81,11 @@ Internally, the LOCO-SHA3 datapath is split into three stages: an input processi
 
 It is important to note that the input and output processing stage operate on batches of $r$ bits, where $r$ is the bitrate parameter that defines each SHA-3 function. The input stage will accumulate $8$-bit input words until a message block of size $r$ formed after $r \div 8$ clock cycles to be dispatched to the Keccak permutation stage. Similarly, the output stage will receive $r$-bits on the outer part of the Keccak state and serialize them over $r \div 8$ clock cycles into $8$-bit output words.
 
-Because the data throughput of the input and output procesing stages depends on the value set on the \texttt{sha3\_mode} bits, the Keccak permutation stage needs to adapt to this varying throughput in order to interact with both I/O stages. If the input processing stage has a higher data throughput than the Keccak-$f$ permutation stage, then the number of clock cycles between consecutive message blocks will not be enough for the Keccak-$f$ permutation stage to perform all 24 rounds in the Keccak-$f$ permutation. If, on the other hand, the Keccak-$f$ permutation stage has a higher data throughput than the output processing stage, then the output data stream will not have enough clock cycles to transmit each $r$-bit block received from the Keccak-$f$ stage. In both cases, mismatched throughputs cause relevant data to be dropped.
+Because the data throughput of the input and output procesing stages depends on the value set on the \texttt{sha3\_mode} bits, the Keccak permutation stage needs to adapt to this varying throughput in order to interact with both I/O stages. If the input processing stage has a higher data throughput than the Keccak permutation stage, then the number of clock cycles between consecutive message blocks will not be enough for the Keccak  permutation stage to perform all 24 rounds in the Keccak-$f$ permutation. If, on the other hand, the Keccak permutation stage has a higher data throughput than the output processing stage, then the output data stream will not have enough clock cycles to transmit each $r$-bit block received from the Keccak stage. In both cases, mismatched throughputs cause relevant data to be dropped.
 
-To solve this problem, the design decision was to make the input processing stage slower than the Keccak-$f$ stage and to make the difference in throughputs between the Keccak-$f$ stage and the output processing stage as small as possible. Because the Keccak-$f$ producer remains slightly faster than the output stage consumer, their performance remains coupled by a strict throughput bottleneck, risking dropped output blocks. To break this dependency, we introduce a buffer between the two modules, implemented as a linked list of flip flops.
+To solve this problem, the design decision was to make the input processing stage slower than the Keccak stage and to make the difference in throughputs between the Keccak stage and the output processing stage as small as possible. Because the Keccak-$f$ producer remains slightly faster than the output stage consumer, their performance remains coupled by a data throughput constraint that needs to be solved to prevent relevant data from being dropped between the two stages. To break this dependency, we introduce a buffer between the two modules, implemented as a linked list of flip flops.
 
-We use the term \textit{decoupling buffer} to highlight its role in absorbing this rate mismatch. Note that it is important to make the difference in throughputs between the Keccak-$f$ stage and the output processing stage as small as possible to keep the buffer's size small. The bigger the throughput difference is, the bigger the buffer will need to be.
+We use the term \textit{decoupling buffer} to highlight its role in absorbing this rate mismatch. Note that it is important to make the difference in throughputs between the Keccak stage and the output processing stage as small as possible to keep the buffer's size small. The bigger the throughput difference is, the bigger the buffer will need to be.
 
 It is also important to note that no matter how big the buffer is, it will only be able to handle output sizes up to a certain threshold. Eventually, a finite decoupling buffer will always fail. However, because the specifications of post-quantum signatures define precise parameter sets with know output sizes for each of a SHA-3 function, we can dimension the LOCO-SHA3 decoupling buffer accordingly so it doesn't fail.
 
@@ -98,11 +100,111 @@ Because the last message block from the input stream can be arbitrarily small, w
     {\footnotesize \raggedright Source: the author\par}
 \end{sidewaysfigure}
 
+\subsection{Stream Interface Handshakes}
+
+We have discussed the impact of data throughput constraints between the internal stages of LOCO-SHA3. It is also important to point out that similar constraints appear between LOCO-SHA3 and the external system bus interfaces that manage the input and output data streams.
+
+For each SHA-3 function run on LOCO-SHA3, we want to signal to the transmitting system bus interface that valid input stream data should be received only in the appropriate absorbing phase states of the LOCO-SHA3 state machine. And we want to make sure that valid output stream data is transmitted only when the receiving system bus interface signals that it is ready.
+
+\begin{figure}[h!]
+\centering
+\caption{Data exchange happens only when valid and ready flags are both asserted}
+\resizebox{\textwidth}{!}{%
+\begin{tikztimingtable}[%
+    timing/dslope=0.1,
+    timing/.style={x=5ex,y=2ex},
+    x=5ex,
+    timing/rowdist=3ex,
+    timing/name/.style={font=\sffamily\scriptsize}
+]
+\busref{CLK} & 16{C} \\
+\busref{TX.VALID} & 2.8L 5.2H 2.8L 4.2H 0.8L\\
+\busref{TX.READY} & 0.8L 7.2H 4.8L 2.2H 0.8L\\
+\busref{TX.DATA} & 3D{$D_1$} 2D{$D_2$} 2D{$D_3$} 6D{$D_4$} 2D{$D_5$} 1U  \\
+\busref{TX.LAST} & 13D{0} 2D{1} 1U \\
+\extracode
+\begin{pgfonlayer}{background}
+\begin{scope}[semitransparent ,semithick]
+\vertlines[darkgray,dotted]{1,3,5,7,9,11,13,15}
+\end{scope}
+\end{pgfonlayer}
+\end{tikztimingtable}}
+\label{fig:loco_sha3_handshake}
+\par\vspace{0.1cm}
+{\footnotesize \raggedright Source: the author\par}
+\end{figure}
+
+In the LOCO-SoC system presented in the Chapter~\ref{cap:dev_LOCO_SoC}, the system bus data stream interface is compatible to the AXI-4 stream standard where these conditions are satisfied using a handshake mechanism \cite{arm_axi4_stream}.
+
+In this mechanism, the transmitter module maintains an internal flag to indicate when valid data is available for transmission and the receiver module outputs a flag to the transmitter indicating when it is ready for reception. As shown in Figure~\ref{fig:loco_sha3_handshake}, data exchange begins only when both flags are asserted.
+
+Following this logic, the LOCO-SHA3 \texttt{clock\_en} input represents a ready flag outputted by the module that receives the LOCO-SHA3 output stream. To stop LOCO-SHA3 from producing new output blocks, we use the ready flag as a clock enable signal. When deasserted, we freeze the internal state of LOCO-SHA3 by preventing any updates to its registers. Once the ready flag is asserted, LOCO-SHA3 continues exactly where it left off to produce the next output blocks.
+
+Similarly, the \texttt{ready\_to\_receive\_data} output in LOCO-SHA3 represents a ready flag provided to the module that transmits the LOCO-SHA3 input stream. If the application code tries to push input data into LOCO-SHA3 at a state where it is not supposed to receive any new data, then this data is held by a buffer at the external system bus interface and only provided to LOCO-SHA3 when it returns to a ready state.
+
+It is interesting to note that there is another implementation technique to selective disable updates to a group of registers called clock gating. For clock gating, the enable signal is applied to an external non-inverting buffer as shown in Figure~\ref{fig:enable_vs_gating}. Almost all FPGA architectures have a dedicated clock enable pin, so adding a clock enable to RTL code has no additional cost on resource utilization \cite{maxfield2004design}.
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Clock enable and clock gating implementation techniques}
+    \label{fig:enable_vs_gating}
+    \begin{subfigure}[b]{0.45\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/clock_enable.pdf}
+        \caption{Clock enable}
+        \label{fig:clock_enable}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.45\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{images/clock_gating.pdf}
+        \caption{Clock gating}
+        \label{fig:clock_gating}
+    \end{subfigure}
+    \par\vspace{0.1cm}
+    \parbox{\textwidth}{\footnotesize Source: the author}
+\end{figure}
+
+In ASIC implementations, clock gating is primarily used to keep the clock signal from toggling and consequently preventing power dissipation when the buffers are disabled. However, since the buffer's propagation delay impacts the distribution of clock signals, clock gating is not used for FPGA implementation where the clock tree is already fixed and routed.
+
 \subsection{Input and Output Processing Stages}
 
-The input and output processing stages in the architecture perform closely related functions. The input stage must transform a serialized input stream into parallel input message blocks of size $r$ and must bridge two components with different data throughputs: the system bus where the processor writes the input stream and the LOCO-SHA3 Keccak permutation stage. Similarly, the output stage must transform a 1600-bit parallel Keccak state block into a serialized output stream and bridges the LOCO-SHA3 Keccak permutation stage data throughput rate back into the system bus where the output is written back to the system processor.
+We choose to present the input and output processing stages because their modules share many similarities. First, we discuss the shift registers that are connected directly to the external system bus stream interfaces.
 
-These functionalities are implemented by two different types of shift registers: a Serial-Input-Parallel-Output (SIPO) register and a Parallel-Input-Serial-Output (PISO) register. Both are implemented as linked-lists of flip-flops where input is fed to the leftmost flip-flop and each pulse of a dedicated shift signal moves the input to the next flip-flop.
+In the input stage, a serialized input stream with words of 8 bits must be transformed into parallel input message blocks of size $r$. The size of this parallel message block is a function of the bitrate of the selected SHA-3 mode. Consequently, the wire is sized to fit the largest bitrate, that is 1344 bits for the SHAKE128 mode. This signal is then padded if necessary and provided to the small decoupling buffer in Figure~\ref{fig:loco_sha3_datapath} before being processed by the Keccak permutation stage.
+
+Similarly, in the output stage, a 1600-bit parallel Keccak state block must be transformed into a serialized output stream with words of 8 bits.
+
+It is important to mention that in the implementations presented in Chapter~\ref{cap:relatedWorks} there is no consensus about the inclusion or not of the padding module for the hardware implementations of the Keccak sponge function or SHA-3 functions. In this work, we decided to perform padding in the LOCO-SHA3 architecture and not in software.
+
+
+\begin{figure}[htbp]
+    \centering
+    \caption{SIPO shift register}
+    \includegraphics[width=\linewidth]{images/SIPO.pdf}
+    \label{fig:sipo_reg}
+    \par\vspace{0.01cm}
+    {\footnotesize \raggedright Source: the author\par}
+\end{figure}
+
+These functionalities are implemented by two different types of shift registers, namely the Serial-Input-Parallel-Output (SIPO) register and the Parallel-Input-Serial-Output (PISO) register shown in Figure~\ref{fig:sipo_reg} and Figure~\ref{fig:piso_reg}, respectively.
+
+Both the SIPO and PISO shift registers can be seen as linked-lists of flip-flops where to output of each flip-flop in the list is provided as input to its adjacent flip-flop. The difference between the two structures is on how the input and output formats are provided to the chain.
+
+To control when data is shifted to the right in this linked-list, a synchronous dedicated shift signal is used as a clock enable. If there is not a valid handshake between the transmitter and receiver modules of the shift register, no shift can be performed.
+
+In the SIPO shift register, the serial input stream is provided to the leftmost register in the chain. As subsequent words in the stream arrive, the list shifts to move the words previously in the chain to the right. Once the desired depth in the list is achieved, in function of the selected SHA-3 mode, then the parallel output block formed by concatenating the outputs of each register in the chain can be transmitted.
+
+In the PISO shift register, the parallel input, in this case a 1600-bit Keccak state from the decoupling buffer in Figure~\ref{fig:loco_sha3_datapath}, is split into 8-bit words and provided concurrently to each register in the chain. As these 8-bit words are consumed from the list, the shift signal moves the words previously in the chain to the right. Once all words have been popped out of the list, then a new parallel input can be read from the decoupling buffer.
+
+\begin{figure}[htbp]
+    \centering
+    \caption{PISO shift register}
+    \includegraphics[width=\linewidth]{images/PISO.pdf}
+    \label{fig:piso_reg}
+    \par\vspace{0.01cm}
+    {\footnotesize \raggedright Source: the author\par}
+\end{figure}
 
 \subsection{Decoupling Buffers}
 
