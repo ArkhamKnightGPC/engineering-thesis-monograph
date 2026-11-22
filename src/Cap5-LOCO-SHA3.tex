@@ -36,6 +36,16 @@ It is important to highlight that LOCO-SHA3 was designed for a single sponge fun
 
 Additionally, in LOCO-SHA3, the Keccak state is stored in an internal 1600-bit register that is not exposed to the programmer in the driver interface, so hardware-accelerated implementations using LOCO-SHA3 have no representation of the Keccak state in the software level.
 
+\section{About the 8-bit Data Stream Width in LOCO-SHA3}
+
+In this project, a 32-bit stream interface width for LOCO-SHA3 was initially considered for integration on 32-bit RISC-V systems. To maximize data throughput on a 32-bit system bus, the 32-bit stream interface is the way to go. The latency to transmit 32 bits is four times smaller on a 32-bit wide stream than on an 8-bit wide stream, and the system bus delays are a very important factor on the coprocessor's overall performance.
+
+The problem that motivated the switch to 8-bits was how to apply padding on the 32-bit version. The applications targeted for acceleration used the \texttt{uint8\_t} data type for the input message and message byte lengths in general were not multiples of 4. So to use a SHA-3 coprocessor with a 32-bit I/O interface, casting from \texttt{uint8\_t} to \texttt{uint32\_t} was necessary at both the absorbing and squeezing phases of the sponge function and padding had to be handled entirely in software. Another problem is handling incremental squeezes were output byte lengths are, in general, also not multiples of 4.
+
+Because the initial design goal was to offload as much as possible to hardware and keep the driver code as lean as possible, we opted to move to 8-bit interfaces at both the input and the output. That being said, the decoupled three stage structure of LOCO-SHA3 presented in this chapter and the intensive use of VHDL generics for word size dependant parameters means that to support a different I/O data stream width only three simple modifications would be needed.
+
+First, to modify the values assigned to VHDL generics at component instantiations. Second, adjust sub-pipelining to balance the throughputs of each stage. And third, adjust the size of the decoupling buffers. Once worked out on paper, these adjustments are quick to make on the RTL code. However, depending on the application targeted for acceleration, intensive modifications could be necessary on software. The driver would need to make sure that input message byte lengths are always multiples of 4 with correct padding, incremental squeezes would have to be buffered to prevent data from being dropped. Consequently, for compatibility with the targeted software implementations where input and output vectors are 8-bit \texttt{uint8\_t} elements, the 8-bit word size was preferred.
+
 \section{Hardware implementation}
 
 \begin{figure}[h!]
@@ -106,7 +116,9 @@ We have discussed the impact of data throughput constraints between the internal
 
 For each SHA-3 function run on LOCO-SHA3, we want to signal to the transmitting system bus interface that valid input stream data should be received only in the appropriate absorbing phase states of the LOCO-SHA3 state machine. And we want to make sure that valid output stream data is transmitted only when the receiving system bus interface signals that it is ready.
 
-\begin{figure}[h!]
+In the LOCO-SoC system presented in the Chapter~\ref{cap:dev_LOCO_SoC}, the system bus data stream interface implements the AMBA AXI4-stream protocol where these conditions are satisfied using a handshake mechanism \cite{arm_axi4_stream}.
+
+\begin{figure}[htbp]
 \centering
 \caption{Data exchange happens only when valid and ready flags are both asserted}
 \resizebox{\textwidth}{!}{%
@@ -134,13 +146,13 @@ For each SHA-3 function run on LOCO-SHA3, we want to signal to the transmitting 
 {\footnotesize \raggedright Source: the author\par}
 \end{figure}
 
-In the LOCO-SoC system presented in the Chapter~\ref{cap:dev_LOCO_SoC}, the system bus data stream interface is compatible to the AXI-4 stream standard where these conditions are satisfied using a handshake mechanism \cite{arm_axi4_stream}.
-
 In this mechanism, the transmitter module maintains an internal flag to indicate when valid data is available for transmission and the receiver module outputs a flag to the transmitter indicating when it is ready for reception. As shown in Figure~\ref{fig:loco_sha3_handshake}, data exchange begins only when both flags are asserted.
 
 Following this logic, the LOCO-SHA3 \texttt{clock\_en} input represents a ready flag outputted by the module that receives the LOCO-SHA3 output stream. To stop LOCO-SHA3 from producing new output blocks, we use the ready flag as a clock enable signal. When deasserted, we freeze the internal state of LOCO-SHA3 by preventing any updates to its registers. Once the ready flag is asserted, LOCO-SHA3 continues exactly where it left off to produce the next output blocks.
 
 Similarly, the \texttt{ready\_to\_receive\_data} output in LOCO-SHA3 represents a ready flag provided to the module that transmits the LOCO-SHA3 input stream. If the application code tries to push input data into LOCO-SHA3 at a state where it is not supposed to receive any new data, then this data is held by a buffer at the external system bus interface and only provided to LOCO-SHA3 when it returns to a ready state.
+
+The AXI4-stream protocol also defines an optional flag \texttt{TLAST} that signals the last word in the trasmitter's data stream. In LOCO-SHA3, this flag is mapped to the \texttt{din\_valid} input port and is used to mark the end of the input message stream so that padding can be performed and the absorbing phase of the Keccak sponge function can be terminated. For the LOCO-SHA3 output stream, this flag is not implemented.
 
 It is interesting to note that there is another implementation technique to selective disable updates to a group of registers called clock gating. For clock gating, the enable signal is applied to an external non-inverting buffer as shown in Figure~\ref{fig:enable_vs_gating}. Almost all FPGA architectures have a dedicated clock enable pin, so adding a clock enable to RTL code has no additional cost on resource utilization \cite{maxfield2004design}.
 
@@ -175,9 +187,6 @@ In the input stage, a serialized input stream with words of 8 bits must be trans
 
 Similarly, in the output stage, a 1600-bit parallel Keccak state block must be transformed into a serialized output stream with words of 8 bits.
 
-It is important to mention that in the implementations presented in Chapter~\ref{cap:relatedWorks} there is no consensus about the inclusion or not of the padding module for the hardware implementations of the Keccak sponge function or SHA-3 functions. In this work, we decided to perform padding in the LOCO-SHA3 architecture and not in software.
-
-
 \begin{figure}[htbp]
     \centering
     \caption{SIPO shift register}
@@ -195,8 +204,6 @@ To control when data is shifted to the right in this linked-list, a synchronous 
 
 In the SIPO shift register, the serial input stream is provided to the leftmost register in the chain. As subsequent words in the stream arrive, the list shifts to move the words previously in the chain to the right. Once the desired depth in the list is achieved, in function of the selected SHA-3 mode, then the parallel output block formed by concatenating the outputs of each register in the chain can be transmitted.
 
-In the PISO shift register, the parallel input, in this case a 1600-bit Keccak state from the decoupling buffer in Figure~\ref{fig:loco_sha3_datapath}, is split into 8-bit words and provided concurrently to each register in the chain. As these 8-bit words are consumed from the list, the shift signal moves the words previously in the chain to the right. Once all words have been popped out of the list, then a new parallel input can be read from the decoupling buffer.
-
 \begin{figure}[htbp]
     \centering
     \caption{PISO shift register}
@@ -205,6 +212,19 @@ In the PISO shift register, the parallel input, in this case a 1600-bit Keccak s
     \par\vspace{0.01cm}
     {\footnotesize \raggedright Source: the author\par}
 \end{figure}
+
+In the PISO shift register, the parallel input, in this case a 1600-bit Keccak state from the decoupling buffer in Figure~\ref{fig:loco_sha3_datapath}, is split into 8-bit words and provided concurrently to each register in the chain. As these 8-bit words are consumed from the list, the shift signal moves the words previously in the chain to the right. Once all words have been popped out of the list, then a new parallel input can be read from the decoupling buffer.
+
+\subsection{Padding Module}
+
+To complete the discussion about the input processing stage, we present the padding module at the output of the SIPO register. The padding module has an effect only on the last message block, all previous block have length exactly equal to the bitrate $r$ and need no padding. It is important to mention that in the implementations presented in Chapter~\ref{cap:relatedWorks} there is no consensus about the inclusion or not of the padding module for the hardware implementations of the Keccak sponge function or SHA-3 functions.
+
+After adopting the 8-bit data stream width, as discussed earlier in this chapter, the design choice made for this work is to perform padding only partially in hardware. And this choice was a direct consequence of how domain separation constants are applied in software. As presented in Table~\ref{tab:sha3_par}, the domain separation constants for SHA-3 hash functions and XOFs are $\texttt{10}$ and $\texttt{1111}$, respectively. Because the input stream words are 8-bits wide, this means that the last word in the input stream must contain not only the domain separation bits but also start padding.
+
+For SHA-3 hash functions, this means transmitting as a final word $\texttt{00000110} = \texttt{0x06}$ and for SHA-3 XOFs, the final word is $\texttt{00011111} = \texttt{0x1F}$. So after processing the input message, LOCO-SHA3 must only complete the padding adding zeros and a final one bit to get a message block of length $r$.
+
+The functionality of the padding module can be implemented using simple logic gates. Let the binary strings $\mathrm{message}[0, r_{\mathrm{SHAKE128}}-1]$ and $\mathrm{padded\_message}[0, r_{\mathrm{SHAKE128}}-1]$ represent the message block input signal and the output signal of the padding module, respectively, where $r_{\mathrm{SHAKE128}}$ is the maximal bitrate used to set a sufficiently big wire width for all SHA-3 functions. We also consider that the last block's length $\mathrm{message\_length} < r \leq r_{\mathrm{SHAKE128}}$ is provided as input.
+
 
 \subsection{Decoupling Buffers}
 
