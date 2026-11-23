@@ -284,9 +284,9 @@ A classical example of a digital signature scheme obtained by applying the Fiat-
     {\footnotesize \raggedright Source: the author\par}
 \end{figure}
 
-The construction of the Schnorr Identification Protocol uses the following parameters: two prime numbers $p$ and $q$ such that $q \mid p-1$, an integer $\alpha \in \mathbb{Z}_p^\ast$ with order $q$, a security parameter $\lambda \in \mathbb{N}$, the secret key $sk \in \mathbb{Z}_q^\ast$ and the public key $pk \in \mathbb{Z}_p^\ast$ satisfying $pk \equiv \alpha^{-sk} \pmod{p}$.
+We quickly recall the definitions for order and primitive roots modulo $p$. We say that $\alpha \in \mathbb{Z}_p^\ast$ has order $q$ if $q$ is the smallest natural exponent such that $\alpha^q \equiv 1 \pmod{p}$ and we say that $\alpha$ is a primitive root modulo $p$ if its order $q = \phi(p) = p-1$. In order words, primitive roots have maximal order modulo $p$ since Fermat's little theorem guarantees $a^{p-1} \equiv 1 \pmod{p}$ for all $a \in \mathbb{Z}_p^\ast$.
 
-We recall that $\alpha \in \mathbb{Z}_p^\ast$ has order $q$ if $q$ is the smallest natural exponent such that $\alpha^q \equiv 1 \pmod{p}$.
+The construction of the Schnorr Identification Protocol uses the following parameters: two prime numbers $p$ and $q$ such that $q \mid p-1$, an integer $\alpha \in \mathbb{Z}_p^\ast$ with order $q$, a security parameter $\lambda \in \mathbb{N}$, the secret key $sk \in \mathbb{Z}_q^\ast$ and the public key $pk \in \mathbb{Z}_p^\ast$ satisfying $pk \equiv \alpha^{-sk} \pmod{p}$.
 
 The security of the proof relies on the one-way property of the function $w \mapsto w^u \pmod{p}$ where $u \in \mathbb{Z}_q^\ast$, in other words, we rely on the fact that discrete logarithms modulo $p$ are difficult to compute.
 
