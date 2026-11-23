@@ -104,7 +104,7 @@ Because the last message block from the input stream can be arbitrarily small, w
 \begin{sidewaysfigure}[p]
     \centering
     \caption{Three-stage structure of the LOCO-SHA3 datapath}
-    \includegraphics[width=\textheight, height=0.88\textwidth, keepaspectratio]{images/LOCO_SHA3_datapath_bw.pdf}
+    \includegraphics[width=\textheight, height=0.95\textwidth, keepaspectratio]{images/LOCO_SHA3_datapath.pdf}
     \label{fig:loco_sha3_datapath}
     \par\vspace{0.1cm}
     {\footnotesize \raggedright Source: the author\par}
@@ -223,12 +223,93 @@ After adopting the 8-bit data stream width, as discussed earlier in this chapter
 
 For SHA-3 hash functions, this means transmitting as a final word $\texttt{00000110} = \texttt{0x06}$ and for SHA-3 XOFs, the final word is $\texttt{00011111} = \texttt{0x1F}$. So after processing the input message, LOCO-SHA3 must only complete the padding adding zeros and a final one bit to get a message block of length $r$.
 
-The functionality of the padding module can be implemented using simple logic gates. Let the binary strings $\mathrm{message}[0, r_{\mathrm{SHAKE128}}-1]$ and $\mathrm{padded\_message}[0, r_{\mathrm{SHAKE128}}-1]$ represent the message block input signal and the output signal of the padding module, respectively, where $r_{\mathrm{SHAKE128}}$ is the maximal bitrate used to set a sufficiently big wire width for all SHA-3 functions. We also consider that the last block's length $\mathrm{message\_length} < r \leq r_{\mathrm{SHAKE128}}$ is provided as input.
+The functionality of the padding module can be implemented using simple logic gates. Let the binary strings $\mathrm{message}[0, r_{\mathrm{SHAKE128}}-1]$ and $\mathrm{padded\_message}[0, r_{\mathrm{SHAKE128}}-1]$ represent the message block input signal and the output signal of the padding module, respectively, where $r_{\mathrm{SHAKE128}}$ is the maximal bitrate used to set a sufficiently big wire width for all SHA-3 functions. We also consider that the last block's length $\mathrm{message\_length} \leq  r \leq r_{\mathrm{SHAKE128}}$ is provided as input.
 
+For SHA-3 functions with $r < r_{\mathrm{SHAKE128}}$, the value of $\mathrm{padded\_message}[r, r_{\mathrm{SHAKE128}}-1]$ will be overwritten at the start of the Keccak permutation stage so we do not worry about their exact value here.
+
+\begin{figure}[htbp]
+    \centering
+    \caption{The LOCO-SHA3 padding module}
+    \includegraphics[width=\linewidth]{images/PADDING.pdf}
+    \label{fig:padding_mux}
+    \par\vspace{0.01cm}
+    {\footnotesize \raggedright Source: the author\par}
+\end{figure}
+
+To determine the values of $\mathrm{padded\_message}(i)$ for each $i \in [0, r-1]$, we need to distinguish between three different cases:
+
+\begin{enumerate}[label = (\roman*)]
+    \item if $i < \mathrm{message\_length}$, then bit $i$ is inside the message block and $\mathrm{padded\_message}(i) = \mathrm{message}(i)$;
+    \item if $\mathrm{message\_length} \leq i < r$, then bit $i$ is not in the message block and also not the last padding bit, in this case $\mathrm{padded\_message}(i) = 0$;
+    \item and finally if $\mathrm{message\_length} \leq i = r$, then $\mathrm{padded\_message}(i) = 1$.
+\end{enumerate}
+
+The implementation for this logic is shown in Figure~\ref{fig:padding_mux}. For the LOCO-SHAKE variant, where \texttt{sha3\_mode} is a single bit, the 6-to-1 multiplexer shown can be simplified to a smaller 2-to-1 multiplexer. There is a good argument not to perform padding in hardware because the padding circuit is only used once per message stream and the circuit's size is not negligible. In Figure~\ref{fig:padding_mux}, we have two 11-bit comparators per index $i$. Of course, there is a performance gain when compared to transmitting padding bits over the system bus, but for large input message streams this gains gets more and more dilluted.
 
 \subsection{Decoupling Buffers}
 
-\textcolor{red}{explicar bem a propagação das bolhas dentro do buffer}
+The decoupling buffer is a linked list of flip-flops similar to the PISO and SIPO shift registers discussed earlier. We have a producer module to the left of the buffer that can load serial data to the leftmost register in the chain, and a consumer module to the right of the buffer that can read serial data from the rightmost register in the chain. In this section, we shall assume that the producer module on the right is the Keccak permutation stage in LOCO-SHA3 and the consumer module to the right is the output stage in LOCO-SHA3, implemented by the PISO shift register.
+
+\begin{figure}[htbp]
+    \centering
+    \caption{The LOCO-SHA3 decoupling buffer module}
+    \includegraphics[width=\linewidth]{images/decoupling_buffer.pdf}
+    \label{fig:decoupling_buffer}
+    \par\vspace{0.01cm}
+    {\footnotesize \raggedright Source: the author\par}
+\end{figure}
+
+As shown in Figure~\ref{fig:decoupling_buffer}, we represent each flip-flop in the list by two values: $\mathrm{valid\_d}$ and $\mathrm{valid\_q}$ that indicate if the data currently in the input and outputs ports of the flip-flop, respectively, are relevant producer data or just irrelevant zeros sitting in the buffer. Note that the $mathrm{valid\_d}$ value at a flip-flop is equal to the $mathrm{valid\_q}$ value of the preceding flip-flop in the list, except fo the first flip-flop in the buffer where its internal state is updated by the producer module. We define \textbf{bubbles} as adjacent blocks of asserted $\mathrm{valid\_d}$ and $\mathrm{valid\_q}$ values. In Figure~\ref{fig:decoupling_buffer}, the bubbles are colored in gray.
+
+There are two events that can cause data to move in the decoupling buffer. First, the consumer module can request new data which forces the rightmost register in the chain to be updated until it receives new valid data. Because this event will necessarily create new space in the buffer, since the content of the rightmost register is dropped this means we can enable all flip-flops in the chain. There is no possibility, in this case, of overwritting older valid data in some flip-flop with newer data. Note that the shifts caused by this event are responsible for introducing irrelevant zeros in the buffer, which is why in the initial state shown in Figure~\ref{fig:decoupling_buffer} we can identify several bubbles in the buffer with small blocks of zeros in between them.
+
+In the second event, the producer module can request to load new data. This event is a lot trickier, because there is a risk of overwritting old data in the buffer which would cause the LOCO-SHA3 output to be incorrect. There are three strategies to help mitigate this problem:
+
+\begin{enumerate}[label=(\alph*)]
+    \item the buffer can reject the request if the data already loaded by the producer is enough to reach the desired output length requested by the SHA-3 function;
+    \item the buffer can selectively enable the flip-flops in the linked-list so that bubbles are propagated in a way that reduces the number of irrelevant zeros currently in the buffer without overwritting any valid data;
+    \item and we increase the number of flip-flops in the buffer, configurable via a VHDL generic. For any buffer size, there is a sufficiently large output length such that eventually there will be no irrelevant zeros in the buffer and a producer load will cause valid data to be lost. However, for a given target application, we can define a number of flip-flops that is sufficient such that data loss never happens.
+\end{enumerate}
+
+Let $N$ denote the number of flip-flops in the decoupling buffer. We define flip-flop enable signals $\mathrm{FF\_en}[0..N-1]$ that determine the shifts in the list's $\mathrm{valid\_d}[0..N-1]$ and $\mathrm{valid\_q}[0..N-1]$ values for each $i \in [0..N-1]$ with the expression
+\begin{align*}
+\mathrm{FF\_en}(i) = &(\mathrm{wants\_to\_load} \texttt{ AND } \mathrm{should\_load} \texttt{ AND } \mathrm{should\_be\_shifted}(i))\\ &\texttt{ OR } \mathrm{consumer\_wants\_new\_data}
+\end{align*}
+where the $\mathrm{wants\_to\_load}$ and $\mathrm{consumer\_wants\_new\_data}$ flags are inputs from the producer and consumer modules, respectively. The $\mathrm{should\_load}$ flag is provided by an internal counter that checks if the loads from the Keccak permutation stage are already enough to reach the desired output length or not. And the $\mathrm{should\_be\_shifted}(i)$ values implement the selectively bubble propagation strategy to reduce the number of irrelevant zeros in the buffer.
+
+The list $\mathrm{should\_be\_shifted}[0..N-1]$ is defined recursively. We also define an auxiliary recursion $\mathrm{is\_in\_bubble}[0..N-1]$. First, we investigate how to decide if flip-flop $i$ is in a bubble or not. Note that a bubble starts with an asserted $\mathrm{valid\_q}$ in its leftmost flip flop and ends at an asserted $\mathrm{valid\_d}$ in its rightmost flip-flop with both values asserted for the flip-flops in between.
+
+Consequently, the beggining and ending of a bubble are indicated by a deasserted $\mathrm{valid\_d}$ and a deasserted $\mathrm{valid\_q}$ in its in its leftmost and rightmost flip-flops, respectively. We have
+
+\begin{align*}
+\begin{cases}
+    \mathrm{is\_in\_bubble}(N-1) = \mathrm{valid\_d}(N-1) \texttt{ AND } (\texttt{NOT } \mathrm{valid\_q}(N-1)) \\
+    \mathrm{is\_in\_bubble}(i) = (\mathrm{is\_in\_bubble}(i+1) \texttt{ AND } \mathrm{valid\_d}(i)) \\ \quad \texttt{ OR } (\texttt{NOT } \mathrm{is\_in\_bubble}(i+1) \texttt{ AND NOT } \mathrm{valid\_d}(i) \texttt{ AND } \texttt{valid\_q}(i)) \text{ for $i \in [0..N-2]$}
+\end{cases}
+\end{align*}
+
+where the base case, set in the rightmost $N-1$ register, checks if it is the end a potential bubble. Note that $\mathrm{valid\_d}(N-1) = 1$ implies that $\mathrm{valid\_q}(N-2) = 1$, which is the zig-zag pattern we observe in Figure~\ref{fig:decoupling_buffer}. Also note that if $\mathrm{valid\_q}(N-1) = 1$ we do not want to enable updates at this flop flop to prevent data from being dropped before the consumer data has been able to read it.
+
+For the recursion, note that if flip-flop $i+1$ is in a bubble, then $\mathrm{valid\_d(i+1)} = 1 \implies \mathrm{valid\_q}(i) = 1$. So to extend the current bubble to the left, it is sufficient to check if $\mathrm{valid\_d}(i) = 1$. Now, if flip-flop $i+1$ is not in a bubble, then the only way for flip-flop $i$ to be in a bubble is by starting a new bubble as its rightmost flip-flop. In this case, we check the same condition as in the base case.
+
+Now to define the $\mathrm{should\_be\_shifted}[0..N-1]$ values for bubble propagation, we have
+
+\begin{align*}
+\begin{cases}
+    \mathrm{should\_be\_shifted}(N-1) = \mathrm{is\_in\_bubble}(N-1) \\
+    \mathrm{should\_be\_shifted}(i) = \mathrm{is\_in\_bubble}(i+1) \\ \qquad \texttt{ OR } (\mathrm{valid\_d}(i) \texttt{ AND NOT } \mathrm{valid\_q}(i)) \text{ for $i \in [0..N-2]$}
+\end{cases}
+\end{align*}
+
+where $\mathrm{is\_in\_bubble}(i+1)$ indicates that the valid output at register $i$ will overwrite the contents of register $i+1$, so to prevent duplicates in the buffer we must update it as well regardless of it's $\mathrm{valid\_d}$ value. Now, if flip-flop $i+1$ is not in a bubble, then we can overwrite flip-flop $i$ safely as long as $\mathrm{valid\_q(i)} = 0$. In this case, we check for $\mathrm{valid\_d}(i)=1$ only to prevent unnecessary updates.
+
+To see how effective this bubble propagation strategy is, we look back to Figure~\ref{fig:decoupling_buffer}. After the consumer stage requests new data, we have a total of 5 irrelevant zeros in the decoupling buffer. After the first producer load, note that this number is reduced to 4 irrelevant zeros and after the second producer load it is reduced to 3.
+
+It is important to note that all the values for $\mathrm{is\_in\_bubble}$ and $\mathrm{should\_be\_shifted}$ must be updated every clock cycle. It is not possible to use values at $i+1$ to update values at $i$ because both must be computed concurrently using only the $\mathrm{valid\_d}$ and $\mathrm{valid\_q}$ from the previous clock cycle.
+
+This exact situation also happens in the classical carry look-ahead adder circuit. Because the recursion expressions need to be unrolled, as the value of $N$ grows, the circuit size can scale significantly. Unlike the adder circuit, we cannot opt for a smaller multi-cycle approach here. For this reason, it is important that the throughput difference between the Keccak permutation stage and the output stage is small. The smaller this difference is, the slower we need to scale the buffer size $N$ as the output length grows.
+
+Note that this only applies to the SHA-3 extendable-output functions SHAKE128 and SHAKE256. For the SHA-3 hash functions, the output sizes are small and fit inside the outer part of a single Keccak state. So the producer loads a single block into the decoupling buffer and we never have to worry about overflow. However, because the output sizes for SHAKE128 and SHAKE256 are arbitrary the best we can do is make sure the buffer is dimensioned to run the applications we target for acceleration.
 
 \subsection{Keccak Permutation Stage}
 

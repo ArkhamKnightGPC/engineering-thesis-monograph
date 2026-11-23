@@ -1,5 +1,7 @@
-*.pdf
 *.loq
+
+backup/
+py_scripts/
 
 ## Core latex/pdflatex auxiliary files:
 *.aux
