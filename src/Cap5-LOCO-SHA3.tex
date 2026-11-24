@@ -91,11 +91,13 @@ Internally, the LOCO-SHA3 datapath is split into three stages: an input processi
 
 It is important to note that the input and output processing stage operate on batches of $r$ bits, where $r$ is the bitrate parameter that defines each SHA-3 function. The input stage will accumulate $8$-bit input words until a message block of size $r$ formed after $r \div 8$ clock cycles to be dispatched to the Keccak permutation stage. Similarly, the output stage will receive $r$-bits on the outer part of the Keccak state and serialize them over $r \div 8$ clock cycles into $8$-bit output words.
 
-Because the data throughput of the input and output procesing stages depends on the value set on the \texttt{sha3\_mode} bits, the Keccak permutation stage needs to adapt to this varying throughput in order to interact with both I/O stages. If the input processing stage has a higher data throughput than the Keccak permutation stage, then the number of clock cycles between consecutive message blocks will not be enough for the Keccak  permutation stage to perform all 24 rounds in the Keccak-$f$ permutation. If, on the other hand, the Keccak permutation stage has a higher data throughput than the output processing stage, then the output data stream will not have enough clock cycles to transmit each $r$-bit block received from the Keccak stage. In both cases, mismatched throughputs cause relevant data to be dropped.
+Because the data throughput of the input and output procesing stages depends on the value set on the \texttt{sha3\_mode} bits, the Keccak permutation stage needs to adapt to this varying throughput in order to interact with both I/O stages. If the input processing stage has a higher data throughput than the Keccak permutation stage, then the number of clock cycles between consecutive message blocks will not be enough for the Keccak permutation stage to perform all 24 rounds in the Keccak-$f$ permutation. If, on the other hand, the Keccak permutation stage has a higher data throughput than the output processing stage, then the output data stream will not have enough clock cycles to transmit each $r$-bit block received from the Keccak stage. In both cases, mismatched throughputs cause relevant data to be dropped.
 
-To solve this problem, the design decision was to make the input processing stage slower than the Keccak stage and to make the difference in throughputs between the Keccak stage and the output processing stage as small as possible. Because the Keccak-$f$ producer remains slightly faster than the output stage consumer, their performance remains coupled by a data throughput constraint that needs to be solved to prevent relevant data from being dropped between the two stages. To break this dependency, we introduce a buffer between the two modules, implemented as a linked list of flip flops.
+The input and output processing stages have the same latency of $r \div 8$ clock cycles per block, so unless we can match it exactly on the Keccak permutation stage, it is inevitable to have throughput issues either at the output of the input processing stage or at the input of the output processing stage. Because the four SHA-3 hash functions do not perform Keccak-$f$ permutations at the squeezing stage, the design decision was to make the input processing stage slower than the Keccak stage so there are virtually no data throughput issues at the output of the input processing stage. And, consequently, solve the throughput mismatch problem at the input of the output processing stage for the SHAKE128 and SHAKE256 functions.
 
-We use the term \textit{decoupling buffer} to highlight its role in absorbing this rate mismatch. Note that it is important to make the difference in throughputs between the Keccak stage and the output processing stage as small as possible to keep the buffer's size small. The bigger the throughput difference is, the bigger the buffer will need to be.
+The Keccak-$f$ producer remains slightly faster than the output stage consumer, their performance remains coupled by a data throughput constraint that needs to be solved to prevent relevant data from being dropped between the two stages. To break this dependency, we introduce a buffer between the two modules, implemented as a linked list of flip flops.
+
+We use the term \textit{decoupling buffer} to highlight its role in absorbing this rate mismatch. To minimize the scale of the problem, it is important to make the difference in throughputs between the Keccak stage and the output processing stage as small as possible. The smaller we can make this difference, the smaller the buffer's size will be.
 
 It is also important to note that no matter how big the buffer is, it will only be able to handle output sizes up to a certain threshold. Eventually, a finite decoupling buffer will always fail. However, because the specifications of post-quantum signatures define precise parameter sets with know output sizes for each of a SHA-3 function, we can dimension the LOCO-SHA3 decoupling buffer accordingly so it doesn't fail.
 
@@ -259,7 +261,7 @@ The decoupling buffer is a linked list of flip-flops similar to the PISO and SIP
     {\footnotesize \raggedright Source: the author\par}
 \end{figure}
 
-As shown in Figure~\ref{fig:decoupling_buffer}, we represent each flip-flop in the list by two values: $\mathrm{valid\_d}$ and $\mathrm{valid\_q}$ that indicate if the data currently in the input and outputs ports of the flip-flop, respectively, are relevant producer data or just irrelevant zeros sitting in the buffer. Note that the $mathrm{valid\_d}$ value at a flip-flop is equal to the $mathrm{valid\_q}$ value of the preceding flip-flop in the list, except fo the first flip-flop in the buffer where its internal state is updated by the producer module. We define \textbf{bubbles} as adjacent blocks of asserted $\mathrm{valid\_d}$ and $\mathrm{valid\_q}$ values. In Figure~\ref{fig:decoupling_buffer}, the bubbles are colored in gray.
+As shown in Figure~\ref{fig:decoupling_buffer}, we represent each flip-flop in the list by two values: $\mathrm{valid\_d}$ and $\mathrm{valid\_q}$ that indicate if the data currently in the input and outputs ports of the flip-flop, respectively, are relevant producer data or just irrelevant zeros sitting in the buffer. Note that the $\mathrm{valid\_d}$ value at a flip-flop is equal to the $\mathrm{valid\_q}$ value of the preceding flip-flop in the list, except fo the first flip-flop in the buffer where its internal state is updated by the producer module. We define \textbf{bubbles} as adjacent blocks of asserted $\mathrm{valid\_d}$ and $\mathrm{valid\_q}$ values. In Figure~\ref{fig:decoupling_buffer}, the bubbles are colored in gray.
 
 There are two events that can cause data to move in the decoupling buffer. First, the consumer module can request new data which forces the rightmost register in the chain to be updated until it receives new valid data. Because this event will necessarily create new space in the buffer, since the content of the rightmost register is dropped this means we can enable all flip-flops in the chain. There is no possibility, in this case, of overwritting older valid data in some flip-flop with newer data. Note that the shifts caused by this event are responsible for introducing irrelevant zeros in the buffer, which is why in the initial state shown in Figure~\ref{fig:decoupling_buffer} we can identify several bubbles in the buffer with small blocks of zeros in between them.
 
@@ -311,9 +313,101 @@ This exact situation also happens in the classical carry look-ahead adder circui
 
 Note that this only applies to the SHA-3 extendable-output functions SHAKE128 and SHAKE256. For the SHA-3 hash functions, the output sizes are small and fit inside the outer part of a single Keccak state. So the producer loads a single block into the decoupling buffer and we never have to worry about overflow. However, because the output sizes for SHAKE128 and SHAKE256 are arbitrary the best we can do is make sure the buffer is dimensioned to run the applications we target for acceleration.
 
+\begin{sidewaysfigure}[p]
+    \centering
+    \caption{The LOCO-SHA3 Keccak permutation stage}
+    \includegraphics[width=\textheight, height=0.95\textwidth, keepaspectratio]{images/Keccak_permutation_stage.pdf}
+    \label{fig:keccak_permutation_stage}
+    \par\vspace{0.01cm}
+    {\footnotesize \raggedright Source: the author\par}
+\end{sidewaysfigure}
+
 \subsection{Keccak Permutation Stage}
 
-\textcolor{red}{importante explicar VSX, geração das constantes de round e número adaptável de estágio no sub-pipeline}
+Now, we discuss the design of the LOCO-SHA3 Keccak permutation stage that implements the Keccak-$[r,c]$ sponge function datapath shown in Figure~\ref{fig:sponge}. Let's summarize the operations LOCO-SHA3 needs to perform for each phase of the sponge function:
+
+\begin{enumerate}[label=(\alph*)]
+    \item In the \textbf{absorbing phase}, each $r$-bit message block produced by the input processing stage is read from a small decoupling buffer with 2 flip-flops. Then, it is XORed with the $r$ least significant bits in the Keccak state bit-string $S$ that is used as input to a 24-round Keccak-$f$ permutation. Before each round, the Keccak state's array of bits representation $A = f(S)$ is computed. Then, 24 rounds of the five Keccak step-mappings $\theta$, $\rho$, $\pi$, $\chi$ and $\iota$ are applied. Finally, the Keccak state is converted back into its bit string representation $S^\prime = f^{-1}(A^\prime)$ and updated into the Keccak state's register.
+    \item In the \textbf{squeezing phase}, the $r$ least significant bits in the Keccak state are loaded into a big decoupling buffer that is consumed by the output processing stage. For SHA-3 extendable-output functions SHAKE128 and SHAKE256, if the desired output length is not reached, then the same Keccak-$f$ procedure from the absorbing phase is performed. We compute $A = f(S)$, apply 24 rounds of the five Keccak step-mappings, convert the state back to a bit-string $A^\prime = f^{-1}(S^\prime)$ and update the Keccak state's register. This procedure is repeated, loading $r$ bits into the decoupling buffer each time until the desired output length is reached.
+\end{enumerate}
+
+In the final version of the RISC-V system used for experimentation in Chapter~\ref{cap:resultados}, the second decoupling buffer has 40 flip-flops. During functional verification, we tested SHAKE128 and SHAKE256 output lengths up to 32KiB and LOCO-SHA3 output matched the golden model output in every test. This is sufficient to implement hardware-accelerated versions of CROSS and SLH-DSA.
+
+Note that the Keccak-$f$ procedure that appears in both the absorbing and squeezing phases can be performed by the same hardware module. The two phases are completely disjoint, so there is no risk of race conditions. To reduce the area footprint of the circuit even more, we can implement a single round of the five Keccak step-mappings and use a counter to control the number of rounds performed and generate the appropriate round number value for the $\iota$ step-mapping.
+
+In the Keccak permutation stage diagram in Figure~\ref{fig:keccak_permutation_stage}, all of these reusable operations are encapsulated by the Round function module. To present the Keccak permutation stage's circuit we look at the Keccak state register's feedback loop and proceed in the order in which each hardware module transforms the current state $S$.
+
+In the output of the padding module, the message block signal is carried over a single wire with a constant width. The wire's width is same regardless of the SHA-3 function selected in the \texttt{sha3\_mode} input. For this reason, it is dimensioned to fit the highest bitrate $r_{\mathrm{SHAKE128}} = 1344$.
+
+To consume each message block, the Keccak permutation stage needs to select, for each \texttt{sha3\_mode} the correct number of least significant bits to XOR with the current Keccak state value. This functionality is implemented in the Version Selection and XORing(VSX) module which is a common component in hardware implementations that cover more than one SHA-3 function. Athanasiou et al. \cite{sha3_ref8} present a VSX module with five custom hash modes and Dolmeta et al. \cite{dolmeta2022paper} present a VSX module with four different modes covering the SHA-3 functions used in the Crystals-Kyber $3^{\text{rd}}$ round submission.
+
+\begin{sidewaysfigure}[p]
+    \centering
+    \caption{The LOCO-SHA3 VSX module}
+    \includegraphics[width=\textheight, height=0.95\textwidth, keepaspectratio]{images/VSX.pdf}
+    \label{fig:VSX}
+    \par\vspace{0.01cm}
+    {\footnotesize \raggedright Source: the author\par}
+\end{sidewaysfigure}
+
+Note that the LOCO-SHA3 VSX module shown in Figure~\ref{fig:VSX} first consumes the message block and constructs the update Keccak state value for all possible bitrate $r$ values. Then, it cascades 2-to-1 multiplexers that gradually differentiate between the 6 different \texttt{sha3\_mode} values defined in Table~\ref{tab:sha3_mode}.
+
+At the output of the VSX module, there is another 2-to-1 multiplexer using the Keccak permutation stage's $mathrm{busy}$ flag as a selector. When $\mathrm{busy} = 0$ the stage is starting the first round of a Keccak-$f$ permutation, so we use the state output from the VSX module that just consumed a message block. For the next 23 rounds of the permutation, when $\mathrm{busy} = 1$, we use the Keccak state register's feedback value to simply continue operating on the current Keccak state.
+
+The \texttt{concatenate} modules in the diagram correspond to the VHDL $\&$ operator used to concatenate logic vectors. They represent only that the input signals indicated are routed together, after synthesis they add no cells to the design's area footprint.
+
+Similarly the $f: S \mapsto A$ and $f^{-1}: A \mapsto S$ functions we defined in Chapter~\ref{cap:sha3Background} to explain how the 1600-bit linear Keccak state array is manipulated during the Keccak-$f$ permutation as a matrix of 64-bit words represents only routing information for the synthesis tool. They add no cells to the design's area footprint.
+
+The critical component that implements the Keccak-$f$ round function logic is the round function module shown in Figure~\ref{fig:keccak_round_hw}. To balance the different data throughputs of the three LOCO-SHA3 stages, we commented on the design decision to make the input processing stage slower than the Keccak permutation stage and allow the Keccak permutation stage to be faster than the output processing stage, but by the smallest margin possible.
+
+The baseline implementation for the Keccak stage takes 24 cycles per state input block for the Keccak-$f$ permutation because it performs one round per clock cyle. Working on $k$ intra-round sub-pipelining stages results in a latency of $24 \times k$ clock cycles per block. As we know that the input and output processing stages have a latency of $r \div 8$ clock cycles per input block, we have a simple optimization problem
+
+\begin{align*}
+    \text{Minimize: } h(k) &= \frac{r}{8} - 24k \\
+    \text{Constraints: } 24k &\leq \frac{r}{8} \text{ with } k \in \mathbb{N}
+\end{align*}
+
+that gives us the solution $k_{\text{opt}} = \lfloor \frac{r}{192} \rfloor$ for the optimal number of sub-pipeline stage at each \texttt{sha3\_mode}.
+
+\begin{table}[h!]
+    \centering
+    \caption{Number of stages for the intra-round sub-pipelined round function module}
+    \renewcommand{\arraystretch}{1.3}
+    \setlength{\tabcolsep}{6pt} % Reduced slightly from 10pt so X columns have more room to breathe
+    \begin{tabularx}{\textwidth}{|c|c|c|c|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|>{\centering\arraybackslash}X|}
+        \hline
+        Function & \texttt{sha3\_mode} & bitrate $r$ & $k_{\text{opt}}$ & sub-pipeline stages in LOCO-SHA3 & Keccak round latency \newline (cycles/block) & Input processing stage latency \newline (cycles/block) \\
+        \hline
+        SHA3-224 & 000 & 1152 & 6 & 5 & $24 \times 5 = 120$ & 144 \\
+        \hline
+        SHA3-256 & 001 & 1088 & 5 & 5 & $24 \times 5 = 120$ & 136 \\
+        \hline
+        \rowcolor{gray!15} SHA3-384 & 0\textcolor{red}{1}0 & 832 & 4 & 3 & $24 \times 3 = 72$ & 104 \\
+        \hline
+        \rowcolor{gray!15} SHA3-512 & 0\textcolor{red}{1}1 & 576 & 3 & 3 & $24 \times 3 = 72$ & 72 \\
+        \hline
+        SHAKE128 & 100 & 1344 & 7 & 5 & $24 \times 5 = 120$ & 168 \\
+        \hline
+        SHAKE256 & 101 & 1088 & 5 & 5 & $24 \times 5 = 120$ & 136 \\
+        \hline
+    \end{tabularx}
+    \label{tab:pipe_stages}
+    \par\vspace{0.1cm}
+    {\footnotesize \raggedright Source: the author\par}
+\end{table}
+
+The challenge here is that the optimal number of stages $k$ is not the same for all SHA-3 functions, as shown in Table~\ref{tab:pipe_stages}. For this reason, the round function module in Figure~\ref{fig:keccak_round_hw} uses 2-to-1 multiplexers that change the number of clock cycles in the output Keccak state signal's path according to the $\texttt{sha3\_mode}(1)$ bit.
+
+This way, the module enforces a 5-stage sub-pipeline for the four SHA-3 functions with the highest bitrate values and a 3-stage sub-pipeline for the SHA3-384 and SHA3-512 functions with smaller bitrates that can support a faster round function. Note that unlike the related works reviewed, LOCO-SHA3 uses intra-round pipelining to solve a throughput issue and not to reduce the longest path in the design.
+
+\begin{sidewaysfigure}[p]
+    \centering
+    \caption{The LOCO-SHA3 intra-round sub-pipelined round function module}
+    \includegraphics[width=\textheight, height=0.95\textwidth, keepaspectratio]{images/keccak_round.pdf}
+    \label{fig:keccak_round_hw}
+    \par\vspace{0.01cm}
+    {\footnotesize \raggedright Source: the author\par}
+\end{sidewaysfigure}
 
 \section{Control unit}
 
