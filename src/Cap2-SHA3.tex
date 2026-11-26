@@ -119,7 +119,7 @@ as shown in Algorithm~\ref{algo:fMinusMapping}.
 
 Given the state array $A$ and a round index $i_r$, we the define the round function $Rnd(A, i_r)$ by composition of five step mappings $Rnd = \iota \circ \chi \circ \pi \circ \rho \circ \theta$. Like the round function, each of the five step mapping ($\theta$, $\rho$, $\pi$, $\chi$ and $\iota$) takes the array of bits $A$ representation of the state as input and returns an updated array of bits $A^\prime$ as output.
 
-To simplify the notation here, we set $A[i,j] = Lane(i,j)$ and set intermediate array variables $B[x, y]$, $C[x]$ and $D[x]$, as shown in Algorithm~\ref{algo:roundFunction}. As for the logical operators used,  $\oplus$ denotes the bitwise exclusive or, and ROT$(W,r)$ denotes the bitwise cyclic shift operation, moving the bit at position $i$ into position $i + r \pmod{w}$. The constants $r[x,y]$ and $RC[i_r]$ are implemented as hardcoded values and are presented here in Figure~\ref{fig:cte}.
+To simplify the notation here, we set $A[i,j] = Lane(i,j)$ and set intermediate array variables $B[x, y]$, $C[x]$ and $D[x]$, as shown in Algorithm~\ref{algo:roundFunction}. As for the logical operators used,  $\oplus$ denotes the bitwise exclusive or, and ROT$(W,r)$ denotes the bitwise cyclic shift operation, moving the bit at position $i$ into position $i + r \pmod{w}$. The constants $r[x,y]$ and $RC[i_r]$ values are presented here in Figure~\ref{fig:cte} and are commonly hardcoded in both software and hardware implementations.
 
 \begin{algorithm}[H]
     \caption{Round function $Rnd(A, i_r)$}

@@ -5,9 +5,46 @@
 %    \item Apresentar porque o trabalho desenvolvido é importante (importância e necessidade para a sociedade, comparação com trabalhos relevantes consultados etc.).
 %\end{itemize}
 
-The goal of this chapter is to present a comparative overview of the state of the art for hardware implementations of SHA-3 functions. As discussed in Chapter~\ref{cap:introducao}, designing digital hardware architectures involves competing optimization objectives such as data throughput, latency, clock frequency, and area on silicon or equivalently, resource utilization on FPGA. These objectives directly influence how responsibilities are partitioned between the specialized hardware accelerator and the coupled software scheduler that offloads tasks to it. They also dictate the choice of datapath synthesis techniques, including inter-round pipelining, intra-round sub-pipelining, combinational loop unrolling, and combinational loop folding. We will present each of these techniques in the context of the examined SHA-3 implementations.
-
 The state of the art for SHA-3 hardware implementations is very mature, even though many published works do not provide open-source RTL code. This is not unusual given the commercial interests in hardware research. In this work, the choice of implementing a new coprocessor is motivated by a hands-on, educational goal. Rather than aiming to surpass existing state-of-the-art architectures, the focus for this project was to cover the complete engineering workflow from analysing a reference software implementation, to defining the accelerator functionality, to RTL design and functional verification, to writing C software drivers and hardware-accelerated application code, to designing a custom soft-core microprocessor for experimentation on FPGA.
+
+The goal of this chapter is to present a comparative overview of the state of the art for hardware implementations of SHA-3 functions. As discussed in Chapter~\ref{cap:introducao}, designing digital hardware architectures involves competing optimization objectives such as data throughput, latency, clock frequency, and area on silicon or equivalently, resource utilization on FPGA.
+
+%The number of primtives available on FPGA establish an upper bound for the resources the board can use to implement an RTL model. Similarly, ASICs designed for implementation on silicion have very strict transistor budgets.
+
+%\begin{figure}[h!]
+%    \centering
+%    \caption{Round function module implementing the combinational loop folding technique}
+%    \includegraphics[width=.6\textwidth]{images/related_works/ref15_Folding.png}
+%    \label{fig:rabaey}
+%    \par\vspace{0.01cm}
+%    {\footnotesize \raggedright Source: \cite{rabaey2002digital}\par}
+%\end{figure}
+
+The remainder of this chapter examines datapath synthesis techniques in SHA-3 hardware implementation works and the different design trade-offs associated to each of them.
+
+The foundational work that needs to be mentioned first is the open-source reference hardware implementation of the Keccak-$[r,c]$ sponge construction\footnote[1]{\href{https://keccak.team/hardware.html}{keccak.team/hardware.html}} for the Keccak team's submission in the SHA-3 NIST standardization process \cite{keccak_hw}. In their work, three different architectures are supported targeting systems with different area and speed requirements.
+
+These trade-offs are largely by the amount of dedicated memory resources in the core and the degree of folding adopted in the datapath. Folding is a hardware implementation technique where the input size on each loop iteration of an algorithm is reduced by a factor $\mathrm{FF}$ called the folding factor. This allows the components in the loop's datapath to be smaller by a factor $\mathrm{FF}$ because they only process a subset of the input on each iteration, but the number of clock cycles required to run the algorithm also increases by a factor $\mathrm{FF}$.
+
+\begin{enumerate}[label=(\alph*)]
+    \item \textbf{High-speed core}: in this architecture the CPU transfers the entire input block of size $b = r+c$ to a dedicated state register in the Keccak core via an IO buffer. The round function's datapath processes the entire state in a single clock cycle, which minimizes latency at cost of large area usage on silicon.
+    \item \textbf{Mid-range core}: this architecture also uses a dedicated state register of size $b = r+c$, but implements folding to reduce the circuit's area on silicon. The circuit for step mapping $\theta$ is reduces with $\mathrm{FF}_{\theta} = 64$ and step mappings $\iota$ and $\chi$ are reduced with $\mathrm{FF}_{\iota} = \mathrm{FF}_{\chi} = 4$.
+    \item \textbf{Low-area coprocessor}: in this architecture, the Keccak core uses system memory instead of using a dedicated state register, this means the round function can process only one 64-bit word per iteration forcing a folding factor $FF = 25$ for all step mappings. This design decision aims to minimize area usage on silicon for applications like smart cards or wireless sensors, where area consumption is critical. This architecture also has the lowest speed, with a single round of a Keccak-$f$ permutation requiring 375 clock cycles.
+\end{enumerate}
+
+Figure~\ref{fig:ref15_Folding} shows the baseline high-throughput implementation of the Keccak round function on the left, with all $1600$ state bits used as input to the round function module, and a folded implementation on the right, with only $1600/\mathrm{FF}$ input bits to the reduced round function module and additional multiplexers to update only $1600/\mathrm{FF}$ state bits per clock cycle.
+\begin{figure}[h!]
+    \centering
+    \caption{Round function module implementing the combinational loop folding technique}
+    \includegraphics[width=.6\textwidth]{images/related_works/ref15_Folding.png}
+    \label{fig:ref15_Folding}
+    \par\vspace{0.01cm}
+    {\footnotesize \raggedright Source: \cite{sha3_ref15}\par}
+\end{figure}
+
+Note that all three architectures implement a Keccak sponge function with fixed $r$ and $c$ parameters. Subsequent works in SHA-3 hardware implementations focused on datapath synthesis techniques to optimize each architecture and also expanded the configuration options to implement multiple SHA-3 functions with shared hardware resources.
+
+First, we consider different approaches to pipelining in SHA-3 hardware implementations. Inter-round pipelining refers to the insertion of pipeline registers to address parallel processing of two separate Keccak-f permutation runs. In our context, for Keccak permutation cores, this means placing pipeline registers between complete 24-round core replicas for parallel multi-message hashing.
 
 \begin{figure}[h!]
     \centering
@@ -17,11 +54,6 @@ The state of the art for SHA-3 hardware implementations is very mature, even tho
     \par\vspace{0.01cm}
     {\footnotesize \raggedright Source: \cite{sha3_ref6}\par}
 \end{figure}
-
-The remainder of this chapter examines the primary architectural strategies found in existing SHA-3 hardware literature. This provides important context for the design trade-offs discussed for LOCO-SHA3 in the next chapter.
-
-First, we consider different approaches to pipelining in SHA-3 hardware implementations.  Inter-round pipelining refers to the insertion of pipeline registers to address parallel processing of two separate Keccak-f permutation runs. In our context, for Keccak permutation cores, this means placing pipeline registers between complete 24-round core
-replicas for parallel multi-message hashing.
 
 For example, as illustrated in Figure~\ref{fig:ref6_2stagePipeline}, Ioannou et al. \cite{sha3_ref6} implemented a two-stage inter-round pipeline architecture where each pipeline stage contains a round function module with the complete Keccak round function datapath. The $\theta$, $\rho$, $\pi$, $\chi$ and $\iota$ step mapping modules are driven by 4-bit counters to execute 12 rounds in a Keccak-f permutation. After being processed by both pipeline stages, a Keccak-f permutation with 24 execution of the Keccak round function is completed.
 
@@ -40,15 +72,7 @@ Because the propagation delay of a Keccak round function is so important, all th
 
 Observe that inter-round pipelining can be extended to more stages for applications requiring even more data throughput, but each inter-round pipeline stage uses significant hardware resources requiring a new pipeline register, a counter and a round function module. Michail et al. \cite{sha3_ref7} explored this trade-off between FPGA resource utilization and data throughput with various depths of inter-round pipelining as shown in Figure~\ref{fig:ref7_4stagePipeline}.
 
-The synthesis analysis shown in their work with configurations up to four pipeline
-stages across multiple FPGA device generations demonstrated that while data throughput
-scales linearly with pipeline depth, the physical slice count on FPGA grows at a higher
-rate. So the cost of adding a new inter-round pipeline stage grows with each added stage.
-On Xilinx Virtex-5, the maximal area-performance efficiency (7.93 Mbps/slice) is achieved
-with 3 pipeline stages, while on Xilinx Virtex-6, the maximal area-performance efficiency
-(9.14 Mbps/slice) is achieves with 4 pipeline stages. Consequently, the optimal pipeline
-depth to maximize area-performance efficiency depends on the hardware platform being
-targeted.
+The synthesis analysis shown in their work with configurations up to four pipeline stages across multiple FPGA device generations demonstrated that while data throughput scales linearly with pipeline depth, the physical slice count on FPGA grows at a higher rate. So the cost of adding a new inter-round pipeline stage grows with each added stage. On Xilinx Virtex-5, the maximal area-performance efficiency (7.93 Mbps/slice) is achieved with 3 pipeline stages, while on Xilinx Virtex-6, the maximal area-performance efficiency (9.14 Mbps/slice) is achieves with 4 pipeline stages. Consequently, the optimal pipeline depth to maximize area-performance efficiency depends on the hardware platform being targeted.
 
 \begin{figure}[h!]
     \centering
@@ -103,21 +127,12 @@ At first sight, this architecture seems a bit odd. each inter-round pipeline sta
     {\footnotesize \raggedright Source: \cite{sha3_ref12}\par}
 \end{figure}
 
-Wong et al. also implements an important contribution that is seen in all subsequent implementations consulted, an optimization for round constant generation exploiting the property that each 64-bit constant contains at most 8 non-zero bits. The round constant generation module proposed stores only these 8-bit non-zero representations instead of the full 64-bit constants which slightly reduces memory footprint. There are 24 round constants in total, so this optimization stores $(64-8)*24 = 1344$ less than a basic implementation of the same module.
+Wong et al. also implement an important contribution that is seen in all subsequent implementations consulted, an optimization for round constant generation exploiting the property that each 64-bit constant contains at most 8 non-zero bits. The round constant generation module proposed stores only these 8-bit non-zero representations instead of the full 64-bit constants which slightly reduces memory footprint. There are 24 round constants in total, so this optimization stores $(64-8)*24 = 1344$ less than a basic implementation of the same module.
 
-We present one final datapath synthesis technique, called combinational loop folding, that unlike previous techniques, reduces resource utilization for the SHA-3 implementation. In the architecture presented in Vik Sundal et al. \cite{sha3_ref15}, the Keccak round function module is split across multiple clock cycles so only a fraction of the 1600 Keccak state bits are used as input in each clock cycle. This is a time-multiplexing strategy where the reduced round function module processes $\frac{1600}{\mathrm{FF}}$ bits where the parameter $\mathrm{FF}$ is called the folding factor.
+%We present one final datapath synthesis technique, called combinational loop folding, that unlike previous techniques, reduces resource utilization for the SHA-3 implementation. In the architecture presented in Vik Sundal et al. \cite{sha3_ref15}, the Keccak round function module is split across multiple clock cycles so only a fraction of the 1600 Keccak state bits are used as input in each clock cycle. This is a time-multiplexing strategy where the reduced round function module processes $\frac{1600}{\mathrm{FF}}$ bits where the parameter $\mathrm{FF}$ is called the folding factor.
 
-Figure~\ref{fig:ref15_Folding} shows a basic implementation on the left, with all $1600$ state bits used as input to the round function module, and a folded implementation on the right, with only $1600/\mathrm{FF}$ input bits to the reduced round function module and additional multiplexers to update only $1600/\mathrm{FF}$ state bits per clock cycle
+%Figure~\ref{fig:ref15_Folding} shows a basic implementation on the left, with all $1600$ state bits used as input to the round function module, and a folded implementation on the right, with only $1600/\mathrm{FF}$ input bits to the reduced round function module and additional multiplexers to update only $1600/\mathrm{FF}$ state bits per clock cycle
 
-As we discussed in Chapter~\ref{cap:sha3Background} the dependency trace of each bit at the output of a Keccak round function is very complex, so splitting the hardware for the round function modules is not simple at all and requires additional logic to keep the procedure correct. Loop folding drastically reduces resource utilization targeting area-critical embedded systems. Note that area is reduced by a factor of $\approx\mathrm{FF}$ but since each Keccak round now takes $\mathrm{FF}$ rounds, the data throughput is heavily impacted.
+%As we discussed in Chapter~\ref{cap:sha3Background} the dependency trace of each bit at the output of a Keccak round function is very complex, so splitting the hardware for the round function modules is not simple at all and requires additional logic to keep the procedure correct. Loop folding drastically reduces resource utilization targeting area-critical embedded systems. Note that area is reduced by a factor of $\approx\mathrm{FF}$ but since each Keccak round now takes $\mathrm{FF}$ rounds, the data throughput is heavily impacted.
 
-\begin{figure}[h!]
-    \centering
-    \caption{Round function module implementing the combinational loop folding technique}
-    \includegraphics[width=.6\textwidth]{images/related_works/ref15_Folding.png}
-    \label{fig:ref15_Folding}
-    \par\vspace{0.01cm}
-    {\footnotesize \raggedright Source: \cite{sha3_ref15}\par}
-\end{figure}
-
-The architecture presented by Vik Sundal et al. \cite{sha3_ref15} achieves a folding factor $FF = 4$, so the 1600-bit state is split into 4 slices of 400 bits, requiring 4 clock cycles per permutation round for a total latency of 96 cycles per message block instead of the 24 cycles required by the basic implementation.
+%The architecture presented by Vik Sundal et al. \cite{sha3_ref15} achieves a folding factor $FF = 4$, so the 1600-bit state is split into 4 slices of 400 bits, requiring 4 clock cycles per permutation round for a total latency of 96 cycles per message block instead of the 24 cycles required by the basic implementation.
