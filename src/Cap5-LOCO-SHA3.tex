@@ -1,10 +1,10 @@
 \chapter{LOCO-SHA3 Coprocessor for SHA-3 Functions} \label{cap:dev_LOCO_SHA3}
 
-For LOCO-SHA3, the main design objective was to mimic the I/O structures in the C implementation of the SHA-3 standard from the CROSS reference implementation, shown in Table~\ref{tab:list_func}. Providing an I/O interface in hardware compatible with C data types means minimizing the scope of the software modifications necessary to achieve a hardware-accelerated implementation. Consequently, the work done by the software scheduler to orchestrate each CSPRNG or hash function call with LOCO-SHA3 should be minimal, allowing as much of the processing as possible to be offloaded into LOCO-SHA3.
+For LOCO-SHA3, the main design objective was to mimic the I/O structures in the C implementation of the SHA-3 standard from the CROSS reference implementation\footnote[1]{\href{https://github.com/CROSS-signature/CROSS-implementation}{github.com/CROSS-signature/CROSS-implementation}}, shown in Table~\ref{tab:list_func}. Providing an I/O interface in hardware compatible with C data types means minimizing the scope of the software modifications necessary to achieve a hardware-accelerated implementation. Consequently, the work done by the software scheduler to orchestrate each CSPRNG or hash function call with LOCO-SHA3 should be minimal, allowing as much of the processing as possible to be offloaded into LOCO-SHA3.
 
 The LOCO-SHA3 coprocessor supports all six SHA-3 functions. In this project, we also present a specialized variant of the LOCO-SHA3 coprocessor called LOCO-SHAKE, which implements exclusively the extendable-output functions SHAKE128 and SHAKE256. The CROSS and SLH-DSA signature schemes targeted by the experiments in Chapter~\ref{cap:resultados} use only the SHAKE128 and SHAKE256 functions so, in order to reduce resource utilization of the RISC-V system used in the experiments we designed LOCO-SHAKE.
 
-The VHDL implementation of the LOCO-SHA3 and LOCO-SHAKE coprocessors is open-source and available on GitHub\footnote[1]{\href{https://github.com/ArkhamKnightGPC/LOCO-SHA3}{github.com/ArkhamKnightGPC/LOCO-SHA3}}.
+The code for the LOCO-SHA3 and LOCO-SHAKE coprocessors is open-source and available on GitHub\footnote[2]{\href{https://github.com/ArkhamKnightGPC/LOCO-SHA3}{github.com/ArkhamKnightGPC/LOCO-SHA3}}. The RTL description of the coprocessors was developed in VHDL and the testbenches were developed in Python using the cocotb package.
 
 \begin{table}[htbp]
 \centering
@@ -471,114 +471,46 @@ The round constants generation module implements the optimization presented by W
     {\footnotesize \raggedright Source: the author\par}
 \end{table}
 
-\section{Control unit}
+\section{Control Unit}
 
 Finally, we present LOCO-SHA3's centralized control-unit responsible for emitting the control signals that orchestrate the different datapath modules we covered. The control uni implements a six-state Finite State Machine (FSM), as shown in Figure~\ref{fig:loco_sha3_fsm}.
 
-\begin{figure}[h!]
+\begin{sidewaysfigure}[p]
 \centering
 \caption{Finite state machine implemented by the LOCO-SHA3 control unit}
-\resizebox{\textwidth}{!}{%
-\begin{tikzpicture}[
-    >=Stealth,
-    node distance=2.6cm and 4.2cm,
-    every state/.style={
-        draw=black,
-        thick,
-        rounded corners=6pt,
-        rectangle,
-        align=center,
-        minimum width=3.8cm,
-        minimum height=1.2cm,
-        font=\scriptsize\ttfamily,
-        fill=blue!5
-    },
-    every edge/.style={
-        draw=black,
-        thick,
-        ->
-    },
-    lbl/.style={
-        font=\tiny\ttfamily,
-        align=center
-    }
-]
-
-% States
-\node[state, initial, initial text={rst\_n='0'}] (idle) {
-    IDLE (000)\\[2pt]
-    \normalfont\tiny\texttt{init\_keccak\_state='1'}
-};
-
-\node[state, below=2.2cm of idle] (abs_wait) {
-    ABSORBING\_WAIT\_FOR\_\\MESSAGE\_BLOCK (001)\\[2pt]
-    \normalfont\tiny\texttt{keccak\_stage\_wants\_data}
-};
-
-\node[state, right=4.5cm of abs_wait] (abs_proc) {
-    ABSORBING\_PROCESSING\_\\MESSAGE\_BLOCK (011)\\[2pt]
-    \normalfont\tiny\texttt{trigger\_permutation='1'}
-};
-
-\node[state, below=2.6cm of abs_wait] (sq_send) {
-    SQUEEZING\_SEND\_STATE\_\\TO\_PERMUTE\_TO\_OUTPUT (010)\\[2pt]
-    \normalfont\tiny\texttt{absorb\_or\_squeeze='1'}\\
-    \normalfont\tiny\texttt{trigger\_flush='1'}
-};
-
-\node[state, right=4.5cm of sq_send] (sq_perm) {
-    SQUEEZING\_PERMUTE\_\\STATE (110)\\[2pt]
-    \normalfont\tiny\texttt{absorb\_or\_squeeze='1'}\\
-    \normalfont\tiny\texttt{trigger\_permutation='1'}
-};
-
-\node[state, below=2.2cm of sq_send] (done) {
-    DONE (111)\\[2pt]
-    \normalfont\tiny\texttt{state\_done='1'}\\
-    \normalfont\tiny\texttt{absorb\_or\_squeeze='1'}
-};
-
-% Transitions
-\path
-    % IDLE
-    (idle) edge[loop right] node[lbl, right] {din\_valid='0'} (idle)
-    (idle) edge node[lbl, right] {din\_valid='1'} (abs_wait)
-
-    % ABSORBING_WAIT
-    (abs_wait) edge[loop left] node[lbl, left] {absorb\_stage\_over='0'\\$\land$ keccak\_input\_valid='0'} (abs_wait)
-    (abs_wait) edge[bend left=15] node[lbl, above] {absorb\_stage\_over='0'\\$\land$ keccak\_input\_valid='1'} (abs_proc)
-    (abs_wait) edge node[lbl, left] {absorb\_stage\_over='1'} (sq_send)
-
-    % ABSORBING_PROCESSING
-    (abs_proc) edge[loop right] node[lbl, right] {done\_counter='0'} (abs_proc)
-    (abs_proc) edge[bend left=15] node[lbl, below] {done\_counter='1'\\$\land$ absorb\_stage\_over='0'} (abs_wait)
-    (abs_proc) edge node[lbl, sloped, above] {done\_counter='1' $\land$ absorb\_stage\_over='1'} (sq_send)
-
-    % SQUEEZING_SEND
-    (sq_send) edge[bend left=15] node[lbl, above] {done\_output\_buffer='0'} (sq_perm)
-    (sq_send) edge node[lbl, left] {done\_output\_buffer='1'} (done)
-
-    % SQUEEZING_PERMUTE
-    (sq_perm) edge[loop right] node[lbl, right] {done\_output\_buffer='0'\\$\land$ done\_counter='0'} (sq_perm)
-    (sq_perm) edge[bend left=15] node[lbl, below] {done\_output\_buffer='0'\\$\land$ done\_counter='1'} (sq_send)
-    (sq_perm) edge node[lbl, sloped, below] {done\_output\_buffer='1'} (done)
-
-    % DONE
-    (done) edge[loop right] node[lbl, right] {clear='0'} (done)
-    (done.west) edge[bend left=65] node[lbl, left] {clear='1'} (idle.west);
-
-\end{tikzpicture}%
-}
+\includegraphics[width=\textheight, height=0.95\textwidth, keepaspectratio]{images/FSM.pdf}
 \label{fig:loco_sha3_fsm}
 \par\vspace{0.1cm}
 {\footnotesize \raggedright Source: the author\par}
-\end{figure}
+\end{sidewaysfigure}
+
+Following the usual convention in Moore state machines, control unit outputs are indicated inside each state in the diagram. Asserted outputs are listed, and all other output signals are assumed to be deasserted.
+
+In the datapath elements we presented some adaptation are made from LOCO-SHA3 to LOCO-SHAKE to handle the reduced $\mathrm{sha3\_mode}$ signal effectively, however the control unit is the exact same. The state machine's logic does not rely on specifics of any of the SHA-3 functions.
+
+\DeclareUrlCommand\state{\urlstyle{tt}\def\UrlFont{\ttfamily\bfseries}}
+
+The initial state is the \state{IDLE} state, indicated in the diagram by the $\mathrm{rst\_n}=0$ start condition. At the \state{IDLE} state, LOCO-SHA3 resets all internal registers to reset the state of the latest SHA-3 function execution, including the internal keccak state register with the control unit output $\mathrm{init\_keccak\_state}$. The control signals in the LOCO-SHA3 input interface $\mathrm{sha3\_mode}$ and $\mathrm{output\_length}$ must be set in the \state{IDLE} state as no changes to these values are considered after processing for the input stream begins.
+
+Once the desired SHA-3 function parameters are set, the condition $\mathrm{din\_valid}=1$ marks the start of the absorbing phase for a new message input stream and the LOCO-SHA3 state machine moves to the \state{ABSORBING_WAIT_FOR_MESSAGE_BLOCK} state.
+
+At this state, the SIPO register in the input processing stage receives data until a message block of size $r$ is accumulated or $\mathrm{last\_block}=1$. When one of these events occurs, the $\mathrm{valid_message_block}$ flag goes high indicating that the output of the padding module is ready to be sent to the decoupling buffer that separates the input processing stage from the Keccak permutation stage.
+
+This data arrives at the leftmost register of the decoupling buffer. Note that in the \state{ABSORBING_WAIT_FOR_MESSAGE_BLOCK} state, the $mathrm{keccak\_stage\_wants\_data}$ flag goes high to enable shifts on the small decoupling buffer at the Keccak permutation stage's input interface until a valid message block arrives for processing. Once the block is loaded into the buffer this takes a single extra clock cycle because we only have 2 flip-flops in this decoupling buffer.
+
+The $\mathrm{keccak\_input\_valid}=1$ transitions LOCO-SHA3 to the \state{ABSORBING_PROCESSING_MESSAGE_BLOCK} state. Note that in this state the $\mathrm{trigger\_permutation}$ flag goes high, causing the round counter in the Keccak permutation stage to start counting the 24 round numbers that the round function module needs to perform a Keccak-$f$ permutation. The counter's done signal then triggers a write on the Keccak state register to update the Keccak state value.
+
+Note that the Keccak permutation stage stops shifting the decoupling buffer to request for new data while a Keccak-$f$ permutation is happening. Only after the $\mathrm{done\_counter}$ flag is assert does the transition back to the \state{ABSORBING_WAIT_FOR_MESSAGE_BLOCK} occur. Because the Keccak permutation stage takes only 48 clock cycles to complete a Keccak-$f$ permutation, no full message block of size $r$ can be formed while in the \state{ABSORBING_PROCESSING_MESSAGE_BLOCK} state. Only a partial block, signaling the end of the stream with the $\mathrm{last\_block=1}$ marker can be formed. For this reason, we have 2 flip-flops in the decoupling buffer to have space available for this partial last block to be loaded.
+
+The absorbing phase of the Keccak-$[r,c]$ sponge function is marked by successive transitions between the states \state{ABSORBING_WAIT_FOR_MESSAGE_BLOCK} and \state{ABSORBING_WAIT_FOR_MESSAGE_BLOCK}. This loop is broken when the $\mathrm{absorb\_stage\_over}$ flag from the LOCO-SHA3 datapath signals that all blocks formed in the input processing stage have been processed by the Keccak permutation stage. This is done by comparing counters at the input and output of the small decoupling buffer.
+
+The structure of the squeezing phase is very similar, with a loop between the states \state{SQUEEZING_SEND_STATE_TO_PERMUTE_TO_OUTPUT} and \state{SQUEEZING_PERMUTE_STATE} alternating between load operations on the large decoupling buffer and Keccak-$f$ permutations to update the internal Keccak state.
+
+The \state{SQUEEZING_SEND_STATE_TO_PERMUTE_TO_OUTPUT} is a transitory state, after entering it the state machine leaves it on the next clock cycle. Its function is to generate a pulse on the $\mathrm{trigger\_flush}$ flag that load the outer part of the internal Keccak state into the decoupling buffer. Only after triggering this load, we transition to the \state{SQUEEZING_PERMUTE_STATE} state that will assert the $\mathrm{trigger\_permutation}$ flag exactly like the \state{ABSORBING_PROCESSING_MESSAGE_BLOCK} in the absorbing phase.
+
+To break the squeezing phase loop, the $\mathrm{done\_output\_buffer}$ flag needs to be asserted to reach the terminal \state{DONE} state. This happens when the desired output length is reached by a counter at the output of the output processing stage. Note that it is not possible to add to the $\mathrm{output\_length}$ parameter here to continue squeezing. If we want to map successive calls to the incremental squeeze function with SHAKE128 or SHAKE256 in software to hardware accelerated code with LOCO-SHA3 or LOCO-SHAKE it necessary to compute the total number of bytes to be squeezed in advance. It is not a problem to retrieve these values incrementally from the LOCO-SHA3 output stream because the handshake mechanism allows us to stall the output stream, but the total output length needs to be set at the \state{IDLE} state.
 
 \section{Constrained-random verification}
-
-The goal of functional verification is to verify LOCO-SHA3 compliance with a reference C implementation of the SHA-3 standard. Before collecting any performance metrics, it is important to verify that the designed architecture matches the expected behavior for the SHAKE128 and SHAKE256 functions, as well as the four fixed-digest SHA-3 hash functions.
-
-Functional verification was conducted using a constrained-random testbench built with the \texttt{cocotb} Python verification framework. The testbench compiles the reference C routines from the CROSS reference implementation into a golden-model library loaded via Python's \texttt{ctypes} foreign-function interface, computing the expected outputs values dynamically for every randomized stimulus vector.
 
 \begin{sidewaysfigure}[p]
     \centering
@@ -588,3 +520,25 @@ Functional verification was conducted using a constrained-random testbench built
     \par\vspace{0.1cm}
     {\footnotesize \raggedright Source: the author\par}
 \end{sidewaysfigure}
+
+Before collecting any performance metrics for the LOCO-SHA3 design presented in this chapter, it is important to verify that the designed hardware architecture matches the expected behavior for all six SHA-3 functions.
+
+In a normal RTL design flow, the expected behavior in defined in some specification document and RTL designers and verification engineers develop two representations of the same specification and compare them.
+
+There are different types of verification flows that build different types of verifications of the specification to compare against the RTL design. Here we focus on simulation-based verification, where a number of test runs for the Design Under Test(DUT) are performed and the output is collect and compared against the output from a golden model.
+
+For LOCO-SHA3, we use the the C implementation of the SHA-3 standard from the CROSS reference implementation as a golden model. As we discussed, the LOCO-SHA3 input and output interfaces use data types compatible with the C function signatures so the same stimulus can be provide to both and the collected outputs can be compared directly. The goal of verification flow presented here is to verify LOCO-SHA3 compliance with this golden model.
+
+Similar to software, verification is an ambiguous and unbounded problem.
+
+First, it is possible that the specification is ambiguous or incomplete so the set of specification-based assertions checked during verification can ignore some undesired behavior.
+
+Second, even for modest circuits, testing all possible stimulus patterns can be unfeasible. In LOCO-SHA3, the set of possible input streams and output lengths is infinite so checking all possible $(\mathrm{input}, \mathrm{expected\_output})$ pairs is not possible. For this reason, coverage metrics can be defined to quantify to define achievable simulation goals, for example which percentage of the RTL code is simulated or which percentage of the testbench assertions are checked and many more.
+
+A popular approach to tackle both of these problems is the use of constrained-random stimulus. Using random stimulus can reveal bugs that directed tests written based on the specification document or expected use-case scenarios would never reveal. They can also help explore the stimulus space more effectively helping coverage metrics improve over time. Note that a golden model to automate the prediction of expected outputs is necessary in a constrained-random testbench, but in a directed testbench with a pre-defined set of tests a table of expected output values can be sufficient.
+
+For LOCO-SHA3, verification was conducted using a constrained-random testbench built with the \texttt{cocotb} Python verification framework. The testbench compiles the reference C routines from the CROSS reference implementation into a golden-model library loaded via Python's \texttt{ctypes} foreign-function interface, computing the expected outputs values dynamically for every randomized stimulus vector.
+
+During the development of LOCO-SHA3, multiple runs of the cocotb testbench were performed to test the design as thoroughly as possible. The final version of LOCO-SHA3 and LOCO-SHAKE presented in this project passed several runs of their respective cocotb testbenchs. Waveforms for a successful test run on LOCO-SHA3 are shown in FIgure~\ref{fig:cocotb_waves}. The tests performed were considered sufficient evidence to move on to integration with the RISC-V system covered in the next chapter.
+
+A more rigorous verification procedure would require using a verification methodology tool such as the Universal VHDL Verification Methodology (UVVM) \cite{tallaksen2019uvvm} to collect coverage metrics from this testbench and provide numerical evidence for the quality of the tests performed.

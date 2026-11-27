@@ -1,0 +1,103 @@
+\documentclass{standalone}
+
+
+\usepackage{rotating}
+\usepackage{tikz}
+\usetikzlibrary{automata, positioning, arrows.meta, quotes}
+
+\begin{document}
+
+\begin{tikzpicture}[
+    >=Stealth,
+    every state/.style={
+        draw=black,
+        thick,
+        rounded corners=6pt,
+        rectangle,
+        align=center,
+        minimum width=4.6cm,
+        minimum height=1.85cm,
+        font=\normalsize\ttfamily\bfseries,
+        fill=blue!5,
+        inner sep=6pt
+    },
+    every edge/.style={
+        draw=black,
+        thick,
+        ->
+    },
+    lbl/.style={
+        font=\normalsize\ttfamily,
+        align=center,
+        fill=white,
+        inner sep=2pt,
+        rounded corners=2pt
+    }
+]
+
+% ================= MAIN HORIZONTAL SPINE (LEFT TO RIGHT) =================
+\node[state, initial, initial above, initial text={\footnotesize\ttfamily rst\_n='0'}] (idle) {
+    IDLE (000)\\[4pt]
+    \normalfont\footnotesize\texttt{init\_keccak\_state='1'}
+};
+
+\node[state, right=3.2cm of idle] (abs_wait) {
+    ABSORBING\_WAIT\_FOR\_\\MESSAGE\_BLOCK (001)\\[4pt]
+    \normalfont\footnotesize\texttt{keccak\_stage\_wants\_data}
+};
+
+\node[state, right=5.4cm of abs_wait] (sq_send) {
+    SQUEEZING\_SEND\_STATE\_\\TO\_PERMUTE\_TO\_OUTPUT (010)\\[4pt]
+    \normalfont\footnotesize\texttt{absorb\_or\_squeeze='1'}\\
+    \normalfont\footnotesize\texttt{trigger\_flush='1'}
+};
+
+\node[state, right=4.4cm of sq_send] (done) {
+    DONE (111)\\[4pt]
+    \normalfont\footnotesize\texttt{state\_done='1'}\\
+    \normalfont\footnotesize\texttt{absorb\_or\_squeeze='1'}
+};
+
+% ================= PROCESSING STATES (ABOVE SPINE) =================
+\node[state, above=3.4cm of abs_wait] (abs_proc) {
+    ABSORBING\_PROCESSING\_\\MESSAGE\_BLOCK (011)\\[4pt]
+    \normalfont\footnotesize\texttt{trigger\_permutation='1'}
+};
+
+\node[state, above=3.4cm of sq_send] (sq_perm) {
+    SQUEEZING\_PERMUTE\_\\STATE (110)\\[4pt]
+    \normalfont\footnotesize\texttt{absorb\_or\_squeeze='1'}\\
+    \normalfont\footnotesize\texttt{trigger\_permutation='1'}
+};
+
+% ================= TRANSITIONS =================
+\path
+    % IDLE
+    (idle) edge[loop below, looseness=6] node[lbl, below=2pt] {din\_valid='0'} (idle)
+    (idle) edge node[lbl, above=2pt] {din\_valid='1'} (abs_wait)
+
+    % ABSORBING_WAIT
+    (abs_wait) edge[loop below, looseness=4] node[lbl, below=1pt] {absorb\_stage\_over='0' $\land$ keccak\_input\_valid='0'} (abs_wait)
+    (abs_wait) edge[bend left=22] node[lbl, left=2pt] {absorb\_stage\_over='0'\\$\land$ keccak\_input\_valid='1'} (abs_proc)
+    (abs_wait) edge node[lbl, above=2pt] {absorb\_stage\_over='1'} (sq_send)
+
+    % ABSORBING_PROCESSING
+    (abs_proc) edge[loop above, looseness=6] node[lbl, above=2pt] {done\_counter='0'} (abs_proc)
+    (abs_proc) edge[bend left=22] node[lbl, right=2pt] {done\_counter='1'\\$\land$ absorb\_stage\_over='0'} (abs_wait)
+    (abs_proc.east) edge node[lbl, above=5pt, pos=0.45] {done\_counter='1'\\$\land$ absorb\_stage\_over='1'} (sq_send.north west)
+
+    % SQUEEZING_SEND
+    (sq_send) edge[bend left=22] node[lbl, left=2pt] {done\_output\_buffer='0'} (sq_perm)
+    (sq_send) edge node[lbl, above=2pt] {done\_output\_buffer='1'} (done)
+
+    % SQUEEZING_PERMUTE
+    (sq_perm) edge[loop above, looseness=4] node[lbl, above=2pt] {done\_output\_buffer='0' $\land$ done\_counter='0'} (sq_perm)
+    (sq_perm) edge[bend left=22] node[lbl, right=2pt] {done\_output\_buffer='0'\\$\land$ done\_counter='1'} (sq_send)
+    (sq_perm.east) edge node[lbl, above right, pos=0.45] {done\_output\_buffer='1'} (done.north)
+
+    % DONE
+    (done) edge[loop above, looseness=6] node[lbl, above=2pt] {clear='0'} (done)
+    (done.south) edge[out=-145, in=-35, looseness=0.38] node[lbl, below=2pt] {clear='1'} (idle.south);
+
+\end{tikzpicture}
+\end{document}

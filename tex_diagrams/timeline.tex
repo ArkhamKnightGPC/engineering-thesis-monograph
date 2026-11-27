@@ -1,0 +1,93 @@
+\documentclass{standalone}
+
+\usepackage[usenames,dvipsnames]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{calc, arrows.meta, intersections, patterns, positioning, shapes.misc, fadings, through, decorations.pathreplacing}
+
+\definecolor{ColorOne}{named}{MidnightBlue}
+\definecolor{ColorTwo}{named}{Dandelion}
+\definecolor{ColorThree}{named}{Plum}
+\definecolor{ColorFour}{named}{ForestGreen}
+
+\begin{document}
+
+\tikzset{
+    descript/.style={text=black, align=center, font=\footnotesize, inner sep=4pt, rounded corners=2pt},
+    activity/.style={align=center, font=\normalsize\bfseries, outer sep=1pt},
+    eventabove/.style={align=center, font=\normalsize, anchor=south, text width=3.1cm},
+    eventbelow/.style={align=center, font=\normalsize, anchor=north, text width=3.1cm}
+}
+
+\begin{tikzpicture}[very thick, black]
+\small
+
+%% Coordinates (1.5 cm per year: 2016 = 0, 2026 = 15)
+\coordinate (O)  at (-0.6, 0);   % Origin
+\coordinate (Y16) at (0, 0);     % 2016
+\coordinate (Y17) at (1.5, 0);   % 2017
+\coordinate (Y19) at (4.5, 0);   % 2019
+\coordinate (Y20) at (6.0, 0);   % 2020
+\coordinate (Y22) at (9.0, 0);   % 2022
+\coordinate (Y23) at (10.5, 0);  % 2023
+\coordinate (Y24) at (12.0, 0);  % 2024
+\coordinate (Y25) at (14, 0);  % 2025
+\coordinate (Y26) at (15.5, 0);  % 2026
+\coordinate (F)  at (16.5, 0);   % End
+
+%% Main Timeline Axis
+\draw[-{Stealth[length=3mm]}] (O) -- (F);
+
+%% Year Ticks and Labels
+\foreach \x/\yr in {0/2016, 1.5/2017, 3/2018, 4.5/2019, 6/2020, 7.5/2021, 9/2022, 10.5/2023, 12/2024, 14/2025, 15.5/2026}{
+    \draw (\x, 3pt) -- (\x, -3pt);
+    \node[below=3pt, font=\scriptsize\bfseries] at (\x, 0) {\yr};
+}
+
+%% Events Above the Timeline
+% 2016
+\draw[<-, thick] (0, 0.7) -- (0, 1.6)
+    node[eventabove] {\textbf{2016:} Initial call for proposals};
+
+% 2019
+\draw[<-, thick] (4.5, 0.7) -- (4.5, 1.6)
+    node[eventabove] {\textbf{2019:} 26 2\textsuperscript{nd} round candidates announced};
+
+% 2024 (Highlighted Milestone)
+\fill[ColorOne] (12.0, 0) circle (4.5pt);
+\fill[red]      (12.0, 0) circle (2.5pt);
+\draw[<-, thick, red!80!black] (12.0, 0.7) -- (12.0, 1.6)
+    node[eventabove, text width=3.5cm] {\textbf{2024:} Publication of FIPS 203(ML-KEM),\\204(ML-DSA) and 205(SLH-DSA)};
+
+% 2026 (New Event)
+\draw[<-, thick] (15.5, 0.7) -- (15.5, 1.6)
+    node[eventabove] {\textbf{2026:} Announced 9 3\textsuperscript{rd} round candidates on additional signatures};
+
+%2022 (below)
+\draw[<-, thick] (9.0, -0.55) -- (9.0, -1.35)
+    node[eventbelow, text width=3.5cm] {\textbf{2022:} 3\textsuperscript{rd} round selection\\and call for additional\\signatures};
+
+
+%% Events Below the Timeline (staggered below year labels)
+% 2017
+\draw[<-, thick] (1.5, -0.55) -- (1.5, -1.35)
+    node[eventbelow] {\textbf{2017:} 82 submissions received; 69 1\textsuperscript{st} round candidates announced};
+
+% 2020
+\draw[<-, thick] (6.0, -0.55) -- (6.0, -1.35)
+    node[eventbelow] {\textbf{2020:} 7 3\textsuperscript{rd} round finalists announced};
+
+% 2023
+%\draw[<-, thick] (10.5, -0.55) -- (10.5, -1.35)
+%    node[eventbelow, text width=3.5cm] {\textbf{2023:} Draft standards released; 40 1\textsuperscript{st} round additional signatures selected[cite: 1]};
+
+% 2024 (Additional Signatures)
+\draw[<-, thick] (12.0, -0.55) -- (12.0, -2.55)
+    node[eventbelow] {\textbf{2024:} 14 2\textsuperscript{nd} round additional signature candidates announced};
+
+% 2025
+\draw[<-, thick, red!80!black] (14, -0.55) -- (14, -1.35)
+    node[eventbelow, text width=5cm] {\textbf{2025:} FIPS 206(HQC) draft release};
+
+\end{tikzpicture}
+
+\end{document}

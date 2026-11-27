@@ -1,0 +1,244 @@
+\documentclass{standalone}
+\usepackage{tikz}
+
+\usepackage{etoolbox}	%% Comparison of integers
+\usepackage{xparse}		%% Parsing
+
+\usetikzlibrary{3d}		%% 3d canvas in TikZ
+
+%% Define the orientation of the state
+\tikzstyle{keccak}=[
+    x={(1.0cm,0.0cm)},
+    y={(0.0cm,0.8cm)},
+    z={(-0.4cm,-0.3cm)}
+]
+
+%% Default highlight colour
+\def\KeccakHighlightColour{black!30}
+
+%% Correct the plane
+\makeatletter
+\tikzoption{canvas is xy plane at z}[]{%
+  \def\tikz@plane@origin{\pgfpointxyz{0}{0}{#1}}%
+  \def\tikz@plane@x{\pgfpointxyz{1}{0}{#1}}%
+  \def\tikz@plane@y{\pgfpointxyz{0}{1}{#1}}%
+  \tikz@canvas@is@plane
+}
+\makeatother
+
+%% Draw the Keccak state with the provided dimensions
+\NewDocumentCommand{\KeccakDimension}{O{} m m m m m m}{%
+    \def\XGridMax{#2}
+    \def\YGridMax{#3}
+    \def\ZGridMax{#4}
+    \def\Xpos{#5}
+    \def\Ypos{#6}
+    \def\Zpos{#7}
+}%
+
+%% Draw the Keccak state with the provided dimensions
+\NewDocumentCommand{\KeccakDefColour}{O{} m}{%
+    \def\KeccakHighlightColour{#2}
+}%
+
+%% Draw the Keccak state with the provided dimensions
+\NewDocumentCommand{\KeccakState}{O{}}{%
+    \begin{scope}[canvas is xy plane at z=-\Zpos]
+      \draw [#1] (0+\Xpos,0+\Ypos) grid (\XGridMax+\Xpos,\YGridMax+\Ypos);
+    \end{scope}
+    \begin{scope}[canvas is yz plane at x=\XGridMax+\Xpos]
+      \draw [#1] (0+\Ypos,-\ZGridMax-\Zpos) grid (\YGridMax+\Ypos,-\Zpos);
+    \end{scope}
+    \begin{scope}[canvas is xz plane at y=\YGridMax+\Ypos]
+      \draw [#1] (0+\Xpos,-\ZGridMax-\Zpos) grid (\XGridMax+\Xpos,-\Zpos);
+    \end{scope}
+}%
+
+
+%% Highlight one side of the State
+\NewDocumentCommand{\KeccakPointZPlane}{O{} m m}{%
+    \def\XPoint{#2}
+    \def\YPoint{#3}
+    \begin{scope}[canvas is xy plane at z=-\Zpos]
+      \fill[\KeccakHighlightColour] (\XPoint+\Xpos,\YPoint+\Ypos) rectangle +(1,1);
+    \end{scope}
+}%
+
+%% Highlight one side of the State
+\NewDocumentCommand{\KeccakPointYPlane}{O{} m m}{%
+    \def\XPoint{#2}
+    \def\ZPoint{#3}
+    \begin{scope}[canvas is xz plane at y=\YGridMax+\Ypos]
+      \fill[\KeccakHighlightColour] (\XPoint+\Xpos,-\ZPoint-\Zpos) rectangle +(1,1);
+    \end{scope}
+}%
+
+%% Highlight one side of the State
+\NewDocumentCommand{\KeccakPointXPlane}{O{} m m}{%
+    \def\YPoint{#2}
+    \def\ZPoint{#3}
+    \begin{scope}[canvas is yz plane at x=\XGridMax+\Xpos]
+      \fill[\KeccakHighlightColour] (\YPoint+\Ypos,-\ZPoint-\Zpos) rectangle +(1,1);
+    \end{scope}
+}%
+
+%% Highlight one bit of the Keccak state with its coordinate
+%% \KeccakPoint<State size><Point coordinate>
+\NewDocumentCommand{\KeccakPoint}{O{} m m m}{%
+    \def\XPoint{#2}
+    \def\YPoint{#3}
+    \def\ZPoint{#4}
+
+	\ifnumcomp{\ZPoint}{=}{0}{%
+        \ifnumcomp{\YGridMax}{>}{0}{%
+            \ifnumcomp{\XGridMax}{>}{0}{%
+                \begin{scope}[canvas is xy plane at z=-\Zpos]
+                  \fill[\KeccakHighlightColour] (\XPoint+\Xpos,\YPoint+\Ypos) rectangle +(1,1);
+                \end{scope}
+            }{}
+        }{}
+    }{}
+    \ifnumcomp{\XPoint+1}{=}{\XGridMax}{%
+        \ifnumcomp{\YGridMax}{>}{0}{%
+            \ifnumcomp{\ZGridMax}{>}{0}{%
+                \begin{scope}[canvas is yz plane at x=\XGridMax+\Xpos]
+                  \fill[\KeccakHighlightColour] (\YPoint+\Ypos,-\ZPoint-1-\Zpos) rectangle +(1,1);
+                \end{scope}
+            }{}
+        }{}
+    }{}
+	\ifnumcomp{\YPoint+1}{=}{\YGridMax}{%
+        \ifnumcomp{\ZGridMax}{>}{0}{%
+            \begin{scope}[canvas is xz plane at y=\YGridMax+\Ypos]
+              \fill[\KeccakHighlightColour] (\XPoint+\Xpos,-\ZPoint-1-\Zpos) rectangle +(1,1);
+            \end{scope}
+        }
+    }{}
+    \ifnumcomp{0}{=}{\YGridMax}{%
+        \begin{scope}[canvas is xz plane at y=\YGridMax+\Ypos]
+          \fill[\KeccakHighlightColour] (\XPoint+\Xpos,-\ZPoint-1-\Zpos) rectangle +(1,1);
+        \end{scope}
+    }{}
+}%
+
+\NewDocumentCommand{\KeccakXArrow}{O{} m m m m m m}{%
+    \def\XPoint{#2}
+    \def\YPoint{#3}
+    \def\ZPoint{#4}
+    \def\XXPoint{#5}
+    \def\YYPoint{#6}
+    \def\ZZPoint{#7}
+    \ifnumcomp{\XPoint}{=}{\XXPoint}{%
+        \begin{scope}[canvas is yz plane at x=\XGridMax+\Xpos]
+          \draw[* new-latex new, line width=1pt, arrow head=4pt] (\YPoint+.5+\Ypos,\ZPoint-.5-\Zpos) -- (\YYPoint+.5+\Ypos,-\ZZPoint-.5-\Zpos);
+        \end{scope}
+    }{}
+}%
+
+\NewDocumentCommand{\KeccakYArrow}{O{} m m m m m m}{%
+    \def\XPoint{#2}
+    \def\YPoint{#3}
+    \def\ZPoint{#4}
+    \def\XXPoint{#5}
+    \def\YYPoint{#6}
+    \def\ZZPoint{#7}
+    \ifnumcomp{\YPoint}{=}{\YYPoint}{%
+        \begin{scope}[canvas is xz plane at y=\YGridMax+\Ypos]
+          \draw[* new-latex new, line width=1pt, arrow head=4pt] (\XPoint+.5+\Xpos,\ZPoint-.5-\Zpos) -- (\XXPoint+.5+\Xpos,-\ZZPoint-.5-\Zpos);
+        \end{scope}
+    }{}
+}%
+
+\NewDocumentCommand{\KeccakZArrow}{O{} m m m m m m}{%
+    \def\XPoint{#2}
+    \def\YPoint{#3}
+    \def\ZPoint{#4}
+    \def\XXPoint{#5}
+    \def\YYPoint{#6}
+    \def\ZZPoint{#7}
+    \ifnumcomp{\ZPoint}{=}{\ZZPoint}{%
+        \begin{scope}[canvas is xy plane at z=-\Zpos]
+          \draw[* new-latex new, line width=1pt, arrow head=4pt] (\XPoint+.5+\Xpos,\YPoint+.5+\Ypos) -- (\XXPoint+.5+\Xpos,\YYPoint+.5+\Ypos);
+        \end{scope}
+    }{}
+}%
+
+\usetikzlibrary{3d, decorations.pathreplacing} %% Added decorations.pathreplacing for braces
+
+%% Define the orientation of the state (matching the top-right z slant in the image)
+\tikzstyle{keccak}=[
+    x={(1.0cm,0.0cm)},
+    y={(0.0cm,0.85cm)},
+    z={(-0.45cm,-0.35cm)}
+]
+
+%% Default highlight colour
+\def\KeccakHighlightColour{black!30}
+
+%% Correct the plane
+\makeatletter
+\tikzoption{canvas is xy plane at z}[]{%
+  \def\tikz@plane@origin{\pgfpointxyz{0}{0}{#1}}%
+  \def\tikz@plane@x{\pgfpointxyz{1}{0}{#1}}%
+  \def\tikz@plane@y{\pgfpointxyz{0}{1}{#1}}%
+  \tikz@canvas@is@plane
+}
+\makeatother
+
+%% Document
+\begin{document}
+\begin{tikzpicture}[keccak, font=\Large]
+
+    %% x, y, z Coordinate Axes
+    \draw[thick,->] (-2.5,-2,0) -- (-1.2,-2,0) node[anchor=west]{$x$};
+    \draw[thick,->] (-2.5,-2,0) -- (-2.5,-0.7,0) node[anchor=south]{$y$};
+    \draw[thick,->] (-2.5,-2,0) -- (-2.5,-2,-1.3) node[anchor=south east]{$z$};
+
+    %% Define the dimensions of the state (5 x 5 x 8)
+    \KeccakDimension{5}{5}{8}{0}{0}{0}
+
+    %% Highlight a Plane: Plane(2) at top (y = 4 in grid coordinates)
+    \KeccakDefColour{teal!45}
+    \foreach \x in {0,...,4} {
+        \foreach \z in {0,...,7} {
+            \KeccakPoint{\x}{4}{\z}
+        }
+    }
+
+    %% Highlight a Lane: Lane(2, 4) along the right edge (x = 4, y = 1 in grid coordinates)
+    \KeccakDefColour{blue!60}
+    \foreach \z in {0,...,7} {
+        \KeccakPoint{4}{1}{\z}
+    }
+
+    %% Draw the grid lines
+    \KeccakState
+
+    %% 1. X-axis indices (bottom edge: 3, 4, 0, 1, 2) + Brace
+    \foreach \idx/\val in {0/0, 1/1, 2/2, 3/3, 4/4} {
+        \node[below=4pt] at (\idx+0.5, 0, 0) {$\val$};
+    }
+    \draw[decorate, decoration={brace, amplitude=8pt, mirror, raise=26pt}, very thick]
+        (0,0,0) -- (5,0,0) node[midway, below=36pt] {$x$};
+
+    %% 2. Y-axis indices (left edge: 3, 4, 0, 1, 2) + Brace
+    \foreach \idx/\val in {0/0, 1/1, 2/2, 3/3, 4/4} {
+        \node[left=5pt] at (0, \idx+0.5, 0) {$\val$};
+    }
+    \draw[decorate, decoration={brace, amplitude=8pt, raise=28pt}, very thick]
+        (0,0,0) -- (0,5,0) node[midway, left=38pt] {$y$};
+
+    %% 3. Z-axis indices (top-left receding edge: 0, 1, 2, 3, ..., w-1) + Brace
+    \foreach \idx/\val in {0/0, 1/1, 2/2, 3/3, 5/\dots, 7/63} {
+        \node[above=4pt, left=5pt] at (0, 5, -\idx-0.5) {$\val$};
+    }
+
+    \draw[decorate, decoration={brace, amplitude=8pt, raise=32pt}, very thick]
+        (0,5,0) -- (0,5,-8) node[midway, above=40pt, left=30pt] {$z$};
+
+    %% Structure Labels (updated to match the 3,4,0,1,2 grid labels)
+    \draw node[anchor=west, color=teal!80!black] at (7, 5.5, -4) {$\mathbf{Plane(4)}$};
+    \draw node[anchor=west, color=blue!80!black] at (7, 3, -4) {$\mathbf{Lane(4,1)}$};
+
+\end{tikzpicture}
+\end{document}
