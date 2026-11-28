@@ -510,7 +510,7 @@ The \state{SQUEEZING_SEND_STATE_TO_PERMUTE_TO_OUTPUT} is a transitory state, aft
 
 To break the squeezing phase loop, the $\mathrm{done\_output\_buffer}$ flag needs to be asserted to reach the terminal \state{DONE} state. This happens when the desired output length is reached by a counter at the output of the output processing stage. Note that it is not possible to add to the $\mathrm{output\_length}$ parameter here to continue squeezing. If we want to map successive calls to the incremental squeeze function with SHAKE128 or SHAKE256 in software to hardware accelerated code with LOCO-SHA3 or LOCO-SHAKE it necessary to compute the total number of bytes to be squeezed in advance. It is not a problem to retrieve these values incrementally from the LOCO-SHA3 output stream because the handshake mechanism allows us to stall the output stream, but the total output length needs to be set at the \state{IDLE} state.
 
-\section{Constrained-random verification}
+\section{Constrained-Random Verification}
 
 \begin{sidewaysfigure}[p]
     \centering

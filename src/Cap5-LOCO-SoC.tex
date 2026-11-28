@@ -1,21 +1,77 @@
-\chapter{Integrating the LOCO-SHA3 Coprocessor into a RISC-V System} \label{cap:dev_LOCO_SoC}
+\chapter{Integrating the LOCO-SHAKE Coprocessor into a RISC-V System} \label{cap:dev_LOCO_SoC}
 
 In this chapter, we present the LOCO-SoC system, a RISC-V microcontroller integrating the LOCO-SHAKE architecture as a loosely-coupled accelerator. LOCO-SoC was developed as part of the project's experimental setup to run application code with hardware accelerated implementations of the SHA-3 extendable output functions.
 
 The code for the LOCO-SoC system is open-source and available on Github\footnote[1]{\href{https://github.com/ArkhamKnightGPC/LOCO-SoC}{github.com/ArkhamKnightGPC/LOCO-SoC}}. The RTL description of the SoC was developed in VHDL, the AMD Vivado tool was used to implement the design on the Nexys4 DDR board and the C code for the experiments was compiled using the official RISC-V GNU toolchain.
 
-The LOCO-SoC system is based on the NEORV32 microcontroller, a 32-bit highly-configurable open-source RISC-V compatible processor system. The NEORV32 project is implemented in behavioral, platform-independent VHDL and optimized for minimal resource utilization on FPGA platforms or, equivalently, area consumption on physical ASIC implementations. LOCO-SoC is used to compare runtime metrics for CROSS and SLH-DSA reference software implementations against hardware accelerated implementations where LOCO-SHAKE driver functions are used in SHA-3 based routines. The goal of the experiments is to prove performance improvements due to the integration of the LOCO-SHAKE architecture as a hardware accelerator and analyse the resource utilization trade-off that needs to be considered when integrating a hardware accelerator module.
+The LOCO-SoC system is based on the NEORV32 project, a 32-bit highly-configurable open-source RISC-V compatible processor system. The NEORV32 system is implemented in behavioral, platform-independent VHDL. Systems that target programmable logic blocks to act as a processor, like NEORV32, are called soft core systems. In contrast, hard core-based microprocessors are implemented directly on silicon with a specific process node technology \cite{maxfield2004design}.
 
-LOCO-SoC integrates the LOCO-SHAKE coprocessor connecting it to the NEORV32 system interconnect as a memory-mapped peripheral. As illustrated in Figure~\ref{fig:LOCO_SoC}, integration relies on a Memory-Mapped I/O (MMIO) wrapper attached to the internal processor bus system. The wrapper maps the accelerator's control, configuration, and data streaming registers into dedicated CPU physical address space. This loosely-coupled configuration enables data transfers to proceed via standard load and store instructions throught the memory bus instructions without altering internal CPU execution logic or requiring custom instruction set extensions.
+It is important to note that in NEORV32 proprietary external memory blocks are not instantiated in the base design, internal instruction and data memory can be mapped directly onto the FPGA's primitives. For the experiments presented in this monograph, targeting category 1 parameter sets for CROSS and SLH-DSA, this memory setup is sufficient. Applications with higher memory requirements would require additional external memory block that are provided in development boards alongside the FPGA chip and can be instantiated in the IP catalog of EDA tools like Intel Quartus Prime and AMD Vivado.
 
-\begin{figure}[h!]
+The NEORV32 system is optimized for minimal resource utilization on FPGA platforms or, equivalently, area consumption on physical ASIC implementations. The top entity in the NEORV32 processor is highly configurable, as shown in Figure~\ref{fig:neorv32_big_picture}. Many RISC-V extensions and modules are provided in the project allowing improvements in performance in exchange for a larger memory footprint, but these modules are optional and can be configured according to the demands of the target system and its applications.
+
+\begin{figure}[htbp]
+    \centering
+    \caption{Block diagram for the NEORV32 Processor}
+    \includegraphics[width=\linewidth]{images/neorv32_processor.png}
+    \label{fig:neorv32_big_picture}
+    \par\vspace{0.01cm}
+    {\footnotesize \raggedright Source: \cite{neorv32}\par}
+\end{figure}
+
+LOCO-SoC is used to compare runtime metrics for CROSS and SLH-DSA reference software implementations against hardware accelerated implementations where custom functions developed with the LOCO-SHAKE driver are used to replace SHA-3 based routines.
+
+As mentioned in Chapter~\ref{cap:dev_LOCO_SHA3}, the LOCO-SHAKE variant is prefered in this experimental setup because the CROSS and SLH-DSA target applications use only the SHAKE128 and SHAKE256 functions from the SHA-3 standard.
+
+The integration of LOCO-SHAKE into a RISC-V system allows us to test the coprocessor developed in real applications and not just testbench simulations. The goal of the experiments designed for LOCO-SoC is to prove that LOCO-SHAKE can bring considerable performance improvements as a hardware accelerator.
+
+\begin{figure}[htbp]
     \centering
     \caption{Organization of modules in the LOCO-SoC system}
-    \includegraphics[width=.8\textwidth]{images/LOCO_SoC.pdf}
+    \includegraphics[width=.8\linewidth]{images/LOCO_SoC.pdf}
     \label{fig:LOCO_SoC}
     \par\vspace{0.01cm}
     {\footnotesize \raggedright Source: the author\par}
 \end{figure}
+
+Figure~\ref{fig:LOCO_SoC} shows a block diagram with the main components of the LOCO-SoC system.
+
+Note that NEORV32 features separate bus interfaces to access data and instructions in the system memory, like a Harvard architecture. However, as shown in Figure ~\ref{fig:address_space}, the data memory (DMEM) and the instruction memory (IMEM) share the same physical address space, like a Von Neumann architecture and it is possible to write to the IMEM address space by using its dedicated interface.
+
+Note that the address space in programmer model shown in Figure ~\ref{fig:address_space} supports up to $2^{32}$ bytes, which would require an unfeasible amount of memory resources for synthesis on an FPGA. The sizes for each memory reason are defined by VHDL generics in the NEORV32 top-entity. Only the required resources defined by these parameters are synthesized. If software running on NEORV32 executes a LOAD or STORE instruction accessing a memory region that was not instantiated during synthesis, the operation fails and returns zeros. Getting zeroes returned for a memory LOAD instruction is a strong indication of an out-of-bounds memory access.
+
+\begin{figure}[htbp]
+    \centering
+    \caption{The NEORV32 address space layout}
+    \includegraphics[width=\linewidth]{images/address_space.png}
+    \label{fig:address_space}
+    \par\vspace{0.01cm}
+    {\footnotesize \raggedright Source: \cite{neorv32}\par}
+\end{figure}
+
+In a SoC architecture, the only way the CPU can read or write data outside its register bank is using STORE and LOAD instructions to interact with the system's memory. Therefore, in order to exchange data with the CPU via the system bus, loosely-coupled peripherals must use a portion of the system's memory address space which is accessible to the CPU.
+
+Each memory word in this portion of the system memory corresponds to an internal registers in the peripheral called a memory-mapped register. So the CPU can read and write values to the peripheral's memory-mapped registers by accessing their corresponding positions in the system's memory with LOAD and STORE instructions.
+
+To integrate LOCO-SHAKE as a hardware accelerator, we are particularly interested in mechanisms to perform data transfers between the system memory and peripherals that must manipulate input and output data streams for strings of arbitrary size.
+
+In software, the input message to a SHA-3 based function is stored during the C code execution to some contiguous region in the system memory. For hardware acceleration, each memory word in this regions must be provided to LOCO-SHAKE via a memory mapped registers over multiple clock cycles. Similarly, the output string which spans multiple words and can have arbitrary size for the SHAKE128 and SHAKE256 functions must be written to some contiguous region in the system memory so that when execution resumes in the CPU, the output can be manipulated as an ordinary string object.
+
+There are three main I/O techniques for handling data transfers between peripherals and system memory \cite{bulic}:
+
+\begin{enumerate}[label=(\alph*)]
+    \item \textbf{Programmed I/O (PIO)} is the technique that requires the least specialised hardware. In PIO, the CPU is responsible for the reception and transmission of all data between the peripheral and the system memory. Because the CPU operates at a higher clock frequency than the peripheral, it is often necessary for the CPU to wait in an idle state checking the peripheral's status until a transfer can be completed, this is called pooling or busy-waiting.
+    \item \textbf{Interrupt-Driven I/O} handles the context switch from the peripheral to the CPU via interrupts. The data transfer routine is executed as an interrupt service program and the CPU no longer needs to pool the peripheral's status. There are drawbacks for the peripheral's performance as an interrupt request can be deferred in case another interrupt with a higher priority occurs or a critical process is executing and cannot be interrupted.
+    \item \textbf{Direct Memory Access (DMA)} allows the peripheral to access the main memory without any LOAD or STORE instruction being executed by the CPU. During a DMA transfer, the main memory's address and data buses are driven by a specialised device called a DMA controller. This controller usually contains a FIFO buffer to store the received data temporarily in order to account for the different speeds of the peripheral and the memory.
+\end{enumerate}
+
+For the sake of simplicity, LOCO-SoC implements a PIO approach to communicate with LOCO-SHAKE. While this appraoch minimizes resource utilization on FPGA, it is important to note that interrupt-driven I/O or the use of a DMA controller are more performant strategies and can help mitigate the communication delays in the system bus, which are an important factor in the coprocessor's performance.
+
+\textcolor{red}{acho que falta só comentar detalhes do SLINK e CFS para acabar essa seção}
+
+\section{Vivado Implementation}
+
+\textcolor{red}{apresentar resultados de implementação do Vivado e aproveitar para aprofundar nos conceitos importantes que surgirem}
 
 \section{Dedicated Software Driver for LOCO-SHAKE}
 
