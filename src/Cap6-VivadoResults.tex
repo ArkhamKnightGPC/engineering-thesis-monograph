@@ -1,0 +1,119 @@
+\chapter{Vivado Implementation} \label{cap:vivadoResults}
+
+The LOCO-SoC system was synthesized with Xilinx Vivado 2026.1 and implemented on the Xilinx Artix XC7A100T-CSG324-1 FPGA in the Digilent Nexys4 DDR development board. Note that following the NIST's recommendation for reporting FPGA implementation metrics for PQC, an FPGA from the Artix-7 family was used.
+
+The results reported here are post-synthesis and post-implementation, representing the final design placed and routed onto the target FPGA.
+
+\section{Static Timing Analysis}
+
+\textcolor{red}{comentar sobre static timing analysis: condições de setup, hold, violações}
+
+\begin{table}[h!]
+    \centering
+    \caption{Vivado post-implementation design timing summary}
+    \renewcommand{\arraystretch}{1.3}
+    \setlength{\tabcolsep}{10pt}
+    \rowcolors{2}{gray!5}{white}
+    \resizebox{0.99\textwidth}{!}{
+    \begin{tabular}{|l|c|c|c|c|}
+        \hline
+        Timing Check & Worst Slack & Total Negative Slack & Failing Endpoints & Total Endpoints \\
+        \hline
+        Setup & 0.898 ns (WNS) & 0.000 ns (TNS) & 0 & 56,660 \\
+        \hline
+        Hold & 0.014 ns (WHS) & 0.000 ns (THS) & 0 & 56,660 \\
+        \hline
+        %Pulse Width & 2.633 ns (WPWS) & 0.000 ns (TPWS) & 0 & 26,902 \\
+        %\hline
+    \end{tabular}
+    \label{tab:timing_summary}}
+    \par\vspace{0.1cm}
+    {\footnotesize \raggedright Source: the author\par}
+\end{table}
+
+To minimize handshake stalls, both the RX and TX buffers were configured to this maximum depth of 32768 words. However, these deep FIFO buffers caused setup timing violations during implementation on the FPGA. This means that similar to the decoupling buffer, the depth of the SLINK buffers generates long combinational paths that in the maximal configuration had propagation delays bigger than the system clock's period.
+
+To solve this issue, a Phase-Locked Loop (PLL) was introduced into LOCO-SoC to generate a clock signal operating at the same phase, but at a lower frequency than the 100MHz on-board oscillator provided by the Nexys4 DDR board. The PLL output clock operates at 80MHz. This implies the new clock period for LOCO-SoC was increased from 10ns to 12.5ns.
+
+Table~\ref{tab:timing_summary} shows that the final version of the LOCO-SoC system presents no setup or hold violations.
+
+\section{FPGA Resource Utilization}
+
+Table~\ref{tab:utilization_summary} shows how many of each primitive type on the FPGA was used to place and route the LOCO-SoC system. Note that the area footprint for the system is small on the FPGA, the only resource with a high utilization are the BRAM primitives. This is a direct consequence of the SLINK buffer sizes that were maximized to help optimize for performance.
+
+\begin{table}[h!]
+    \centering
+    \caption{Vivado post-implementation FPGA resource utilization summary}
+    \renewcommand{\arraystretch}{1.3}
+    \setlength{\tabcolsep}{10pt}
+    \rowcolors{2}{gray!5}{white}
+    \begin{tabular}{|l|c|c|c|}
+        \hline
+        Resource & Used & Available & Utilization (\%) \\
+        \hline
+        LUT & 19,277 & 63,400 & 30.41\% \\
+        \hline
+        LUTRAM & 24 & 19,000 & 0.13\% \\
+        \hline
+        FF & 26,731 & 126,800 & 21.08\% \\
+        \hline
+        BRAM & 99 & 135 & 73.33\% \\
+        \hline
+        IO & 14 & 210 & 6.67\% \\
+        \hline
+        PLL & 1 & 6 & 16.67\% \\
+        \hline
+    \end{tabular}
+    \label{tab:utilization_summary}
+    \par\vspace{0.1cm}
+    {\footnotesize \raggedright Source: the author\par}
+\end{table}
+
+\section{Power Analysis}
+
+\textcolor{red}{Introduzir fórmula para estimar consumo de potência com probabilidade de transição e fator alpha}
+
+To present essential concepts to estimate power dissipation in CMOS digital circuits, we assume a lumped capacitance model.
+
+State information in digital circuits is stored in the load capacitances. A charged capacitor represents a digital 1, and a discharged capacitor represents a digital 0. When a CMOS transistor switches on, charge is stored in its associated capacitance and when the transistor switches off, the capacitor discharges. To analyze power consumption in a digital CMOS circuit, we are interested in the $0 to 1$ transitions that store energy in the circuit's load capacitances.
+
+The power report data shown in Table~\ref{tab:power_summary} was generated from the implemented LOCO-SoC design using Vivado's default switching activity assumptions.
+
+\begin{table}[h!]
+    \centering
+    \caption{Vivado post-implementation power report summary}
+    \renewcommand{\arraystretch}{1.3}
+    \setlength{\tabcolsep}{10pt}
+    \rowcolors{2}{gray!5}{white}
+    \resizebox{0.99\textwidth}{!}{
+    \begin{tabular}{|l|l|c|c|}
+        \hline
+        Power Category & Component / Metric & Power / Value & Share / Details \\
+        \hline
+        \multirow{6}{*}{Dynamic Power (0.218 W)} & PLL & 0.101 W & 46\% of dynamic \\
+        \cline{2-4}
+         & Clocks & 0.048 W & 22\% of dynamic power \\
+        \cline{2-4}
+         & BRAM & 0.034 W & 16\% of dynamic power \\
+        \cline{2-4}
+         & Signals & 0.020 W & 9\% of dynamic power \\
+        \cline{2-4}
+         & Logic & 0.015 W & 7\% of dynamic power \\
+        \cline{2-4}
+         & I/O & $<$ 0.001 W & 0\% of dynamic power \\
+        \hline
+        Static Power (0.102 W) & Device Static & 0.102 W & 32\% of total \\
+        \hline
+        \textbf{Total On-Chip Power} & \textbf{Dynamic + Static} & \textbf{0.320 W} & \textbf{68\% dynamic / 32\% static} \\
+        \hline
+        \multirow{3}{*}{Thermal Summary} & Junction Temperature & 26.5 $^{\circ}$C & Ambient: 25.0 $^{\circ}$C \\
+        \cline{2-4}
+         & Thermal Margin & 58.5 $^{\circ}$C & 12.7 W headroom \\
+        \cline{2-4}
+         & Effective $\theta_{JA}$ & 4.6 $^{\circ}$C/W & Confidence: Medium \\
+        \hline
+    \end{tabular}
+    \label{tab:power_summary}}
+    \par\vspace{0.1cm}
+    {\footnotesize \raggedright Source: the author\par}
+\end{table}

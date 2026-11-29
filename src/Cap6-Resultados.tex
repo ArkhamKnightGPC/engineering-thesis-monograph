@@ -1,45 +1,84 @@
 \chapter{Results} \label{cap:resultados}
 
-\section{Hardware Performance Monitor metrics for LOCO-SoC}
+The NEORV32 address space has a reserved read-only \texttt{BOOTROM} region that contains a compiled binary for a bootloader program. The NEORV32 bootloader allows programs to loaded into the instruction memory at run time using the NEORV32 UART module, as shown in Figure~\ref{fig:TeraTermTransfer}.
 
-\subsection{Metrics for SHAKE128 and SHAKE256 runs}
+\begin{figure}[htbp]
+    \centering
+    \caption{Uploading a compiled binary to IMEM with the NEORV32 bootloader}
+    \includegraphics[width=\linewidth]{images/TeraTermTransfer.PNG}
+    \label{fig:TeraTermTransfer}
+    \par\vspace{0.01cm}
+    {\footnotesize \raggedright Source: the author\par}
+\end{figure}
+
+The Nexys4 DDR development board includes a USB-UART bridge to transmit and receive serial data with the NEORV32 UART module. The host computer responsible for loading the compiled binaries and collecting the output data from LOCO-SoC can establish a serial connection with the FPGA using Windows COM port commands. For this purpose, the open-source TeraTerm\footnote[1]{\href{https://teratermproject.github.io/index-en.html}{teratermproject.github.io}} terminal was used.
+
+It is possible to modify VHDL generics in the RTL code to boot a custom compiled binary for a different program, but in this work the default bootloader binary was used. However, if compiled binaries for each experiment on LOCO-SoC were loaded to the instruction memory during synthesis, it would be necessary to generate a different bitstream to program the FPGA for each experiment.
+
+\section{Experimental methodology}
+
+Using the bootloader program makes the experimental procedure a lot simpler. The design is implemented and loaded on the FPGA only once, and multiple compiled binaries can be generated and loaded into LOCO-SoC with the design already running on the FPGA.
+
+Results reported here cover a total of seven different experiments, each corresponding to a different compiled binary loaded via the NEORV32 bootloader.
+
+\begin{enumerate}[label=(\alph*)]
+    \item \textbf{SHAKE128 and SHAKE256 experiment}: this experiment tests SHAKE128 and SHAKE256 executions across eight input/output string sizes up to 8192 bytes. The goal of this experiment is to check the functional correctness of the LOCO-SHAKE drive, and also to isolate the accelerated function to HPM metrics obtained by LOCO-SHAKE as a hardware accelerator for different input/output sizes.
+    \item \textbf{CROSS experiments}: these experiments assess HPM metrics for the three functions in the CROSS signature scheme (\texttt{KeyGen}, \texttt{Sign} and \texttt{Verify}) for both the \texttt{RSDP} and \texttt{RSDP(G)} variants under the NIST Category 1 \texttt{CROSS-fast} parameter sets.
+    \item \textbf{SLH-DSA experiments}: these experiments assess HPM metrics for the \texttt{KeyGen}, \texttt{Sign} and \texttt{Verify} functions in SLH-DSA for the \texttt{shake-128f} parameter set.
+\end{enumerate}
+
+\section{HPM Metrics for SHAKE128 and SHAKE256}
 
 \begin{table}[h!]
-    \centering
-    \definecolor{gainGreen}{RGB}{210, 245, 210}
-    \caption{HPM metrics and speedup for SHAKE128 and SHAKE256 runs}
-    \label{tab:hpms_shakes}
-    \resizebox{\textwidth}{!}{
-    \begin{tabular}{|c|c|ccc|ccc|}
-        \hline
-        I/O String Sizes & & \multicolumn{3}{c|}{SHAKE128} & \multicolumn{3}{c|}{SHAKE256} \\
-         & & Reference & Accelerated with LOCO-SHAKE & Gain & Reference & Accelerated with LOCO-SHAKE & Gain \\
-        \hline
-        64 bytes & active clock cycles & 108468 & 7034 & \cellcolor{gainGreen}15.42$\times$ & 108468 & 7036 & \cellcolor{gainGreen}15.42$\times$ \\
-        & retired instructions & 176007 & 152907 & \cellcolor{gainGreen}1.15$\times$ & 176007 & 152908 & \cellcolor{gainGreen}1.15$\times$ \\
-        \hline
-        256 bytes & active clock cycles & 338077 & 27194 & \cellcolor{gainGreen}12.43$\times$ & 338077 & 27196 & \cellcolor{gainGreen}12.43$\times$ \\
-        & retired instructions & 215782 & 159132 & \cellcolor{gainGreen}1.36$\times$ & 215782 & 159130 & \cellcolor{gainGreen}1.36$\times$ \\
-        \hline
-        1024 bytes & active clock cycles & 1439903 & 107834 & \cellcolor{gainGreen}13.35$\times$ & 1623289 & 107836 & \cellcolor{gainGreen}15.05$\times$ \\
-        & retired instructions & 409622 & 175931 & \cellcolor{gainGreen}2.33$\times$ & 439708 & 175932 & \cellcolor{gainGreen}2.50$\times$ \\
-        \hline
-        4096 bytes & active clock cycles & 5480435 & 430394 & \cellcolor{gainGreen}12.73$\times$ & 6580751 & 430396 & \cellcolor{gainGreen}15.29$\times$ \\
-        & retired instructions & 1105157 & 231333 & \cellcolor{gainGreen}4.78$\times$ & 1285787 & 231334 & \cellcolor{gainGreen}5.56$\times$ \\
-        \hline
-    \end{tabular}}
+\centering
+\definecolor{gainGreen}{RGB}{210, 245, 210}
+\caption{HPM metrics and speedup for SHAKE128 and SHAKE256 runs}
+\label{tab:hpms_shakes}
+\resizebox{\textwidth}{!}{
+\begin{tabular}{|c|c|ccc|ccc|}
+    \hline
+    I/O String Sizes & & \multicolumn{3}{c|}{SHAKE128} & \multicolumn{3}{c|}{SHAKE256} \\
+        & HPM & Reference & Accelerated & Gain & Reference & Accelerated & Gain \\
+    \hline
+    64 bytes & \texttt{CYCLE} & 108468 & 6956 & \cellcolor{gainGreen}15.59$\times$ & 108468 & 6958 & \cellcolor{gainGreen}15.59$\times$ \\
+    & \texttt{INSTRET} & 176007 & 152891 & \cellcolor{gainGreen}1.15$\times$ & 176007 & 152895 & \cellcolor{gainGreen}1.15$\times$ \\
+    \hline
+    128 bytes & \texttt{CYCLE} & 123876 & 13676 & \cellcolor{gainGreen}9.06$\times$ & 123876 & 13678 & \cellcolor{gainGreen}9.06$\times$ \\
+    & \texttt{INSTRET} & 179221 & 158161 & \cellcolor{gainGreen}1.13$\times$ & 179218 & 158162 & \cellcolor{gainGreen}1.13$\times$ \\
+    \hline
+    256 bytes & \texttt{CYCLE} & 338077 & 27116 & \cellcolor{gainGreen}12.47$\times$ & 338077 & 27118 & \cellcolor{gainGreen}12.47$\times$ \\
+    & \texttt{INSTRET} & 215782 & 159120 & \cellcolor{gainGreen}1.36$\times$ & 215782 & 159118 & \cellcolor{gainGreen}1.36$\times$ \\
+    \hline
+    512 bytes & \texttt{CYCLE} & 766481 & 53996 & \cellcolor{gainGreen}14.20$\times$ & 766481 & 53998 & \cellcolor{gainGreen}14.19$\times$ \\
+    & \texttt{INSTRET} & 288869 & 161885 & \cellcolor{gainGreen}1.78$\times$ & 288869 & 161883 & \cellcolor{gainGreen}1.78$\times$ \\
+    \hline
+    1024 bytes & \texttt{CYCLE} & 1439903 & 107756 & \cellcolor{gainGreen}13.36$\times$ & 1623289 & 107758 & \cellcolor{gainGreen}15.06$\times$ \\
+    & \texttt{INSTRET} & 409622 & 175913 & \cellcolor{gainGreen}2.33$\times$ & 439708 & 175914 & \cellcolor{gainGreen}2.50$\times$ \\
+    \hline
+    2048 bytes & \texttt{CYCLE} & 2786747 & 215276 & \cellcolor{gainGreen}12.94$\times$ & 3336905 & 215278 & \cellcolor{gainGreen}15.50$\times$ \\
+    & \texttt{INSTRET} & 641465 & 194400 & \cellcolor{gainGreen}3.30$\times$ & 731794 & 194398 & \cellcolor{gainGreen}3.76$\times$ \\
+    \hline
+    4096 bytes & \texttt{CYCLE} & 5480435 & 430316 & \cellcolor{gainGreen}12.74$\times$ & 6580751 & 430318 & \cellcolor{gainGreen}15.29$\times$ \\
+    & \texttt{INSTRET} & 1105160 & 231318 & \cellcolor{gainGreen}4.78$\times$ & 1285787 & 231319 & \cellcolor{gainGreen}5.56$\times$ \\
+    \hline
+    8192 bytes & \texttt{CYCLE} & 10867811 & 860396 & \cellcolor{gainGreen}12.63$\times$ & 13068443 & 860398 & \cellcolor{gainGreen}15.19$\times$ \\
+    & \texttt{INSTRET} & 2037277 & 305087 & \cellcolor{gainGreen}6.68$\times$ & 2398549 & 305088 & \cellcolor{gainGreen}7.86$\times$ \\
+    \hline
+\end{tabular}}
+\par\vspace{0.05cm}
+{\footnotesize \raggedright Source: the author \par}
 \end{table}
 
 \begin{figure}[h!]
     \centering
-    \caption{HPM metrics as a function of I/O string sizes for SHAKE128 and SHAKE256}
-    \includegraphics[width=.9\textwidth]{images/py_plots/shake_performance_metrics.png}
+    \caption{HPM metrics for SHAKE128 and SHAKE256 calls on LOCO-SoC}
+    \includegraphics[width=\linewidth]{images/py_plots/shake_performance_metrics.png}
     \label{fig:SHAKE128_SHAKE256_experiment_plot}
     \par\vspace{0.01cm}
     {\footnotesize \raggedright Source: the author \par}
 \end{figure}
 
-\subsection{Metrics for CROSS functions}
+\section{HPM Metrics for CROSS functions}
 
 \begin{table}[h!]
     \centering
@@ -50,15 +89,15 @@
         \hline
         & & KEYGEN & SIGN & VERIFY & TOTAL \\
         \hline
-        Reference & active clock cycles & 5309620 & 353461408 & 184549756 & 543320784 \\
-        & retired instructions & 1301158 & 83242706 & 42752582 & 127296446 \\
+        Reference & \texttt{CYCLE} &  &  &  &  \\
+        & \texttt{INSTRET} &  &  &  &  \\
         \hline
-        Accelerated with LOCO-SHAKE & active clock cycles & 2933805 & 263842804 & 129495020 & 396271629 \\
-        & retired instructions & 902827 & 67470671 & 33031981 & 101405479 \\
+        Accelerated & \texttt{CYCLE} &  &  &  &  \\
+        & \texttt{INSTRET} &  &  &  &  \\
         \hline
         \hline
-        \rowcolor{green!5} \multicolumn{2}{|c|}{Speedup} & 1.81$\times$ & 1.34$\times$ & 1.43$\times$ & 1.37$\times$ \\
-        \rowcolor{green!5} \multicolumn{2}{|c|}{Retired Instructions Gain} & 1.44$\times$ & 1.23$\times$ & 1.29$\times$ & 1.26$\times$ \\
+        \rowcolor{green!5} \multicolumn{2}{|c|}{Speedup} & $\times$ & $\times$ & $\times$ & $\times$ \\
+        \rowcolor{green!5} \multicolumn{2}{|c|}{Retired Instructions Gain} & $\times$ & $\times$ & $\times$ & $\times$ \\
         \hline
     \end{tabular}}
 \end{table}
@@ -74,22 +113,22 @@
         \hline
         & & KEYGEN & SIGN & VERIFY & TOTAL \\
         \hline
-        Reference & active clock cycles & 10888975 & 594410838 & 331002073 & 936301886 \\
-        & retired instructions & 2192751 & 113649767 & 64621418 & 180463936 \\
+        Reference & \texttt{CYCLE} &  &  &  &  \\
+        & \texttt{INSTRET} &  &  &  &  \\
         \hline
-        Accelerated with LOCO-SHAKE & active clock cycles & 9664991 & 534593663 & 285061960 & 829320614 \\
-        & retired instructions & 1982618 & 103350486 & 55943830 & 161276934 \\
+        Accelerated & \texttt{CYCLE} &  &  &  &  \\
+        & \texttt{INSTRET} &  &  &  &  \\
         \hline
         \hline
-        \rowcolor{green!5} \multicolumn{2}{|c|}{Speedup} & 1.13$\times$ & 1.11$\times$ & 1.16$\times$ & 1.13$\times$ \\
-        \rowcolor{green!5} \multicolumn{2}{|c|}{Retired Instructions Gain} & 1.11$\times$ & 1.10$\times$ & 1.16$\times$ & 1.12$\times$ \\
+        \rowcolor{green!5} \multicolumn{2}{|c|}{Speedup} & $\times$ & $\times$ & $\times$ & $\times$ \\
+        \rowcolor{green!5} \multicolumn{2}{|c|}{Retired Instructions Gain} & $\times$ & $\times$ & $\times$ & $\times$ \\
         \hline
     \end{tabular}}
 \end{table}
 %Accelerated with LOCO-SHAKE & active clock cycles & 9653499 & 568673154 & 329149975 & 907476628 \\
         %& retired instructions & 1980986 & 109275265 & 64318563 & 175574814 \\
 
-\subsection{Metrics for SLH-DSA functions}
+\section{HPM Metrics for SLH-DSA functions}
 
 \begin{table}[h!]
     \centering
@@ -100,15 +139,15 @@
         \hline
         & & KEYGEN & SIGN & VERIFY & TOTAL \\
         \hline
-        Reference & active clock cycles & 452304849 & 1975794896 & 632470551 & 3060570296 \\
-        & retired instructions & 76326569 & 1779918092 & 106715279 & 1962959940 \\
+        Reference & \texttt{CYCLE} & &  &  &  \\
+        & \texttt{INSTRET} &  &  &  &  \\
         \hline
-        Accelerated with LOCO-SHAKE & active clock cycles & 27758604 & 649635942 & 71449494 & 748844040 \\
-        & retired instructions & 4521074 & 102139307 & 11370320 & 118030701 \\
+        Accelerated & \texttt{CYCLE} &  &  &  &  \\
+        & \texttt{INSTRET} &  &  &  &  \\
         \hline
         \hline
-        \rowcolor{green!5} \multicolumn{2}{|c|}{Speedup} & 16.29$\times$ & 3.04$\times$ & 8.85$\times$ & 4.09$\times$ \\
-        \rowcolor{green!5} \multicolumn{2}{|c|}{Retired Instructions Gain} & 16.88$\times$ & 17.43$\times$ & 9.39$\times$ & 16.63$\times$ \\
+        \rowcolor{green!5} \multicolumn{2}{|c|}{Speedup} & $\times$ & $\times$ & $\times$ & $\times$ \\
+        \rowcolor{green!5} \multicolumn{2}{|c|}{Retired Instructions Gain} & $\times$ & $\times$ & $\times$ & $\times$ \\
         \hline
     \end{tabular}}
 \end{table}
