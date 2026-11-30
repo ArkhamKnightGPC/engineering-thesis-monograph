@@ -1,6 +1,6 @@
 \chapter{Results} \label{cap:resultados}
 
-The NEORV32 address space has a reserved read-only \texttt{BOOTROM} region that contains a compiled binary for a bootloader program. The NEORV32 bootloader allows programs to loaded into the instruction memory at run time using the NEORV32 UART module, as shown in Figure~\ref{fig:TeraTermTransfer}.
+The NEORV32 address space has a reserved read-only \texttt{BOOTROM} region that contains a compiled binary for a bootloader program. The NEORV32 bootloader allows programs to loaded into the instruction memory at run time using the NEORV32 UART module as shown in Figure~\ref{fig:TeraTermTransfer}.
 
 \begin{figure}[htbp]
     \centering
@@ -11,27 +11,27 @@ The NEORV32 address space has a reserved read-only \texttt{BOOTROM} region that 
     {\footnotesize \raggedright Source: the author\par}
 \end{figure}
 
-The Nexys4 DDR development board includes a USB-UART bridge to transmit and receive serial data with the NEORV32 UART module. The host computer responsible for loading the compiled binaries and collecting the output data from LOCO-SoC can establish a serial connection with the FPGA using Windows COM port commands. For this purpose, the open-source TeraTerm\footnote[1]{\href{https://teratermproject.github.io/index-en.html}{teratermproject.github.io}} terminal was used.
+The Nexys4 DDR development board includes a USB-UART bridge to transmit and receive serial data with the NEORV32 UART module. The host computer responsible for loading the compiled binaries and collecting the output data from LOCO-SoC can establish a serial connection with the FPGA using Windows COM port commands. For this purpose the open-source TeraTerm\footnote[1]{\href{https://teratermproject.github.io/index-en.html}{teratermproject.github.io}} terminal was used.
 
-It is possible to modify VHDL generics in the RTL code to boot a custom compiled binary for a different program, but in this work the default bootloader binary was used. However, if compiled binaries for each experiment on LOCO-SoC were loaded to the instruction memory during synthesis, it would be necessary to generate a different bitstream to program the FPGA for each experiment.
+It is possible to modify VHDL generics in the RTL code to boot a custom compiled binary for a different program but in this work the default bootloader binary was used. However if compiled binaries for each experiment on LOCO-SoC were loaded to the instruction memory during synthesis it would be necessary to generate a different bitstream to program the FPGA for each experiment.
 
 \section{Experimental methodology}
 
-Using the bootloader program makes the experimental procedure a lot simpler. The design is implemented and loaded on the FPGA only once, and multiple compiled binaries can be generated and loaded into LOCO-SoC with the design already running on the FPGA.
+Using the bootloader program makes the experimental procedure a lot simpler. The design is implemented and loaded on the FPGA only once and multiple compiled binaries can be generated and loaded into LOCO-SoC with the design already running on the FPGA.
 
-Results reported here cover a total of seven different experiments, each corresponding to a different compiled binary loaded via the NEORV32 bootloader.
+Results reported here cover a total of seven different experiments each corresponding to a different compiled binary loaded via the NEORV32 bootloader.
 
 \begin{enumerate}[label=(\alph*)]
-    \item \textbf{SHAKE128 and SHAKE256 experiment}: this experiment tests SHAKE128 and SHAKE256 executions across eight input/output string sizes up to 8192 bytes. The goal of this experiment is to check the functional correctness of the LOCO-SHAKE drive, and also to isolate the accelerated function to HPM metrics obtained by LOCO-SHAKE as a hardware accelerator for different input/output sizes.
-    \item \textbf{CROSS experiments}: these experiments assess HPM metrics for the three functions in the CROSS signature scheme (\texttt{KeyGen}, \texttt{Sign} and \texttt{Verify}) for both the \texttt{RSDP} and \texttt{RSDP(G)} variants under the NIST Category 1 \texttt{CROSS-fast} parameter sets.
-    \item \textbf{SLH-DSA experiments}: these experiments assess HPM metrics for the \texttt{KeyGen}, \texttt{Sign} and \texttt{Verify} functions in SLH-DSA for the \texttt{shake-128f} parameter set.
+    \item \textbf{SHAKE128 and SHAKE256 experiment}: this experiment tests SHAKE128 and SHAKE256 executions across eight input/output string sizes up to 8192 bytes. The goal of this experiment is to check the functional correctness of the LOCO-SHAKE drive and also to isolate the accelerated function to HPM metrics obtained by LOCO-SHAKE as a hardware accelerator for different input/output sizes.
+    \item \textbf{CROSS experiments}: these experiments assess HPM metrics for the three functions in the CROSS signature scheme (\texttt{KeyGen} \texttt{Sign} and \texttt{Verify}) for both the \texttt{RSDP} and \texttt{RSDP(G)} variants under the NIST Category 1 \texttt{CROSS-fast} parameter sets.
+    \item \textbf{SLH-DSA experiments}: these experiments assess HPM metrics for the \texttt{KeyGen} \texttt{Sign} and \texttt{Verify} functions in SLH-DSA for the \texttt{shake-128f} parameter set.
 \end{enumerate}
 
 \section{HPM Metrics for SHAKE128 and SHAKE256}
 
 \begin{table}[h!]
 \centering
-\definecolor{gainGreen}{RGB}{210, 245, 210}
+\definecolor{gainGreen}{RGB}{210 245 210}
 \caption{HPM metrics and speedup for SHAKE128 and SHAKE256 runs}
 \label{tab:hpms_shakes}
 \resizebox{\textwidth}{!}{
@@ -65,7 +65,7 @@ Results reported here cover a total of seven different experiments, each corresp
     & \texttt{INSTRET} & 2037277 & 305087 & \cellcolor{gainGreen}6.68$\times$ & 2398549 & 305088 & \cellcolor{gainGreen}7.86$\times$ \\
     \hline
 \end{tabular}}
-\par\vspace{0.05cm}
+\par\vspace{0.1cm}
 {\footnotesize \raggedright Source: the author \par}
 \end{table}
 
@@ -78,55 +78,90 @@ Results reported here cover a total of seven different experiments, each corresp
     {\footnotesize \raggedright Source: the author \par}
 \end{figure}
 
+Table~\ref{tab:hpms_shakes} and Figure~\ref{fig:SHAKE128_SHAKE256_experiment_plot} show  Hardware Performance Monitor (HPM) measurements for standalone SHAKE128 and SHAKE256 executions across input and output string sizes ranging from 64 to 8192 bytes.
+
+The difference in clock cycle counts for SHAKE128 and SHAKE256 as input and output sizes increase come from the fact that SHAKE256 uses a smaller bitrate $r$. This means that during the absorbing phase more messages blocks of size $r$ are formed from the input stream and more Keccak-$f$ runs are triggered. And during the squeezing phase because the output is formed by taking $r$ bits from each Keccak-$f$ output it again takes more iterations to build the SHAKE256 output.
+
+Note that offloading the SHAKE128 and SHAKE256 function calls to LOCO-SHAKE yields consistent latency reductions. And the plotted data shows that both the \texttt{CYCLE} and \texttt{INSTRET} counters scale at a much slower rate for the LOCO-SHAKE accelerated code than for the pure software implementation.
+
 \section{HPM Metrics for CROSS functions}
+\DeclareUrlCommand\state{\urlstyle{tt}\def\UrlFont{\ttfamily\bfseries}}
+
+For CROSS experiments on LOCO-SoC, we selected the Category 1 CROSS-fast parameter sets for both the RSDP and RSDP(G) variants for its minimal memory footprint.
+
+In the first attempts to run the CROSS reference implementation on LOCO-SoC, the program crashed raising a \state{NEORV32-RTE-PANIC} exception due to a stack overflow error. To solve this problem, all dynamic memory allocations in the reference CROSS implementation were moved to static fixed-size array declaration in header files.
+
+This also allows the compiler to estimate the program's memory footprint at compile time, which helped dimension the DMEM and IMEM memory sizes necessary for the experiments. For the CROSS signature experiments the string \textit{"test message"} was used as the message input.
+
+\begin{tcolorbox}[colframe=black, colback=red!15!white]
+\textbf{Unresolved issue}
+
+Unfortunately, a currently unresolved issue was detected during the CROSS experiments. At early stages of the project, before the handshake mechanisms were implemented at the LOCO-SHAKE I/O interfaces, we observed large chains of 0s in the signatures produced by the hardware-accelerated code. Investigating the issue, we observed that both inputs and outputs being provided to LOCO-SHAKE printed all 0s. This was strong indication that out-of-bounds memory accesses were occuring for LOAD and STORE instructions on the SLINK buffers.
+
+After implementing the handshake mechanism between the SLINK buffers and LOCO-SHAKE, this problem dissapeared because stalls prevented the buffers from overflowing.
+
+However, at the current stage of the project, when executing with official parameters we still observe that at a certain point in the execution errors start to appear in LOCO-SHAKE outputs.
+
+Ideally, compiled binaries can be loaded into IMEM memory to run at boot for debugging with a GHDL-based testbench. Unfortunately, GHDL-based simulations are computationally expensive to run for the LOCO-SoC system and the waveform files generated are prohibitively big (tens of GB in size). This makes debugging this issue very difficult.
+\end{tcolorbox}
+
+For this reason, experiment results reported here use smaller $t$ and $w$ parameters than the reference Category 1 CROSS-fast values.
+
+In the CROSS signature, The number of $\mathrm{chall_2}$ challenge iterations $t$ was reduced from $t_{\text{RSDP}} = 157$ and $t_{\text{RSDP(G)}}=147$ to $t_{exp} = 32$. And the hamming weight of the $\mathrm{chall_2}$ vector $w$ was reduced from $w_{\text{RSDP}} = 82$ and $w_{\text{RSDP(G)}}=76$ to $w_{exp} = 16$.
+
+For all seed values tested, LOCO-SHAKE accelerated code produce correct outputs for the reduced $t_{exp}, w_{exp}$ values.
 
 \begin{table}[h!]
     \centering
-    \caption{HPM metrics for CROSS (RSDP category 1 CROSS-fast)}
+    \caption{HPM metrics for CROSS RSDP experiments}
     \label{tab:hpms_rsdp}
     \resizebox{\textwidth}{!}{
     \begin{tabular}{|c|c|ccc|c|}
         \hline
         & & KEYGEN & SIGN & VERIFY & TOTAL \\
         \hline
-        Reference & \texttt{CYCLE} &  &  &  &  \\
-        & \texttt{INSTRET} &  &  &  &  \\
+        Reference & \texttt{CYCLE} & 5323823 & 75944558 & 41929940 & 123198321 \\
+        & \texttt{INSTRET} & 1303727 & 17778922 & 9686153 & 28768802 \\
         \hline
-        Accelerated & \texttt{CYCLE} &  &  &  &  \\
-        & \texttt{INSTRET} &  &  &  &  \\
+        Accelerated & \texttt{CYCLE} & 2922266 & 55409138 & 28612452 & 86943856 \\
+        & \texttt{INSTRET} & 901672 & 14258220 & 7396655 & 22556547 \\
         \hline
         \hline
-        \rowcolor{green!5} \multicolumn{2}{|c|}{Speedup} & $\times$ & $\times$ & $\times$ & $\times$ \\
-        \rowcolor{green!5} \multicolumn{2}{|c|}{Retired Instructions Gain} & $\times$ & $\times$ & $\times$ & $\times$ \\
+        \rowcolor{green!5} \multicolumn{2}{|c|}{Speedup} & 1.82$\times$ & 1.37$\times$ & 1.47$\times$ & 1.42$\times$ \\
+        \rowcolor{green!5} \multicolumn{2}{|c|}{Retired Instructions Gain} & 1.45$\times$ & 1.25$\times$ & 1.31$\times$ & 1.28$\times$ \\
         \hline
     \end{tabular}}
+\par\vspace{0.1cm}
+{\footnotesize \raggedright Source: the author \par}
 \end{table}
-%Accelerated with LOCO-SHAKE & active clock cycles & 2838674 & 304840544 & 181861383 & 489540601 \\
-        %& retired instructions & 876033 & 75020987 & 42381336 & 118278356 \\
 
 \begin{table}[h!]
     \centering
-    \caption{HPM metrics for CROSS (RSDP(G) category 1 CROSS-fast)}
+    \caption{HPM metrics for CROSS RSDP(G) experiments}
     \label{tab:hpms_rsdpg}
     \resizebox{\textwidth}{!}{
     \begin{tabular}{|c|c|ccc|c|}
         \hline
         & & KEYGEN & SIGN & VERIFY & TOTAL \\
         \hline
-        Reference & \texttt{CYCLE} &  &  &  &  \\
-        & \texttt{INSTRET} &  &  &  &  \\
+        Reference & \texttt{CYCLE} & 10927175 & 132209120 & 75247640 & 218383935 \\
+        & \texttt{INSTRET} & 2200637 & 25393557 & 14760516 & 42354710 \\
         \hline
-        Accelerated & \texttt{CYCLE} &  &  &  &  \\
-        & \texttt{INSTRET} &  &  &  &  \\
+        Accelerated & \texttt{CYCLE} & 9687989 & 116982214 & 65634341 & 192304544 \\
+        & \texttt{INSTRET} & 1987160 & 22776093 & 13107073 & 37870326 \\
         \hline
         \hline
-        \rowcolor{green!5} \multicolumn{2}{|c|}{Speedup} & $\times$ & $\times$ & $\times$ & $\times$ \\
-        \rowcolor{green!5} \multicolumn{2}{|c|}{Retired Instructions Gain} & $\times$ & $\times$ & $\times$ & $\times$ \\
+        \rowcolor{green!5} \multicolumn{2}{|c|}{Speedup} & 1.13$\times$ & 1.13$\times$ & 1.15$\times$ & 1.14$\times$ \\
+        \rowcolor{green!5} \multicolumn{2}{|c|}{Retired Instructions Gain} & 1.11$\times$ & 1.11$\times$ & 1.13$\times$ & 1.12$\times$ \\
         \hline
     \end{tabular}}
+\par\vspace{0.1cm}
+{\footnotesize \raggedright Source: the author \par}
 \end{table}
-%Accelerated with LOCO-SHAKE & active clock cycles & 9653499 & 568673154 & 329149975 & 907476628 \\
-        %& retired instructions & 1980986 & 109275265 & 64318563 & 175574814 \\
+
+The \texttt{CYCLE} and \texttt{INSTRET} counter data for  shown in Table~\ref{tab:hpms_rsdp} and Table~\ref{tab:hpms_rsdpg}. Note that gains are smaller for the RSDP(G) variant because the compressed representation of vectors introduces a higher overhead for vector computations that dillute the gains from the accelerated SHA-3 functions.
+
+%The maximal gain prediction from the profiling data in Chapter~\ref{cap:introducao} using Amdahl's law was $1.79\times$.
 
 \section{HPM Metrics for SLH-DSA functions}
 

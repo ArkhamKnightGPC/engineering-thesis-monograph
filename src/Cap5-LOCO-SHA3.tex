@@ -443,11 +443,11 @@ The round constants generation module implements the optimization presented by W
     \newcommand{\cE}[1]{\textcolor{bitlow}{\textbf{#1}}}
     \centering
     \caption{Non-zero bits hardcoded into the constants generation module}
-    \renewcommand{\arraystretch}{1.3}
-    \setlength{\tabcolsep}{7pt}
+    \renewcommand{\arraystretch}{1.1}
+    \setlength{\tabcolsep}{2pt}
     %\rowcolors{3}{gray!5}{white}
     \resizebox{0.99\textwidth}{!}{
-    \begin{tabular}{|c l c | c l c|}
+    \begin{tabular}{c c c | c c c}
         \toprule
         \textbf{Round index} & \textbf{Round constant} & \textbf{non-zero bits} & \textbf{Round index} & \textbf{Round constant} & \textbf{non-zero bits} \\
         $i_r$ & $\mathbf{RC}(i_r)$ & \textbf{[63, 31, 15, 7, 3, 1, 0]} & $i_r$ & $\mathbf{RC}(i_r)$ & \textbf{[63, 31, 15, 7, 3, 1, 0]} \\
@@ -496,7 +496,7 @@ Once the desired SHA-3 function parameters are set, the condition $\mathrm{din\_
 
 At this state, the SIPO register in the input processing stage receives data until a message block of size $r$ is accumulated or $\mathrm{last\_block}=1$. When one of these events occurs, the $\mathrm{valid_message_block}$ flag goes high indicating that the output of the padding module is ready to be sent to the decoupling buffer that separates the input processing stage from the Keccak permutation stage.
 
-This data arrives at the leftmost register of the decoupling buffer. Note that in the \state{ABSORBING_WAIT_FOR_MESSAGE_BLOCK} state, the $mathrm{keccak\_stage\_wants\_data}$ flag goes high to enable shifts on the small decoupling buffer at the Keccak permutation stage's input interface until a valid message block arrives for processing. Once the block is loaded into the buffer this takes a single extra clock cycle because we only have 2 flip-flops in this decoupling buffer.
+This data arrives at the leftmost register of the decoupling buffer. Note that in the \state{ABSORBING_WAIT_FOR_MESSAGE_BLOCK} state, the $\mathrm{keccak\_stage\_wants\_data}$ flag goes high to enable shifts on the small decoupling buffer at the Keccak permutation stage's input interface until a valid message block arrives for processing. Once the block is loaded into the buffer this takes a single extra clock cycle because we only have 2 flip-flops in this decoupling buffer.
 
 The $\mathrm{keccak\_input\_valid}=1$ transitions LOCO-SHA3 to the \state{ABSORBING_PROCESSING_MESSAGE_BLOCK} state. Note that in this state the $\mathrm{trigger\_permutation}$ flag goes high, causing the round counter in the Keccak permutation stage to start counting the 24 round numbers that the round function module needs to perform a Keccak-$f$ permutation. The counter's done signal then triggers a write on the Keccak state register to update the Keccak state value.
 

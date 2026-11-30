@@ -20,15 +20,15 @@ Performing experiments on a physical circuit, FPGA or ASIC, is fundamentally dif
 
 For most FPGA designs, there is a single clock domain defined by the on-board oscillator of period $T_{\text{clk}} \in \mathbb{R}_+$ that feeds all flip-flops in the design. Suppose at time $t=0$ a rising clock edge occurs. The state of the design's flip-flops gets updated and each combinational path in the circuit starts to perform new computations so that when the next rising clock edge arrives at $t=T_{\text{clk}}$, the D inputs of each flip-flop contain the expected values to update the circuit's state according to functional simulations.
 
-For each flip-flop to update correctly, the signal at the D input pin must be stable during an interval $[T_{\text{clk}} - \sigma_{\text{setup}}, T_{\text{clk}} + \sigma_{\text{hold}}]$, where the parameters $\sigma_{\text{setup}}, \sigma_{\text{hold}} \in \mathbb{R}_+$ abstract away physical flip-flop implementation parameters that are not essential for our purposes.
+For each flip-flop to update correctly, the signal at the D input pin must be stable during an interval $[T_{\text{clk}} - \delta_{\text{setup}}, T_{\text{clk}} + \delta_{\text{hold}}]$, where the parameters $\delta_{\text{setup}}, \delta_{\text{hold}} \in \mathbb{R}_+$ abstract away physical flip-flop implementation parameters that are not essential for our purposes.
 
 For every combinational path between two registers in the circuit, its propagation delay $t_p$ must satisfy two conditions:
 \begin{enumerate}[label=(\alph*)]
-    \item a \textbf{setup condition} $t_p < T_{\text{clk}} - \sigma_{\text{setup}}$ that guarantees that the signal at the D input pin is stable for a sufficient amount of time before each rising clock edge;
-    \item and a \textbf{hold condition} $t_p > \sigma_{\text{hold}}$ that guarantees that the signal at the D input pin is stable for a sufficient amount of time after each rising clock edge.
+    \item a \textbf{setup condition} $t_p < T_{\text{clk}} - \delta_{\text{setup}}$ that guarantees that the signal at the D input pin is stable for a sufficient amount of time before each rising clock edge;
+    \item and a \textbf{hold condition} $t_p > \delta_{\text{hold}}$ that guarantees that the signal at the D input pin is stable for a sufficient amount of time after each rising clock edge.
 \end{enumerate}
 
-We define the setup slack $T_{\text{clk}} - \sigma_{\text{setup}} - t_p$ as the safety margin in the path's setup condition. And we define the hold slack $t_p - \sigma_{\text{hold}}$ as the safety margin in the path's hold condition.
+We define the setup slack $T_{\text{clk}} - \delta_{\text{setup}} - t_p$ as the safety margin in the path's setup condition. And we define the hold slack $t_p - \delta_{\text{hold}}$ as the safety margin in the path's hold condition.
 
 If one of the conditions is violated at a combinational path, its slack will be negative and we say the circuit has a \textbf{timing violation}. To operate correctly in hardware, the FPGA implementation done by the EDA tool can find no timing violations in the design.
 
@@ -36,8 +36,8 @@ To simplify analysis of these conditions, it is sufficient to consider only two 
 
 \begin{align*}
 \begin{cases}
-    t_{p, \text{max}} &< T_{\text{clk}} - \sigma_{\text{setup}}\\
-    t_{p, \text{min}} &> \sigma_{\text{hold}}
+    t_{p, \text{max}} &< T_{\text{clk}} - \delta_{\text{setup}}\\
+    t_{p, \text{min}} &> \delta_{\text{hold}}
 \end{cases}
 \end{align*}
 
@@ -45,8 +45,8 @@ to guarantee that no timing violations exist in the design. It is possible to de
 
 \begin{align*}
 \begin{cases}
-    \mathrm{WNS} &= T_{\text{clk}} - \sigma_{\text{setup}} - t_{p, \text{max}} < 0 \quad \text{indicates a setup violation, and}\\
-    \mathrm{WHS} &= t_{p, \text{min}} - \sigma_{\text{hold}} < 0 \quad \text{indicates a hold violation.}
+    \mathrm{WNS} &= T_{\text{clk}} - \delta_{\text{setup}} - t_{p, \text{max}} < 0 \quad \text{indicates a setup violation, and}\\
+    \mathrm{WHS} &= t_{p, \text{min}} - \delta_{\text{hold}} < 0 \quad \text{indicates a hold violation.}
 \end{cases}
 \end{align*}
 
@@ -81,7 +81,7 @@ Hold violations are easy to solve, because logical buffers can be included to in
     {\footnotesize \raggedright Source: the author\par}
 \end{table}
 
-In Table~\ref{tab:timing_summary}, note that the deep FIFO buffers caused the design to operate at a smaller clock frequency. At 100MHz, setup timing violations were found during implementation on the FPGA. This means that the depth of the SLINK buffers generates long combinational paths that, in the maximal configuration, made the propagation delay $t_{p, \text{max}}$ too big for the system clock's period.
+In Table~\ref{tab:timing_summary}, note that the deep FIFO buffers make it necessary for the design to operate at a smaller clock frequency. At 100MHz, setup timing violations were found during implementation on the FPGA. This means that the depth of the SLINK buffers generates long combinational paths that, in the maximal configuration, made the propagation delay $t_{p, \text{max}}$ too big for the system clock's period.
 
 To solve this issue, a Phase-Locked Loop (PLL) from the Vivado IP Catalog was introduced into LOCO-SoC to generate a clock signal operating at the same phase, but at a lower frequency than the 100MHz on-board oscillator provided by the Nexys4 DDR board. The PLL output clock operates at 80MHz. This implies the new clock period for LOCO-SoC was increased from 10ns to 12.5ns.
 
