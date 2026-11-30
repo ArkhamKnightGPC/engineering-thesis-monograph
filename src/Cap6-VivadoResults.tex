@@ -4,116 +4,152 @@ The LOCO-SoC system was synthesized with Xilinx Vivado 2026.1 and implemented on
 
 The results reported here are post-synthesis and post-implementation, representing the final design placed and routed onto the target FPGA.
 
+To allow for comparison, 3 variations of the LOCO-SoC design were implemented:
+
+\begin{enumerate}[label=(\alph*)]
+    \item a baseline without LOCO-SHAKE and the CFS and SLINK interfaces;
+    \item a small LOCO-SoC variant where the SLINK buffer depths is fixed to 8192 words;
+    \item and the final LOCO-SoC variant used for the experiments in Chapter~\ref{cap:resultados} where the SLINK buffer depths are fixed to their maximal capacity of 32768 words.
+\end{enumerate}
+
+The goal of implementing these 3 variants in Vivado is to determine the resource utilization overhead when LOCO-SHAKE is introduced to the base NEORV32 setup, and the analyse the impact of using big SLINK buffers on implementation metrics.
+
 \section{Static Timing Analysis}
 
-\textcolor{red}{comentar sobre static timing analysis: condições de setup, hold, violações}
+Performing experiments on a physical circuit, FPGA or ASIC, is fundamentally different from functional testbench simulations because the propagation delays for the physical gates can cause the implemented circuit's behavior to differ.
+
+For most FPGA designs, there is a single clock domain defined by the on-board oscillator of period $T_{\text{clk}} \in \mathbb{R}_+$ that feeds all flip-flops in the design. Suppose at time $t=0$ a rising clock edge occurs. The state of the design's flip-flops gets updated and each combinational path in the circuit starts to perform new computations so that when the next rising clock edge arrives at $t=T_{\text{clk}}$, the D inputs of each flip-flop contain the expected values to update the circuit's state according to functional simulations.
+
+For each flip-flop to update correctly, the signal at the D input pin must be stable during an interval $[T_{\text{clk}} - \sigma_{\text{setup}}, T_{\text{clk}} + \sigma_{\text{hold}}]$, where the parameters $\sigma_{\text{setup}}, \sigma_{\text{hold}} \in \mathbb{R}_+$ abstract away physical flip-flop implementation parameters that are not essential for our purposes.
+
+For every combinational path between two registers in the circuit, its propagation delay $t_p$ must satisfy two conditions:
+\begin{enumerate}[label=(\alph*)]
+    \item a \textbf{setup condition} $t_p < T_{\text{clk}} - \sigma_{\text{setup}}$ that guarantees that the signal at the D input pin is stable for a sufficient amount of time before each rising clock edge;
+    \item and a \textbf{hold condition} $t_p > \sigma_{\text{hold}}$ that guarantees that the signal at the D input pin is stable for a sufficient amount of time after each rising clock edge.
+\end{enumerate}
+
+We define the setup slack $T_{\text{clk}} - \sigma_{\text{setup}} - t_p$ as the safety margin in the path's setup condition. And we define the hold slack $t_p - \sigma_{\text{hold}}$ as the safety margin in the path's hold condition.
+
+If one of the conditions is violated at a combinational path, its slack will be negative and we say the circuit has a \textbf{timing violation}. To operate correctly in hardware, the FPGA implementation done by the EDA tool can find no timing violations in the design.
+
+To simplify analysis of these conditions, it is sufficient to consider only two combinational paths in the circuit: the longest combinational path with delay $t_{p, \text{max}}$ and the shortest combinational path with delay $t_{p, \text{min}}$. It is sufficient to check that
+
+\begin{align*}
+\begin{cases}
+    t_{p, \text{max}} &< T_{\text{clk}} - \sigma_{\text{setup}}\\
+    t_{p, \text{min}} &> \sigma_{\text{hold}}
+\end{cases}
+\end{align*}
+
+to guarantee that no timing violations exist in the design. It is possible to define the Worst Negative Slack ($\mathrm{WNS}$) and Worst Hold Slack ($\mathrm{WHS}$) metrics so that
+
+\begin{align*}
+\begin{cases}
+    \mathrm{WNS} &= T_{\text{clk}} - \sigma_{\text{setup}} - t_{p, \text{max}} < 0 \quad \text{indicates a setup violation, and}\\
+    \mathrm{WHS} &= t_{p, \text{min}} - \sigma_{\text{hold}} < 0 \quad \text{indicates a hold violation.}
+\end{cases}
+\end{align*}
+
+Hold violations are easy to solve, because logical buffers can be included to increase the propagation delay of short combinational paths to increase $t_{p, \text{min}}$. Setup violations are more complicated, and are normally solved by adding pipeline registers to break the longest combinational paths or decreasing the system clock's frequency to relax the constraint on $t_{p, \text{max}}$.
 
 \begin{table}[h!]
     \centering
     \caption{Vivado post-implementation design timing summary}
-    \renewcommand{\arraystretch}{1.3}
-    \setlength{\tabcolsep}{10pt}
-    \rowcolors{2}{gray!5}{white}
-    \resizebox{0.99\textwidth}{!}{
-    \begin{tabular}{|l|c|c|c|c|}
-        \hline
-        Timing Check & Worst Slack & Total Negative Slack & Failing Endpoints & Total Endpoints \\
-        \hline
-        Setup & 0.898 ns (WNS) & 0.000 ns (TNS) & 0 & 56,660 \\
-        \hline
-        Hold & 0.014 ns (WHS) & 0.000 ns (THS) & 0 & 56,660 \\
-        \hline
-        %Pulse Width & 2.633 ns (WPWS) & 0.000 ns (TPWS) & 0 & 26,902 \\
-        %\hline
-    \end{tabular}
-    \label{tab:timing_summary}}
+    \label{tab:timing_summary}
+    \renewcommand{\arraystretch}{1.25}
+    \setlength{\tabcolsep}{8pt}
+    \resizebox{.9\textwidth}{!}{
+    \begin{tabular}{lcccc}
+        \toprule
+        \textbf{Design} & \textbf{Clock frequency} & $\mathbf{t_{p, \text{max}}}$ & \textbf{Worst Slacks} & \textbf{Total} \\
+         & \textbf{(MHz)} & \textbf{(ns)} & \textbf{(ns)} & \textbf{Endpoints} \\
+        \midrule
+        \multirow{2}{*}{Baseline}
+            & \multirow{2}{*}{100} & \multirow{2}{*}{4.920} & 0.879 \footnotesize{(WNS)} & \multirow{2}{*}{5409} \\
+            &                      &                         & 0.044 \footnotesize{(WHS)} & \\
+        \cmidrule(lr){1-5}
+        \multirow{2}{*}{\makecell[l]{LOCO-SoC\\(small SLINK)}}
+            & \multirow{2}{*}{100} & \multirow{2}{*}{9.749}  & 0.063 \footnotesize{(WNS)} & \multirow{2}{*}{56298} \\
+            &                      &                         & 0.015 \footnotesize{(WHS)} & \\
+        \cmidrule(lr){1-5}
+        \multirow{2}{*}{\makecell[l]{LOCO-SoC\\(big SLINK)}}
+            & \multirow{2}{*}{\textbf{\textcolor{red}{80}}} & \multirow{2}{*}{11.163} & 0.898 \footnotesize{(WNS)} & \multirow{2}{*}{56660} \\
+            &                      &                         & 0.014 \footnotesize{(WHS)} & \\
+        \bottomrule
+    \end{tabular}}
     \par\vspace{0.1cm}
     {\footnotesize \raggedright Source: the author\par}
 \end{table}
 
-To minimize handshake stalls, both the RX and TX buffers were configured to this maximum depth of 32768 words. However, these deep FIFO buffers caused setup timing violations during implementation on the FPGA. This means that similar to the decoupling buffer, the depth of the SLINK buffers generates long combinational paths that in the maximal configuration had propagation delays bigger than the system clock's period.
+In Table~\ref{tab:timing_summary}, note that the deep FIFO buffers caused the design to operate at a smaller clock frequency. At 100MHz, setup timing violations were found during implementation on the FPGA. This means that the depth of the SLINK buffers generates long combinational paths that, in the maximal configuration, made the propagation delay $t_{p, \text{max}}$ too big for the system clock's period.
 
-To solve this issue, a Phase-Locked Loop (PLL) was introduced into LOCO-SoC to generate a clock signal operating at the same phase, but at a lower frequency than the 100MHz on-board oscillator provided by the Nexys4 DDR board. The PLL output clock operates at 80MHz. This implies the new clock period for LOCO-SoC was increased from 10ns to 12.5ns.
+To solve this issue, a Phase-Locked Loop (PLL) from the Vivado IP Catalog was introduced into LOCO-SoC to generate a clock signal operating at the same phase, but at a lower frequency than the 100MHz on-board oscillator provided by the Nexys4 DDR board. The PLL output clock operates at 80MHz. This implies the new clock period for LOCO-SoC was increased from 10ns to 12.5ns.
 
-Table~\ref{tab:timing_summary} shows that the final version of the LOCO-SoC system presents no setup or hold violations.
+Note that after the insertion of the PLL into the design, the final version of the LOCO-SoC system presents no setup or hold violations.
+
+The total endpoints count in the table shows the total number of synchronous destination pins check by the static timing analysis Vivado tool. This includes flip-flop data inputs, clock enable pins, inputs to BRAM primitives and any other synchronous primitives in the FPGA used to implement the design.
 
 \section{FPGA Resource Utilization}
 
-Table~\ref{tab:utilization_summary} shows how many of each primitive type on the FPGA was used to place and route the LOCO-SoC system. Note that the area footprint for the system is small on the FPGA, the only resource with a high utilization are the BRAM primitives. This is a direct consequence of the SLINK buffer sizes that were maximized to help optimize for performance.
+Table~\ref{tab:utilization_summary} shows how many of each primitive type on the FPGA was used to place and route the LOCO-SoC system.
 
 \begin{table}[h!]
     \centering
     \caption{Vivado post-implementation FPGA resource utilization summary}
-    \renewcommand{\arraystretch}{1.3}
-    \setlength{\tabcolsep}{10pt}
-    \rowcolors{2}{gray!5}{white}
-    \begin{tabular}{|l|c|c|c|}
-        \hline
-        Resource & Used & Available & Utilization (\%) \\
-        \hline
-        LUT & 19,277 & 63,400 & 30.41\% \\
-        \hline
-        LUTRAM & 24 & 19,000 & 0.13\% \\
-        \hline
-        FF & 26,731 & 126,800 & 21.08\% \\
-        \hline
-        BRAM & 99 & 135 & 73.33\% \\
-        \hline
-        IO & 14 & 210 & 6.67\% \\
-        \hline
-        PLL & 1 & 6 & 16.67\% \\
-        \hline
-    \end{tabular}
     \label{tab:utilization_summary}
+    \renewcommand{\arraystretch}{1.25}
+    \setlength{\tabcolsep}{6pt}
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{lr cc cc cc}
+        \toprule
+        \multirow{2}{*}{\textbf{Resource}} & \multirow{2}{*}{\textbf{Available}} & \multicolumn{2}{c}{\textbf{Baseline}} & \multicolumn{2}{c}{\textbf{LOCO-SoC (small SLINK)}} & \multicolumn{2}{c}{\textbf{LOCO-SoC (big SLINK)}} \\
+        \cmidrule(lr){3-4} \cmidrule(lr){5-6} \cmidrule(lr){7-8}
+         & & \textbf{Used} & \textbf{Used(\%)} & \textbf{Used} & \textbf{Used(\%)} & \textbf{Used} & \textbf{Used(\%)} \\
+        \midrule
+        LUT    & 63,400  & 1910 & 3.01\% & 19297 & 30.44\% & 19277 & 30.41\% \\
+        LUTRAM & 19,000  & 24     & 0.13\%  & 24     & 0.13\%  & 24     & 0.13\%  \\
+        FF     & 126,800 & 1496 & 1.18\% & 26730 & 21.08\% & 26731 & 21.08\% \\
+        BRAM   & 135     & 82     & 60.74\% & 88     & 65.19\% & 99     & 73.33\% \\
+        IO     & 210     & 14     & 6.67\%  & 14     & 6.67\%  & 14     & 6.67\%  \\
+        PLL    & 6       & 0      & 0.00\%  & 0      & 0.00\%  & 1      & 16.67\% \\
+        \bottomrule
+    \end{tabular}}
     \par\vspace{0.1cm}
     {\footnotesize \raggedright Source: the author\par}
 \end{table}
 
+The total endpoint count in the static timing analysis data and the resource utilization footprint show very clearly that adding LOCO-SHAKE and its supporting interfaces CFS and SLINK to the baseline NEORV32 system has an enormous overhead.
+
+The experiments in Chapter~\ref{cap:resultados} show that LOCO-SHAKE brings some benefits in speed-up for applications that make intensive use of SHA-3 based functions. However, it cannot be understated how significant the overhead shown in the resource utilization data is.
+
 \section{Power Analysis}
 
-\textcolor{red}{Introduzir fórmula para estimar consumo de potência com probabilidade de transição e fator alpha}
-
-To present essential concepts to estimate power dissipation in CMOS digital circuits, we assume a lumped capacitance model.
-
-State information in digital circuits is stored in the load capacitances. A charged capacitor represents a digital 1, and a discharged capacitor represents a digital 0. When a CMOS transistor switches on, charge is stored in its associated capacitance and when the transistor switches off, the capacitor discharges. To analyze power consumption in a digital CMOS circuit, we are interested in the $0 to 1$ transitions that store energy in the circuit's load capacitances.
-
-The power report data shown in Table~\ref{tab:power_summary} was generated from the implemented LOCO-SoC design using Vivado's default switching activity assumptions.
+The power report data shown in Table~\ref{tab:power_summary} was generated from the implemented LOCO-SoC design using Vivado's default switching activity assumptions. Similar to what we saw before, the addition of LOCO-SHAKE to the baseline NEORV32 system also comes with a significant overhead in power consumption. The overhead in total on-chip power comes to +79.4\% for the small LOCO-SoC variant and +154\% for the big LOCO-SoC variant used in the experiments reported in the next chapter.
 
 \begin{table}[h!]
     \centering
-    \caption{Vivado post-implementation power report summary}
-    \renewcommand{\arraystretch}{1.3}
+    \caption{Vivado post-implementation on-chip power consumption summary (in W)}
+    \label{tab:power_summary}
+    \renewcommand{\arraystretch}{1.25}
     \setlength{\tabcolsep}{10pt}
-    \rowcolors{2}{gray!5}{white}
-    \resizebox{0.99\textwidth}{!}{
-    \begin{tabular}{|l|l|c|c|}
-        \hline
-        Power Category & Component / Metric & Power / Value & Share / Details \\
-        \hline
-        \multirow{6}{*}{Dynamic Power (0.218 W)} & PLL & 0.101 W & 46\% of dynamic \\
-        \cline{2-4}
-         & Clocks & 0.048 W & 22\% of dynamic power \\
-        \cline{2-4}
-         & BRAM & 0.034 W & 16\% of dynamic power \\
-        \cline{2-4}
-         & Signals & 0.020 W & 9\% of dynamic power \\
-        \cline{2-4}
-         & Logic & 0.015 W & 7\% of dynamic power \\
-        \cline{2-4}
-         & I/O & $<$ 0.001 W & 0\% of dynamic power \\
-        \hline
-        Static Power (0.102 W) & Device Static & 0.102 W & 32\% of total \\
-        \hline
-        \textbf{Total On-Chip Power} & \textbf{Dynamic + Static} & \textbf{0.320 W} & \textbf{68\% dynamic / 32\% static} \\
-        \hline
-        \multirow{3}{*}{Thermal Summary} & Junction Temperature & 26.5 $^{\circ}$C & Ambient: 25.0 $^{\circ}$C \\
-        \cline{2-4}
-         & Thermal Margin & 58.5 $^{\circ}$C & 12.7 W headroom \\
-        \cline{2-4}
-         & Effective $\theta_{JA}$ & 4.6 $^{\circ}$C/W & Confidence: Medium \\
-        \hline
+    \begin{tabular}{llccc}
+        \toprule
+        \textbf{Category} & \textbf{Component} & \textbf{Baseline} & \textbf{\makecell{LOCO-SoC\\(small SLINK)}} & \textbf{\makecell{LOCO-SoC\\(big SLINK)}} \\
+        \midrule
+        \multirow{5}{*}{Dynamic}
+            & PLL     & 0.000 & 0.000 & 0.101 \\
+            & Clocks  & 0.011 & 0.061 & 0.048 \\
+            & BRAM    & 0.004 & 0.018 & 0.034 \\
+            & Signals & 0.005 & 0.026 & 0.020 \\
+            & Logic   & 0.004 & 0.018 & 0.015 \\
+        \cmidrule(lr){2-5}
+            & Total & 0.024 & 0.124 & 0.218 \\
+        \midrule
+        Static & Device Static & 0.102 & 0.102 & 0.102 \\
+        \midrule
+        \multicolumn{2}{l}{\textbf{Total On-Chip Power}} & \textbf{0.126} & \textbf{0.226} & \textbf{0.320} \\
+        \bottomrule
     \end{tabular}
-    \label{tab:power_summary}}
-    \par\vspace{0.1cm}
+    \par\vspace{0.15cm}
     {\footnotesize \raggedright Source: the author\par}
 \end{table}
