@@ -1,0 +1,73 @@
+\chapter{Conclusions} \label{cap:consideracoes}
+
+\section{Remarks and lessons learned}
+%Apresentar o balanço do trabalho: resultados atingidos e não atingidos, com justificativas!
+
+As mentioned before, the choice of implementing a SHA-3 coprocessor was motivated by a hands-on, educational goal. Rather than aiming to surpass existing state-of-the-art architectures, the focus for this project was to cover the complete engineering workflow for a known problem from analysing a reference software implementation, to defining the accelerator functionality, to RTL design and functional verification, to writing C software drivers and hardware-accelerated application code, to designing a custom soft-core microprocessor for experimentation on FPGA.
+
+In this work, we collected and analyzed profiling data for several parameter sets in the CROSS reference benchmark. We estimated the computational overhead of SHA-3 routines and established empirical speedup upper bounds using Amdahl's law. Using a top-down approach and the VHDL language, we designed and implemented a loosely-coupled hardware coprocessor architecture supporting the full SHA-3 family and to reduce resource utilization on the LOCO-SoC system, a specialized LOCO-SHAKE variant supporting only the SHAKE128 and SHAKE256 functions used in CROSS. Constrained-random testbenches using the \texttt{cocotb} Python framework were developed to verify the correctness of the LOCO-SHA3 and LOCO-SHAKE coprocessors against a C reference implementation of the SHA-3 functions. We integrated the LOCO-SHAKE coprocessor into the 32-bit LOCO-SoC RISC-V system instrumented with HPM to collect performance data on both the reference and hardware-accelerated implementations of CROSS. To provide a physical demonstration of the project, we prototyped the LOCO-SoC platform on a Digilent Nexys4 DDR development board (Xilinx Artix-7 FPGA), executing both reference and hardware-accelerated C implementations of CROSS.
+
+Unfortunately, as mentioned in Chapter~\ref{cap:resultados}, a few integrations issues between LOCO-SHAKE and the NEORV32 SLINK buffers impose severe limitations on the real-world use of the LOCO-SoC system. Because of the size of the compiled binary being executed, a cycle-accurate GHDL simulations was not feasible to debug the problem that remains an unsolved issue in the project.
+
+\section{Contributions}
+%Apresentar as contribuições do trabalho, ressaltando o que foi efetivamente da sua autoria!
+
+There are three main artifacts for this project: the LOCO-SHA3 and LOCO-SHAKE coprocessors\footnote[1]{\href{https://github.com/ArkhamKnightGPC/LOCO-SHA3}{github.com/ArkhamKnightGPC/LOCO-SHA3}} and the LOCO-SoC system\footnote[2]{\href{https://github.com/ArkhamKnightGPC/LOCO-SoC}{github.com/ArkhamKnightGPC/LOCO-SoC}}. Both projects are open-source and available on Github.
+
+\section{Future work}
+%Descrever os trabalhos que podem ser realizados como continuação do projeto de formatura!
+
+An immediate possiblity for future work is the analysis of the unsolved integration issue between LOCO-SHAKE and the NEORV32 SLINK buffers.
+
+Another possibility is the extension of this work to accelerate other post-quantum cryptographic algorithms. The SHA-3 standard is a very common primitive in many cryptographic algorithms and is very important to guarantee secure hashing and efficient cryptographically secure pseudorandom number generators in a post-quantum world.
+
+In the final stages of this work work, an attempt was made to accelerate another post-quantum digital signature scheme: the SLH-DSA open-standard, a digital signature scheme selected during the NIST's first call for proposals. The SLH-DSA algorithm is a hash-based signature and provides parameter sets based on SHA-2 and SHA-3.
+
+In the SHA-3 based parameter sets, as shown in Table~\ref{tab:SLHDSA_profile}, the \texttt{keccak\_f1600} routine alone accounts for over 90\% of the total execution cycles across all variants. Supposing a hardware acceleration like LOCO-SHAKE could reduce the footprint of SHA-3 related functions to approximately 0\% of the cumulative execution time, the maximal speed-up possible is $\frac{100\%}{100\% - 90\%} = 10\times$ which is much larger than the $1.8\times$ upper bound we calculated for CROSS.
+
+Unfortunately, the integration issue between LOCO-SHAKE and the NEORV32 SLINK buffers made it hard to implement a correct hardware-accelerated version of SLH-DSA because the pressure on the SLINK buffers is also much higher than it is for the CROSS case study. The work-in-progress code to run SLH-DSA in LOCO-SoC is also available on Github. The Makefile to generate the compiled binaries used for experiment provides an argument \texttt{ALGO} that can be used to choose between the CROSS and SLH-DSA flows.
+
+\begin{table}[h!]
+    \centering
+    \caption{Profiling results for SLH-DSA sorted by highest cumulative time}
+    \renewcommand{\arraystretch}{1.25}
+    \setlength{\tabcolsep}{8pt}
+    \rowcolors{3}{gray!5}{white}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{|l|c|c|l|c|c|}
+        \hline
+        \textbf{Function} & \textbf{Cumul. (\%)} & \textbf{Self (\%)} & \textbf{Function} & \textbf{Cumul. (\%)} & \textbf{Self (\%)} \\
+        \hline
+        \multicolumn{3}{|c|}{\textbf{SHAKE-128f (Cat.1)}} & \multicolumn{3}{c|}{\textbf{SHAKE-128s (Cat.1)}} \\
+        \hline
+        \textbf{keccak\_f1600} & \textbf{95.02} & 94.70 & \textbf{keccak\_f1600} & \textbf{94.80} & 94.37 \\
+        slh\_sign & 90.81 & 0.00 & xmss\_node & 92.16 & 0.04 \\
+        slh\_sign\_digest & 90.80 & 0.00 & slh\_sign & 88.39 & 0.00 \\
+        \textbf{shake\_chain} & \textbf{84.01} & 0.79 & slh\_sign\_digest & 88.39 & 0.00 \\
+        xmss\_sign & 80.05 & 0.00 & \textbf{shake\_chain} & \textbf{82.01} & 0.79 \\
+        xmss\_node & 78.24 & 0.04 & xmss\_sign & 80.75 & 0.00 \\
+        \hline
+        \multicolumn{3}{|c|}{\textbf{SHAKE-192f (Cat.3)}} & \multicolumn{3}{c|}{\textbf{SHAKE-192s (Cat.3)}} \\
+        \hline
+        \textbf{keccak\_f1600} & \textbf{94.08} & 93.86 & \textbf{keccak\_f1600} & \textbf{93.51} & 93.00 \\
+        slh\_sign & 91.62 & 0.00 & slh\_sign & 90.13 & 0.00 \\
+        slh\_sign\_digest & 91.61 & 0.00 & slh\_sign\_digest & 90.13 & 0.00 \\
+        \textbf{shake\_chain} & \textbf{75.64} & 0.81 & xmss\_node & 78.36 & 0.04 \\
+        xmss\_sign & 72.32 & 0.00 & \textbf{shake\_chain} & \textbf{69.68} & 0.64 \\
+        xmss\_node & 70.85 & 0.02 & xmss\_sign & 69.68 & 0.64 \\
+        \hline
+        \multicolumn{3}{|c|}{\textbf{SHAKE-256f (Cat.5)}} & \multicolumn{3}{c|}{\textbf{SHAKE-256s (Cat.5)}} \\
+        \hline
+        \textbf{keccak\_f1600} & \textbf{94.18} & 93.62 & \textbf{keccak\_f1600} & \textbf{92.79} & 92.38 \\
+        slh\_sign & 92.98 & 0.00 & slh\_sign & 92.37 & 0.00 \\
+        slh\_sign\_digest & 92.97 & 0.00 & slh\_sign\_digest & 92.37 & 0.00 \\
+        xmss\_node & 77.28 & 0.04 & xmss\_node & 67.36 & 0.03 \\
+        xmss\_sign & 75.27 & 0.00 & \textbf{shake\_chain} & \textbf{60.10} & 0.65 \\
+        \textbf{shake\_chain} & \textbf{74.80} & 0.75 & xmss\_sign & 60.00 & 0.00 \\
+        \hline
+    \end{tabular}%
+    }
+    \label{tab:SLHDSA_profile}
+    \par\vspace{0.1cm}
+    {\footnotesize \raggedright Source: the author\par}
+\end{table}

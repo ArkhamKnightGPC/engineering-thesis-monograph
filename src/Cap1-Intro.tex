@@ -17,7 +17,7 @@ Public-key (or asymmetric) cryptography was introduced in a paper by Whitfield D
 
 The drawback in public-key algorithms is their slower processing speed compared to private-key algorithms. For this reason, hybrid encryption schemes using AES and other symmetric encryption algorithms are commonly used \cite{encyclopedia}. In a hybrid construction, a public-key encryption scheme is used as a Key Encapsulation Mechanism (KEM) to encrypt and distribute an agreed shared key, and a private-key encryption scheme is then used to encrypt messages.
 
-The construction of classical public-key schems rely on two main mathematical problems: the Integer Factorization Problem and the Discrete Logarithm Problem. To provide concrete examples, there are three classical public-key digital signature algorithms standardized by the NIST under the Digital Signature Standard (DSS): the RSA algorithm (named after Ronald Rivest, Adi Shamir and Leonard Adleman), whose security relies on the Integer Factorization Problem \cite{rsa}, and eliptic-curve cryptography (ECC) algorithms ECDSA and EdDSA \cite{fipsDSS}, whose security hinges upon the hardness of solving the Discrete Logarithm Problem over elliptic curves.
+The construction of classical public-key schemes rely on two main mathematical problems: the Integer Factorization Problem and the Discrete Logarithm Problem. To provide concrete examples, there are three classical public-key digital signature algorithms standardized by the NIST under the Digital Signature Standard (DSS): the RSA algorithm (named after Ronald Rivest, Adi Shamir and Leonard Adleman), whose security relies on the Integer Factorization Problem \cite{rsa}, and elliptic-curve cryptography (ECC) algorithms ECDSA and EdDSA \cite{fipsDSS}, whose security hinges upon the hardness of solving the Discrete Logarithm Problem over elliptic curves.
 
 In a public-key cryptographic scheme, the private key $sk$ and the public key $pk$ are mathematically related by construction. However, computing the value of $sk$ using message transcripts and the public key $pk$ must be computationally infeasible, with no polynomial time solution in the average case for the scheme to be secure.
 
@@ -27,7 +27,7 @@ In contrast, sufficiently powerful quantum computers will break the security ass
 
 Still, quantum computers today face significant size limitations. In a 2025 report by Google Quantum AI \cite{GoogleQuantum}, it is estimated that 2048-bit RSA encryption could be broken by a quantum computer with 1 million qubits in a one week time period. However, as of april 2026, the largest array of coherent qubits is an experimental device at Caltech with 6100 qubits of size \cite{qubits}. The quantum decoherence phenomena makes qubits very unstable, and makes measurements errors in hardware propagate and grow exponentially.
 
-However, there is a reason for the urgency in the transition to quantum-safe systems. First, encrypted data today can be stored and decrypted later once a quantum computer with enough computing power is available. In the literature, this attack is called Harvest Now, Decrypt Later (HNDL). Second, cryptographic transition can take a long time. For example, migration from RSA to the more efficient eliptic curve algorithms proposed in 1985 is still ongoing \cite{nist_standard}.
+However, there is a reason for the urgency in the transition to quantum-safe systems. First, encrypted data today can be stored and decrypted later once a quantum computer with enough computing power is available. In the literature, this attack is called Harvest Now, Decrypt Later (HNDL). Second, cryptographic transition can take a long time. For example, migration from RSA to the more efficient elliptic curve algorithms proposed in 1985 is still ongoing \cite{nist_standard}.
 
 The transition to post-quantum cryptography is a highly relevant engineering challenge, with the NIST working to deprecate standards for classical public-key cryptography and European Union countries planning to transition all of their security systems by 2035 \cite{eu2035}.
 
@@ -42,9 +42,9 @@ The transition to post-quantum cryptography is a highly relevant engineering cha
 
 \subsection{NIST PQC Standardization Process}
 
-The field of Post-Quantum Cryptography (PQC) studies the devolpment of cryptosystems, implemented on a classical computer infrastructure, secure against attacks by both classical and quantum computers. In response to advances in PQC research, the NIST initiated a standardization process for post-quantum cryptographic algorithms in December 2016 \cite{nist_timeline}. The standardization process is a competition, encouraging researches all over the world to submit proposals for two classes of asymetric cryptographic schemes: Key Encapsulation Mechanisms (KEMs) and Digital Signature Algorithms (DSAs).
+The field of Post-Quantum Cryptography (PQC) studies the development of cryptosystems, implemented on a classical computer infrastructure, secure against attacks by both classical and quantum computers. In response to advances in PQC research, the NIST initiated a standardization process for post-quantum cryptographic algorithms in December 2016 \cite{nist_timeline}. The standardization process is a competition, encouraging researchers all over the world to submit proposals for two classes of assymetric cryptographic schemes: Key Encapsulation Mechanisms (KEMs) and Digital Signature Algorithms (DSAs).
 
-Each PQC schemes can be categorized based on the mathematical problem used in its construction. There are five major classes of post-quantum cryptographic algorithms:
+Each PQC schemes can be categorized based on the mathematical problem used in its construction. There are six major classes of post-quantum cryptographic algorithms:
 
 \begin{enumerate}[label=(\alph*)]
     \item \textbf{Lattice-based algorithms}: based on the hardness of lattice-based computational problems. These algorithms provide very efficient hardware implementations, even on constrained devices and have relatively small key sizes.
@@ -225,7 +225,7 @@ Today, general-purpose processors are no longer able to rely on transistor scali
 
 \subsection{Strategies for Cryptographic Hardware Implementations}
 
-All algorithm submissions in the NIST competition contain reference software implementations in the C programming language. These pure software implementations offer portability and easy deployment for applications running in general-purpose systems. However, their execution time and energy consumption can be prohibitive in constrained environments such as IoT or mobile devices. Generally speaking, PQC algorithms are based on complex mathematical constructions that require larger key sizes, longer messages and more computationally intensive primtives than classical cryptosystems. For the candidate schemes, obtaining improved performance over the other candidates and over the currently standardized algorithms often requires hardware acceleration \cite{dolmeta_thesis}.
+All algorithm submissions in the NIST competition contain reference software implementations in the C programming language. These pure software implementations offer portability and easy deployment for applications running in general-purpose systems. However, their execution time and energy consumption can be prohibitive in constrained environments such as IoT or mobile devices. Generally speaking, PQC algorithms are based on complex mathematical constructions that require larger key sizes, longer messages and more computationally intensive primitives than classical cryptosystems. For the candidate schemes, obtaining improved performance over the other candidates and over the currently standardized algorithms often requires hardware acceleration \cite{dolmeta_thesis}.
 
 For post-quantum cryptography implementations, as the standardization process for many PQC algorithms is still ongoing, it is important to propose acceleration approaches with a high level of flexibility that can be adapted as the protocols change and their parameters evolve \cite{dolmeta_thesis}.
 
@@ -352,11 +352,11 @@ A more flexible implementation strategy for tightly-coupled accelerators is the 
 
 \section{C-code Profiling}
 
-For a given target algorithm, the performance improvement gained from using a hardware coprocessor implementing a primitive $\mathcal{P}$ is limited by the fraction of time primitive $\mathcal{P}$ is used, according to Amdahl's law. For this reason, this section is dedicated to presenting profiling information for the reference implementations of CROSS and SLH-DSA. With the profiling data, we will conclude that the main computational bottleneck for both algorithms are functions from the Secure Hash Algorithm-3 (SHA-3) NIST standard \cite{sha3}. This provides strong motivation for integrating a SHA-3 hardware accelerator on applications using CROSS and SLH-DSA.
+For a given target algorithm, the performance improvement gained from using a hardware coprocessor implementing a primitive $\mathcal{P}$ is limited by the fraction of time primitive $\mathcal{P}$ is used, according to Amdahl's law. For this reason, this section is dedicated to presenting profiling information for the reference implementation of CROSS. With the profiling data, we conclude that the main computational bottleneck in the algorithm are functions from the Secure Hash Algorithm-3 (SHA-3) NIST standard \cite{sha3}. This provides strong motivation for integrating a SHA-3 hardware accelerator on applications using CROSS.
 
-At this point, it is important to provide some context for the SHA-3 standard. The six functions defined in the SHA-3 standard can be divided into two classes. In the first class, we have four cryptographic hash functions, namely SHA3-224, SHA3-256, SHA3-384 and SHA3-512 that consume an arbitrarily sized binary input string, called a \textit{message}, and output a short binary output, called the \textit{message digest}. And in the second class, we have two extendable-output functions (XOFs), namely SHAKE128 and SHAKE256 that consume an arbitrarily sized binary input string and output an arbitrarily sized binary output. The SHA-3 XOFs are very versatile and can be used to implement cryptographic hash functions with non-usual digest sizes and cryptographically secure pseudorandom number generatos (CSPRNGs). The constructions of the SHA-3 functions is discussed in more detail in Chapter~\ref{cap:sha3Background}.
+At this point, it is important to provide some context for the SHA-3 standard. The six functions defined in the SHA-3 standard can be divided into two classes. In the first class, we have four cryptographic hash functions, namely SHA3-224, SHA3-256, SHA3-384 and SHA3-512 that consume an arbitrarily sized binary input string, called a \textit{message}, and output a short binary output, called the \textit{message digest}. And in the second class, we have two extendable-output functions (XOFs), namely SHAKE128 and SHAKE256 that consume an arbitrarily sized binary input string and output an arbitrarily sized binary output. The SHA-3 XOFs are very versatile and can be used to implement cryptographic hash functions with non-usual digest sizes and cryptographically secure pseudorandom number generators (CSPRNGs). The constructions of the SHA-3 functions is discussed in more detail in Chapter~\ref{cap:sha3Background}.
 
-The profiling data shown in Table~\ref{tab:CROSS_profile} and Table~\ref{tab:SLHDSA_profile} was collected using the Linux perf tool on reference implementations of CROSS and SLH-DSA\footnote[1]{\href{https://github.com/ArkhamKnightGPC/profiling-PQC-digital-signatures}{github.com/ArkhamKnightGPC/profiling-PQC-digital-signatures}}.
+The profiling data shown in Table~\ref{tab:CROSS_profile} was collected using the Linux perf tool on reference implementations of CROSS\footnote[1]{\href{https://github.com/ArkhamKnightGPC/profiling-PQC-digital-signatures}{github.com/ArkhamKnightGPC/profiling-PQC-digital-signatures}}.
 
 % ==============================================================================
 % TABLE 1: CROSS CONDENSED PROFILING DATA
@@ -411,58 +411,58 @@ The profiling data shown in Table~\ref{tab:CROSS_profile} and Table~\ref{tab:SLH
 % ==============================================================================
 % TABLE 2: SLH-DSA CONDENSED PROFILING DATA
 % ==============================================================================
-\begin{table}[h!]
-    \centering
-    \caption{Profiling results for SLH-DSA sorted by highest cumulative time}
-    \renewcommand{\arraystretch}{1.25}
-    \setlength{\tabcolsep}{8pt}
-    \rowcolors{3}{gray!5}{white}
-    \resizebox{\textwidth}{!}{%
-    \begin{tabular}{|l|c|c|l|c|c|}
-        \hline
-        \textbf{Function} & \textbf{Cumul. (\%)} & \textbf{Self (\%)} & \textbf{Function} & \textbf{Cumul. (\%)} & \textbf{Self (\%)} \\
-        \hline
-        \multicolumn{3}{|c|}{\textbf{SHAKE-128f (Cat.1)}} & \multicolumn{3}{c|}{\textbf{SHAKE-128s (Cat.1)}} \\
-        \hline
-        \textbf{keccak\_f1600} & \textbf{95.02} & 94.70 & \textbf{keccak\_f1600} & \textbf{94.80} & 94.37 \\
-        slh\_sign & 90.81 & 0.00 & xmss\_node & 92.16 & 0.04 \\
-        slh\_sign\_digest & 90.80 & 0.00 & slh\_sign & 88.39 & 0.00 \\
-        \textbf{shake\_chain} & \textbf{84.01} & 0.79 & slh\_sign\_digest & 88.39 & 0.00 \\
-        xmss\_sign & 80.05 & 0.00 & \textbf{shake\_chain} & \textbf{82.01} & 0.79 \\
-        xmss\_node & 78.24 & 0.04 & xmss\_sign & 80.75 & 0.00 \\
-        \hline
-        \multicolumn{3}{|c|}{\textbf{SHAKE-192f (Cat.3)}} & \multicolumn{3}{c|}{\textbf{SHAKE-192s (Cat.3)}} \\
-        \hline
-        \textbf{keccak\_f1600} & \textbf{94.08} & 93.86 & \textbf{keccak\_f1600} & \textbf{93.51} & 93.00 \\
-        slh\_sign & 91.62 & 0.00 & slh\_sign & 90.13 & 0.00 \\
-        slh\_sign\_digest & 91.61 & 0.00 & slh\_sign\_digest & 90.13 & 0.00 \\
-        \textbf{shake\_chain} & \textbf{75.64} & 0.81 & xmss\_node & 78.36 & 0.04 \\
-        xmss\_sign & 72.32 & 0.00 & \textbf{shake\_chain} & \textbf{69.68} & 0.64 \\
-        xmss\_node & 70.85 & 0.02 & xmss\_sign & 69.68 & 0.64 \\
-        \hline
-        \multicolumn{3}{|c|}{\textbf{SHAKE-256f (Cat.5)}} & \multicolumn{3}{c|}{\textbf{SHAKE-256s (Cat.5)}} \\
-        \hline
-        \textbf{keccak\_f1600} & \textbf{94.18} & 93.62 & \textbf{keccak\_f1600} & \textbf{92.79} & 92.38 \\
-        slh\_sign & 92.98 & 0.00 & slh\_sign & 92.37 & 0.00 \\
-        slh\_sign\_digest & 92.97 & 0.00 & slh\_sign\_digest & 92.37 & 0.00 \\
-        xmss\_node & 77.28 & 0.04 & xmss\_node & 67.36 & 0.03 \\
-        xmss\_sign & 75.27 & 0.00 & \textbf{shake\_chain} & \textbf{60.10} & 0.65 \\
-        \textbf{shake\_chain} & \textbf{74.80} & 0.75 & xmss\_sign & 60.00 & 0.00 \\
-        \hline
-    \end{tabular}%
-    }
-    \label{tab:SLHDSA_profile}
-    \par\vspace{0.1cm}
-    {\footnotesize \raggedright Source: the author\par}
-\end{table}
+%\begin{table}[h!]
+%    \centering
+%    \caption{Profiling results for SLH-DSA sorted by highest cumulative time}
+%    \renewcommand{\arraystretch}{1.25}
+%    \setlength{\tabcolsep}{8pt}
+%    \rowcolors{3}{gray!5}{white}
+%    \resizebox{\textwidth}{!}{%
+%    \begin{tabular}{|l|c|c|l|c|c|}
+%        \hline
+%        \textbf{Function} & \textbf{Cumul. (\%)} & \textbf{Self (\%)} & \textbf{Function} & \textbf{Cumul. (\%)} & \textbf{Self (\%)} \\
+%        \hline
+%        \multicolumn{3}{|c|}{\textbf{SHAKE-128f (Cat.1)}} & \multicolumn{3}{c|}{\textbf{SHAKE-128s (Cat.1)}} \\
+%        \hline
+%        \textbf{keccak\_f1600} & \textbf{95.02} & 94.70 & \textbf{keccak\_f1600} & \textbf{94.80} & 94.37 \\
+%        slh\_sign & 90.81 & 0.00 & xmss\_node & 92.16 & 0.04 \\
+%        slh\_sign\_digest & 90.80 & 0.00 & slh\_sign & 88.39 & 0.00 \\
+%        \textbf{shake\_chain} & \textbf{84.01} & 0.79 & slh\_sign\_digest & 88.39 & 0.00 \\
+%        xmss\_sign & 80.05 & 0.00 & \textbf{shake\_chain} & \textbf{82.01} & 0.79 \\
+%        xmss\_node & 78.24 & 0.04 & xmss\_sign & 80.75 & 0.00 \\
+%        \hline
+%        \multicolumn{3}{|c|}{\textbf{SHAKE-192f (Cat.3)}} & \multicolumn{3}{c|}{\textbf{SHAKE-192s (Cat.3)}} \\
+%        \hline
+%        \textbf{keccak\_f1600} & \textbf{94.08} & 93.86 & \textbf{keccak\_f1600} & \textbf{93.51} & 93.00 \\
+%        slh\_sign & 91.62 & 0.00 & slh\_sign & 90.13 & 0.00 \\
+%        slh\_sign\_digest & 91.61 & 0.00 & slh\_sign\_digest & 90.13 & 0.00 \\
+%        \textbf{shake\_chain} & \textbf{75.64} & 0.81 & xmss\_node & 78.36 & 0.04 \\
+%        xmss\_sign & 72.32 & 0.00 & \textbf{shake\_chain} & \textbf{69.68} & 0.64 \\
+%        xmss\_node & 70.85 & 0.02 & xmss\_sign & 69.68 & 0.64 \\
+%        \hline
+%        \multicolumn{3}{|c|}{\textbf{SHAKE-256f (Cat.5)}} & \multicolumn{3}{c|}{\textbf{SHAKE-256s (Cat.5)}} \\
+%        \hline
+%        \textbf{keccak\_f1600} & \textbf{94.18} & 93.62 & \textbf{keccak\_f1600} & \textbf{92.79} & 92.38 \\
+%        slh\_sign & 92.98 & 0.00 & slh\_sign & 92.37 & 0.00 \\
+%        slh\_sign\_digest & 92.97 & 0.00 & slh\_sign\_digest & 92.37 & 0.00 \\
+%        xmss\_node & 77.28 & 0.04 & xmss\_node & 67.36 & 0.03 \\
+%        xmss\_sign & 75.27 & 0.00 & \textbf{shake\_chain} & \textbf{60.10} & 0.65 \\
+%        \textbf{shake\_chain} & \textbf{74.80} & 0.75 & xmss\_sign & 60.00 & 0.00 \\
+%        \hline
+%    \end{tabular}%
+%    }
+%    \label{tab:SLHDSA_profile}
+%    \par\vspace{0.1cm}
+%    {\footnotesize \raggedright Source: the author\par}
+%\end{table}
 
 Functions are sorted by highest cumulative time metric, which measures the percentage of clock cycles spent inside the function body, including nested calls to other functions. In contrast, the self-time metric shown in the tables measures time spent not including nested calls.
 
-The data presented here represents specific parameter set choices for CROSS and SLH-DSA to keep the amount of data presented manageable.
+The data presented here represents the CROSS-fast parameter sets only to keep the amount of data presented manageable.
 
-From the profiling data, we conclude that SHA-3 related functions, namely the core \texttt{Keccak-f[1600]} permutation and the incremental absorb and squeeze routines, dominate the execution footprint of both digital signature schemes. We shall cover the construction of SHA-3 functions in Chapter~\ref{cap:sha3Background}, for now it is sufficient to understand that For CROSS, SHA-3 routines account for at least 44\% of the cumulative execution time across all security categories, with the core state permutation alone consuming up to 36\% of self-time. The impact is even more severe in SLH-DSA, where the \texttt{keccak\_f1600} routine alone accounts for over 90\% of the total execution cycles across all variants.
+From the profiling data, we conclude that SHA-3 related functions, namely the core \texttt{Keccak-f[1600]} permutation and the incremental absorb and squeeze routines, dominate the execution footprint of the CROSS digital signature scheme. We shall cover the construction of SHA-3 functions in Chapter~\ref{cap:sha3Background}, for now it is sufficient to understand that the absorb and squeeze functions have disjoint runtimes, so we can add their contributions to estimate the total SHA-3 related runtime. For CROSS, SHA-3 routines account for at least 44\% of the cumulative execution time across all security categories, with the core state permutation alone consuming up to 36\% of self-time. %The impact is even more severe in SLH-DSA, where the \texttt{keccak\_f1600} routine alone accounts for over 90\% of the total execution cycles across all variants.
 
-Making a very optimistic estimate, suppose that hardware acceleration reduces the footprint of SHA-3 related functions to 0\% of the cumulative execution time. This gives us an upper bound on the speedup we can expect from the hardware acceleration presented later on in this monograph. For CROSS, this maximal speed-up is $\frac{100\%}{100\% - 44\%} \approx 1.79\times$ and for SLH-DSA, it is $\frac{100\%}{100\% - 90\%} = 10\times$.
+Making a very optimistic estimate, suppose that hardware acceleration reduces the footprint of SHA-3 related functions to 0\% of the cumulative execution time. This gives us an upper bound on the speedup we can expect from the hardware acceleration presented later on in this monograph. For CROSS, this maximal speed-up is $\frac{100\%}{100\% - 44\%} \approx 1.79\times$. %and for SLH-DSA, it is $\frac{100\%}{100\% - 90\%} = 10\times$.
 
 %For a detailed construction of the CROSS signature scheme, please check Appendix~\ref{cap:CROSSbackground}.
 
@@ -476,18 +476,18 @@ Making a very optimistic estimate, suppose that hardware acceleration reduces th
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%
 
-The main goal of this work is to design, implement, and evaluate a LOosely-COupled hardware coprocessor for SHA-3 functions, called LOCO-SHA3. As a case study for possible applications of the LOCO-SHA3 coprocessor, we also present a RISC-V System-on-Chip (SoC), called LOCO-SoC, and implement hardware-accelerated versions of CROSS and SLH-DSA. To achieve this primary goal, the specific objectives of this monograph are structured as follows:
+The main goal of this work is to design, implement, and evaluate a LOosely-COupled hardware coprocessor for SHA-3 functions, called LOCO-SHA3. As a case study for possible applications of the LOCO-SHA3 coprocessor, we also present a RISC-V System-on-Chip (SoC), called LOCO-SoC, and implement a hardware-accelerated version of the CROSS digital signature scheme. To achieve this primary goal, the specific objectives of this monograph are structured as follows:
 
 \begin{enumerate}[label=(\alph*)]
-    \item \textbf{C-code Profiling and Bottleneck Identification}: Collect profiling data using the Linux \texttt{perf} tool on reference software implementations of the CROSS and SLH-DSA digital signature schemes to estimate the computational overhead of SHA-3 routines to establish empirical speedup upper bounds using Amdahl's law.
+    \item \textbf{C-code Profiling and Bottleneck Identification}: Collect profiling data using the Linux \texttt{perf} tool on the reference software implementations of CROSS to estimate the computational overhead of SHA-3 routines to establish empirical speedup upper bounds using Amdahl's law.
 
     \item \textbf{Design and Implementation of LOCO-SHA3}: Model and implement a loosely-coupled hardware coprocessor architecture supporting the full SHA-3 family (SHA3-224/256/384/512 and SHAKE128/256) as well as a specialized LOCO-SHAKE variant supporting only SHAKE128/256.
 
     \item \textbf{Functional Verification}: Verify the RTL implementation of the coprocessor through randomized testbenches using the \texttt{cocotb} Python framework against a C reference model.
 
-    \item \textbf{System-on-Chip Integration (LOCO-SoC)}: Integrate the coprocessor into a 32-bit RISC-V processor capable of collecting performance data on both the reference and hardware-accelerated implementations of CROSS and SLH-DSA.
+    \item \textbf{System-on-Chip Integration (LOCO-SoC)}: Integrate the coprocessor into a 32-bit RISC-V processor capable of collecting performance data on both the reference and hardware-accelerated implementations of CROSS.
 
-    \item \textbf{FPGA Experiments}: Prototype the LOCO-SoC platform on a Digilent Nexys4 DDR development board (Xilinx Artix-7 FPGA), executing both reference and hardware-accelerated C implementations of CROSS and SLH-DSA.
+    \item \textbf{FPGA Experiments}: Prototype the LOCO-SoC platform on a Digilent Nexys4 DDR development board (Xilinx Artix-7 FPGA), executing both reference and hardware-accelerated C implementations of CROSS.
 \end{enumerate}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -497,23 +497,21 @@ The main goal of this work is to design, implement, and evaluate a LOosely-COupl
 %Lembre-se de colocar rótulos nos capítulos e seções (com label{} ) e depois utilizar o ref{}
 %Por exemplo, o Capítulo \ref{cap:conceitos} apresenta conceitos....
 
-\textcolor{red}{vamos deixar para escrever esses resumos de capítulo no final para poder contar bem a história da monografia!!}
+Chapter~\ref{cap:sha3Background} presents a constructions of the various algorithms defined in the open SHA-3 standard needed to understand and implement a SHA-3 coprocessor.
 
-Chapter~\ref{cap:sha3Background} presents
+Chapter~\ref{cap:relatedWorks} presents an overview of state-of-the-art SHA-3 hardware implementations, comparing architectural design trade-offs such as combinational loop folding, loop unrolling, inter-round pipelining, and intra-round sub-pipelining in the context of the works analyzed.
 
-Chapter~\ref{cap:relatedWorks} presents
+Chapter~\ref{cap:dev_LOCO_SHA3} presents the RTL architecture of the \texttt{LOCO-SHA3} coprocessor and its specialized \texttt{LOCO-SHAKE} variant, describing each module in the developed architecture. To provide evidence for the functional correctness of both LOCO-SHA3 and LOCO-SHAKE, a \texttt{cocotb} constrained-random testbench is also presented.
 
-Chapter~\ref{cap:dev_LOCO_SHA3} presents
+Chapter~\ref{cap:dev_LOCO_SoC} presents the \texttt{LOCO-SoC} platform, detailing the integration of the \texttt{LOCO-SHAKE} coprocessor into the 32-bit NEORV32 RISC-V soft-core processor and the development of the C software driver for LOCO-SHAKE.
 
-Chapter~\ref{cap:dev_LOCO_SoC} presents
+Chapter~\ref{cap:vivadoResults} presents post-implementation results for three \texttt{LOCO-SoC} variants synthesized in Xilinx Vivado for the Digilent Nexys4 DDR (Artix-7) FPGA, analyzing static timing constraints, resource utilization overhead, and on-chip power consumption reports to estimate the overhead of the LOCO-SHAKE integration on the baseline system.
 
-Chapter~\ref{cap:vivadoResults} presents
+Chapter~\ref{cap:resultados} presents the experimental methodology used to evaluate the speed-ups provided by the LOCO-SHAKE coprocessor in the LOCO-SoC system. To do this, we evaluate standalone SHA-3 function calls to evaluate the pure performance of LOCO-SHAKE and then we present CROSS as a real-world application of the system and evaluate the hardware performance monitor gains for the RSDP and RSDP(G) variants of CROSS.
 
-Chapter~\ref{cap:resultados} presents
+Chapter~\ref{cap:consideracoes} presents presents the final conclusions of this work, summarizing the objectives achieved, limitations of the project and possibilities for future contributions.
 
-Chapter~\ref{cap:consideracoes} presents
-
-Appendix~\ref{cap:CROSSbackground} presents
+Appendix~\ref{cap:CROSSbackground} presents a detailed construction of the CROSS signature scheme. The goal of this discussion is to provide more context on the application targeted for hardware acceleration in this work, to explain what are the parameters that define each CROSS parameter set and present how the SHA-3 functions implemented by the coprocessor are used in the CROSS signature scheme.
 
 %Appendix~\ref{cap:SLHDSAbackground} presents
 

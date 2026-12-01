@@ -26,7 +26,7 @@
 \usepackage{graphicx}			% Inclusão de gráficos
 \usepackage{microtype} 			% para melhorias de justificação
 \usepackage{epigraph}
-\usepackage{tcolorbox}
+\usepackage[breakable]{tcolorbox}
 \usepackage{hyperref}
 \usepackage{pgfgantt}
 \usepackage{array}
@@ -151,7 +151,10 @@
 % ---
 % Informações de dados para CAPA e FOLHA DE ROSTO
 % ---
-\titulo{Designing a Loosely-Coupled SHA-3 Coprocessor and Applications to Post-Quantum Digital Signatures}
+%\titulo{Hardware implementation of SHA-3 security primitives for the CROSS digital signature scheme}
+\titulo{Design of a Loosely-Coupled SHA-3 Coprocessor in a RISC-V SoC for the CROSS Post-Quantum Signature Scheme}
+%\titulo{Design and Evaluation of a Loosely-Coupled SHA-3 Hardware Accelerator in a RISC-V SoC for Post-Quantum Signature Schemes}
+%\titulo{Designing a Loosely-Coupled SHA-3 Coprocessor and Applications to Post-Quantum Digital Signatures}
 \autor{Gabriel Pereira de Carvalho}
 \local{São Paulo, SP}
 \data{2026}
@@ -335,9 +338,9 @@
 
 I have nothing but gratitude for everyone that has touched my life during my years at Poli.
 
-I would like to thank Professors Bruno ALBERTINI and Thales PAIVA for their supervision and attention during this project. I am very grateful for the opportunity to work on this project during my final year. I would like to thank Professors Victor HAYASHI, Antônio NETO, Magno SILVA, Edson MIDORIKAWA and Jorge KINOSHITA for their teachings and for their invaluable guidance. I would also like to thank my colleagues and friends for making my years at Poli such a fulfulling experience: Guilherme FRANCISCO, Paulo DINIZ, Carlos THIERSCH, Eduardo THOMAZ, Gabriel KENJI, Lucas CUPERTINO, Agatha FREITAS, Leonardo KIMURA, Pedro MENDES, Matheus TAVARES, Gabriel ZOCAL, Felipe RODRIGUES, Ygor ACÁCIO, Henrique SOUZA and Henrique GREGORY.
+I would like to thank Professors Bruno ALBERTINI and Thales PAIVA for their supervision and attention during this project. I am very grateful for the opportunity to work on this project during my final year. I would like to thank Professors Victor HAYASHI, Antônio NETO, Magno SILVA, Edson MIDORIKAWA and Jorge KINOSHITA for their teachings and for their invaluable guidance. I would also like to thank my colleagues and friends for making my years at Poli such a fulfilling experience: Guilherme FRANCISCO, Paulo DINIZ, Carlos THIERSCH, Eduardo THOMAZ, Gabriel KENJI, Lucas CUPERTINO, Agatha FREITAS, Leonardo KIMURA, Pedro MENDES, Matheus TAVARES, Gabriel ZOCAL, Felipe RODRIGUES, Ygor ACÁCIO, Henrique SOUZA and Henrique GREGORY.
 
-Finally, I would like to thank the university's international relations office CRInt for the opportunity of participating in a double degree program with Ecole polytechnique. It was a blessing that has changed my life in so many ways.
+Finally, I would like to thank the university's international relations office CRInt for the opportunity of participating in a double degree program with École polytechnique. It was a blessing that has changed my life in so many ways.
 
 On a personal note, I would also like to thank my parents José and Regina. Nothing in my life would be possible without them. I love you, you are special and I am so proud of you.
 
@@ -365,9 +368,7 @@ On a personal note, I would also like to thank my parents José and Regina. Noth
 \begin{resumo}[Resumo]
 Assim que o acesso a computadores quânticos práticos estiver disponível, os algoritmos criptográficos assimétricos clássicos se tornarão vulneráveis. A transição para a criptografia pós-quântica é um desafio de engenharia altamente relevante, com o National Institute of Standards and Technology (NIST) trabalhando em direção a padrões para a criptografia pós-quântica e os países da União Europeia planejando fazer a transição de todos os seus sistemas de segurança até 2035. Nesse contexto, a transferência de rotinas de código para arquiteturas de hardware dedicadas é por vezes necessária para atender aos requisitos de aplicações em tempo real em sistemas embarcados com restrição de recursos. Devido ao grande número de dispositivos inteligentes, arquiteturas de hardware voltadas para primitivas criptográficas, como o Secure Hash Algorithm-3 (SHA-3), surgiram como um compromisso eficaz entre a flexibilidade das implementações em software e a alta vazão de dados das implementações em hardware.
 
-As funções do padrão SHA-3 são um gargalo computacional importante em diversos esquemas de assinatura digital pós-quânticos, como CROSS e SLH-DSA. Nesta monografia, apresentamos o LOCO-SHA3, um coprocessador de fluxo de dados fracamente acoplado à CPU para acelerar funções do padrão SHA-3 e uma variante especializada, chamada LOCO-SHAKE, para acelerar as funções de saída extensível SHA-3. Ambas as arquiteturas foram validadas contra uma implementação C de referência das funções SHA-3 por meio de testes intensivos com entradas pseudo-aleatórias. Para comprovar a aplicação prática do coprocessador, foi desenvolvido o sistema LOCO-SoC para execução de versões aceleradas das implementações dos esquemas CROSS e SLH-DSA. Métricas coletadas com monitores de performance de hardware em experimentos com FPGA demonstram que o uso do LOCO-SHAKE gerou ganhos de \textcolor{red}{completar depois}
-
-\textcolor{red}{completar depois}
+As funções do padrão SHA-3 são um gargalo computacional importante em algoritmos de criptografia pós-quânticos, como por exemplo o esquema de assinatura digital CROSS. Nesta monografia, apresentamos o LOCO-SHA3, um coprocessador de fluxo de dados fracamente acoplado à CPU para acelerar funções do padrão SHA-3 e uma variante especializada, chamada LOCO-SHAKE, para acelerar as funções de saída extensível SHA-3. Ambas as arquiteturas foram validadas contra uma implementação C de referência das funções SHA-3 por meio de testes intensivos com entradas pseudo-aleatórias. Para comprovar a aplicação prática do coprocessador, foi desenvolvido o sistema LOCO-SoC para execução de uma versão acelerada em hardware da implementação de referência do esquema CROSS. Métricas coletadas com monitores de performance de hardware em experimentos com FPGA Artix-7 demonstram que o uso do LOCO-SHAKE gerou speed-ups de $9.06\times$ até $15.59\times$ para execuções das funções SHAKE128 e SHAKE256, e speed-ups de $1.42\times$ e $1.14\times$ para execuções das variantes RSDP e RSDP(G) do CROSS com parâmetros reduzidos, respectivamente.
 
 \vspace{\onelineskip}
 
@@ -380,7 +381,7 @@ As funções do padrão SHA-3 são um gargalo computacional importante em divers
 \begin{otherlanguage*}{english}
 Once the access to practical quantum computers becomes available, classical asymmetric cryptographic algorithms will become vulnerable. The transition to post-quantum cryptography is a highly relevant engineering challenge with the National Institute of Standards and Technology (NIST) working towards standards for post-quantum cryptography and European Union countries planning to transition all of their security systems by 2035. In this context, offloading tasks from application code into dedicated hardware architectures is often necessary to meet real-time application requirements in resource constrained embedded systems. Due to large deployments of smart devices, hardware architectures targeting cryptographic primitives, such as the Secure Hash Algorithm-3 (SHA-3), have emerged as an effective compromise between the flexibility of software implementations and the high data throughputs of hardware implementations.
 
-SHA-3 functions are an important computational bottleneck in many post-quantum digital signatures schemes, such as CROSS and SLH-DSA. In this monograph, we present LOCO-SHA3, a LOosely-COupled data-stream coprocessor for SHA-3 functions and a specialized variant, called LOCO-SHAKE, for SHA-3 extendable-output functions. Both architectures have been validated against a reference C implementation of the SHA-3 functions through intensive testing with pseudo-random stimuli. To provide evidence for the practical application of the designed coprocessor, the LOCO-SoC system was developed for the execution of hardware-accelerated versions of the CROSS and SLH-DSA signature schemes. Hardware performance metrics collected on FPGA experiments show that LOCO-SHAKE provides gains of \textcolor{red}{completar depois}
+SHA-3 functions are an important computational bottleneck in many post-quantum cryptographic algorithms, such as the CROSS digital signature scheme. In this monograph, we present LOCO-SHA3, a LOosely-COupled data-stream coprocessor for SHA-3 functions and a specialized variant, called LOCO-SHAKE, for SHA-3 extendable-output functions. Both architectures have been validated against a reference C implementation of the SHA-3 functions through intensive testing with pseudo-random stimuli. To provide evidence for the practical application of the designed coprocessor, the LOCO-SoC system was developed for the execution of a hardware-accelerated version of the CROSS reference implementation. Hardware performance metrics collected on Artix-7 FPGA experiments show that LOCO-SHAKE provides speedups ranging from $9.06\times$ to $15.59\times$ for standalone SHAKE128 and SHAKE256 executions, and overall speedups of $1.42\times$ and $1.14\times$ for reduced-parameter CROSS RSDP and RSDP(G) executions, respectively.
 
 \vspace{\onelineskip}
 
@@ -461,21 +462,12 @@ SHA-3 functions are an important computational bottleneck in many post-quantum d
 % ----------------------------------------------------------
 \textual
 
-% Capítulo 1. Introdução
 \include{Cap1-Intro}
 
-% Capítulo 2. Aspectos Conceituais
 \include{Cap2-SHA3}
-\include{Cap2-RelatedWorks}
+\include{Cap3-RelatedWorks}
 
-% Capítulo 3. Metodologia do Trabalho
-%\include{Cap3-Metodo}
-
-% Capítulo 4. Especificação de Requisitos
-%\include{Cap4-Especificacao}
-
-% Capítulo 5. Desenvolvimento do Trabalho
-\include{Cap5-LOCO-SHA3}
+\include{Cap4-LOCO-SHA3}
 \include{Cap5-LOCO-SoC}
 
 % ----------------------------------------------------------
@@ -490,8 +482,8 @@ SHA-3 functions are an important computational bottleneck in many post-quantum d
 % ---
 % Capítulo 6. Resultados Obtidos e Considerações Finais
 \include{Cap6-VivadoResults}
-\include{Cap6-Resultados}
-\include{Cap6-Consideracoes}
+\include{Cap7-Resultados}
+\include{Cap8-Consideracoes}
 
 % ----------------------------------------------------------
 % ELEMENTOS PÓS-TEXTUAIS
