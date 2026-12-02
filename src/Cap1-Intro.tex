@@ -44,7 +44,7 @@ The transition to post-quantum cryptography is a highly relevant engineering cha
 
 The field of Post-Quantum Cryptography (PQC) studies the development of cryptosystems, implemented on a classical computer infrastructure, secure against attacks by both classical and quantum computers. In response to advances in PQC research, the NIST initiated a standardization process for post-quantum cryptographic algorithms in December 2016 \cite{nist_timeline}. The standardization process is a competition, encouraging researchers all over the world to submit proposals for two classes of assymetric cryptographic schemes: Key Encapsulation Mechanisms (KEMs) and Digital Signature Algorithms (DSAs).
 
-Each PQC schemes can be categorized based on the mathematical problem used in its construction. There are six major classes of post-quantum cryptographic algorithms:
+Each PQC scheme can be categorized based on the mathematical problem used in its construction. There are six major classes of post-quantum cryptographic algorithms:
 
 \begin{enumerate}[label=(\alph*)]
     \item \textbf{Lattice-based algorithms}: based on the hardness of lattice-based computational problems. These algorithms provide very efficient hardware implementations, even on constrained devices and have relatively small key sizes.
@@ -243,7 +243,7 @@ Note that this idea is closely related to Amdahl's law, which states that the pe
 
         % Nodes
         \node[draw, rounded corners, minimum width=1cm, minimum height=1cm] (cpu) {\footnotesize\centering CPU};
-        \node[draw, rounded corners, fill=red!20, right=2cm of cpu, minimum width=1cm, minimum height=1cm] (acc) {\footnotesize\centering Accelerator};
+        \node[draw, rounded corners, fill=red!20, right=2cm of cpu, minimum width=1cm, minimum height=1cm] (acc) {\footnotesize\centering Coprocessor};
 
         % Bus as labeled arrow
         \draw[<->, thick] (cpu) -- node[above] {\scriptsize System Bus} (acc);

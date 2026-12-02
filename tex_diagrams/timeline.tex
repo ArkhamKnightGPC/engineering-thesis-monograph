@@ -30,7 +30,7 @@
 \coordinate (Y22) at (9.0, 0);   % 2022
 \coordinate (Y23) at (10.5, 0);  % 2023
 \coordinate (Y24) at (12.0, 0);  % 2024
-\coordinate (Y25) at (14, 0);  % 2025
+\coordinate (Y25) at (14.35, 0);  % 2025
 \coordinate (Y26) at (15.5, 0);  % 2026
 \coordinate (F)  at (16.5, 0);   % End
 
@@ -38,7 +38,7 @@
 \draw[-{Stealth[length=3mm]}] (O) -- (F);
 
 %% Year Ticks and Labels
-\foreach \x/\yr in {0/2016, 1.5/2017, 3/2018, 4.5/2019, 6/2020, 7.5/2021, 9/2022, 10.5/2023, 12/2024, 14/2025, 15.5/2026}{
+\foreach \x/\yr in {0/2016, 1.5/2017, 3/2018, 4.5/2019, 6/2020, 7.5/2021, 9/2022, 10.5/2023, 12/2024, 14.35/2025, 15.5/2026}{
     \draw (\x, 3pt) -- (\x, -3pt);
     \node[below=3pt, font=\scriptsize\bfseries] at (\x, 0) {\yr};
 }
@@ -85,8 +85,8 @@
     node[eventbelow] {\textbf{2024:} 14 2\textsuperscript{nd} round additional signature candidates announced};
 
 % 2025
-\draw[<-, thick, red!80!black] (14, -0.55) -- (14, -1.35)
-    node[eventbelow, text width=5cm] {\textbf{2025:} FIPS 206(HQC) draft release};
+\draw[<-, thick, red!80!black] (14.35, -0.55) -- (14.35, -1.35)
+    node[eventbelow, text width=4.5cm] {\textbf{2025:} FIPS 206(FN-DSA) draft submitted for approval};
 
 \end{tikzpicture}
 
