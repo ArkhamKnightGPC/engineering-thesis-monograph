@@ -118,7 +118,9 @@ Table~\ref{tab:utilization_summary} shows how many of each primitive type on the
     {\footnotesize \raggedright Source: the author\par}
 \end{table}
 
-The total endpoint count in the static timing analysis data and the resource utilization footprint show very clearly that adding LOCO-SHAKE and its supporting interfaces CFS and SLINK to the baseline NEORV32 system has an enormous overhead.
+The total endpoint count in the static timing analysis data and the resource utilization data show very clearly that adding LOCO-SHAKE and its supporting interfaces CFS and SLINK to the baseline NEORV32 system brings a big area overhead.
+
+Note that the overhead in LUT and FF utilization is not due to the SLINK and CFS interface since both variants of LOCO-SoC have roughly the same LUT count, meaning LOCO-SHAKE is responsible for the majority of the LUT and FF footprint. The SLINK buffer's impact can be seen in the BRAM utilization metric. This indicates that SLINK buffers are mapped to their own memory-mapped I/O registers, rather than sharing the BRAM blocks allocated to DMEM.
 
 The experiments in Chapter~\ref{cap:resultados} show that LOCO-SHAKE brings some benefits in speed-up for applications that make intensive use of SHA-3 based functions. However, it cannot be understated how significant the overhead shown in the resource utilization data is.
 

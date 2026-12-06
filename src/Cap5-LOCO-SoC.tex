@@ -116,3 +116,5 @@ The driver has no finalize function, both the input message stream and domain se
 When the absorbing phase ends, the squeezing phase starts immediately in the LOCO-SHA3 hardware with no request from the driver being necessary. When the squeeze function in the driver is called, it is very likely that the data to be squeezed is already waiting in the NEORV32 SLINK buffer.
 
 Recall that if the output length configured is too large to be loaded into the SLINK buffer all at once, then the SLINK TX buffer can stall LOCO-SHAKE since the AXI-4 handshake mechanism can disable the clock enable to all registers in the coprocessor.
+
+%It is important to note that NEORV32 declares SLINK registers as volatile in C. This prevents the compiler from reordering memory-mapped LOAD and STORE operations. Because LOCO-SoC relies on programmed I/O on an in-order core without a data cache, synchronization between DMEM and the SLINK FIFOs is guaranteed by polling SLINK's status registers before every transfer to ensure the TX FIFO is not full before writing, and the RX FIFO is not empty before reading.

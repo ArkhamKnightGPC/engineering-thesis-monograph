@@ -104,18 +104,15 @@ Unfortunately, a currently unresolved issue was discovered during the CROSS expe
 
 At the current stage of the project, when executing with official parameters we still observe that after a sufficient number of calls to hardware-accelerated SHA-3 functions errors start to appear in LOCO-SHAKE outputs. This is a strong indication of synchronization or overflow problems with the SLINK buffers in LOCO-SoC.
 
-
 This undesired behavior could not be reproduced in the LOCO-SHAKE cocotb testbench for debugging. This leads to the conclusion that the problem in not caused by a bug in the LOCO-SHAKE architecture, but by a bug in the LOCO-SoC setup that integrates LOCO-SHAKE to the NEORV32 CPU.
 
 Ideally, compiled binaries can be loaded into IMEM memory to run at boot for debugging with a GHDL-based testbench. Unfortunately, GHDL-based simulations are computationally expensive to run for the LOCO-SoC system and the waveform files generated are prohibitively big (tens of GB in size). This makes debugging this issue very difficult.
 
-Since LOCO-SHAKE accelerated functions seem to behave like a time-bomb in our experimental setup, the solution to carry on with the experiments was to reduce the parameters in the targeted algorithms to reduce the stress on LOCO-SHAKE and the associated SLINK buffers.
+To carry on with the experiments, we made the decision to reduce the parameters in the targeted algorithms to reduce the stress on LOCO-SHAKE and the associated SLINK buffers.
 
 \end{tcolorbox}
 
-For this reason, experiment results reported here use smaller $t$ and $w$ parameters than the reference Category 1 CROSS-fast values.
-
-In the CROSS signature, the number of $\mathrm{chall_2}$ challenge iterations $t$ was reduced from $t_{\text{RSDP}} = 157$ and $t_{\text{RSDP(G)}}=147$ to $t_{exp} = 32$. And the hamming weight of the $\mathrm{chall_2}$ vector $w$ was reduced from $w_{\text{RSDP}} = 82$ and $w_{\text{RSDP(G)}}=76$ to $w_{exp} = 16$.
+For this reason, experiment results reported here use smaller $t$ and $w$ parameters than the reference Category 1 CROSS-fast values. In the CROSS signature, the number of $\mathrm{chall_2}$ challenge iterations $t$ was reduced from $t_{\text{RSDP}} = 157$ and $t_{\text{RSDP(G)}}=147$ to $t_{exp} = 32$. And the hamming weight of the $\mathrm{chall_2}$ vector $w$ was reduced from $w_{\text{RSDP}} = 82$ and $w_{\text{RSDP(G)}}=76$ to $w_{exp} = 16$.
 
 For all seed values tested, LOCO-SHAKE accelerated code produce correct outputs for the reduced $t_{exp}, w_{exp}$ values.
 
