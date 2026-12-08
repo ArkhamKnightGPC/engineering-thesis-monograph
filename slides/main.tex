@@ -1,0 +1,567 @@
+\documentclass[11pt]{beamer}
+
+\usepackage[brazilian]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{csquotes}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{tcolorbox}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
+\usepackage{circuitikz}
+\usepackage{subcaption}
+\usepackage{makecell}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usetikzlibrary{arrows.meta,positioning,calc}
+
+\usepackage{expl3,biblatex}
+\addbibresource{refs.bib}
+\usepackage{booktabs}
+\usetheme[
+  workplace=arch,
+]{MU}
+
+\title[Projeto de Formatura]{\large PCS 3860: PROJETO DE FORMATURA II}
+%\title[PCS5734]{\large PCS 5734: SEMINÁRIOS DOS ALUNOS}
+\subtitle[]{Design of a Loosely-Coupled SHA-3 Coprocessor in a RISC-V SoC for the CROSS Post-Quantum Signature Scheme}
+
+\author[Gabriel Pereira de Carvalho]{Gabriel Pereira de Carvalho\texorpdfstring{\\}{, }\textbf{Orientador}: Prof. Dr. Bruno Albertini\texorpdfstring{\\}{, }
+\textbf{Co-orientador}: Prof. Dr. Thales Paiva}
+\institute[Poli-USP]{Escola Politécnica\texorpdfstring{\\}{, } Departamento de Engenharia de Computação e Sistemas Digitais (PCS)}
+\date{2 de dezembro de 2026}
+%\subject{Presentation Subject}
+%\keywords{the, presentation, keywords}
+\begin{document}
+
+\begin{frame}[plain]
+\maketitle
+\end{frame}
+
+\section[Introdução]{Introdução}
+\subsection[Contexto e Motivação]{Contexto e Motivação}
+
+\begin{frame}{Ameaça Quântica}{}
+\begin{itemize}
+  \item Segurança dos algoritmos padronizados no Digital Signature Standard(DSS)~\cite{fipsDSS} do NIST dependem da segurança do problema de fatoração de inteiros e do problema do logaritmo discreto.
+  \item Em 1994, Shor publicou dois algoritmos que permitem que um computador quântico resolva esses problemas em tempo polinomial esperado~\cite{shor}.
+  \item Ataques \textbf{Harvest Now Decrypt Later}(HNDL) e avanços na computação quântica $\implies$ urgência de transição para sistemas \textit{quantum-safe}.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Processo de Padronização do NIST}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{images/Timeline.pdf}
+\caption{Linha do tempo do processo de padronização do NIST}
+\label{fig:nist_timeline}
+%\par\vspace{0.1cm}
+%{\footnotesize \raggedright Source: the author \par}
+\end{figure}
+\end{frame}
+
+\begin{frame}{Esquema CROSS de Assinatura Digital}{Problema de decodificação por síndrome}
+Dada um $[n,k]$-código corretor de erros $C$ definido pela matriz de verificação de paridade $H$. Em outras palavras, $C$ é um subespaço vetorial de $\mathbb{F}_q^n$ com dimensão $k \leq n$ tal que $c \in C \iff cH^\intercal = 0$.
+
+\vfill
+
+Seja $\mathbf{x} = \mathbf{c} + \mathbf{e}$ uma palavra com $\mathbf{c} \in C$ e $\mathbf{e} \in \mathbb{F}_q^n$ um erro aleatório com peso de Hamming $\mathrm{wt}_H(\mathbf{e}) \leq t$. Definimos o síndrome $\mathrm{Syn}(x) = Hx^\intercal$.
+
+\vfill
+
+Dados $(H, \mathrm{Syn}(x))$, decodificar $c \in C$ para códigos aleatórios é um problema NP-difícil.
+\end{frame}
+
+\begin{frame}{Esquema CROSS de Assinatura Digital}{Protocolo Sigma}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.9\textwidth]{images/sigma_protocol_5pass.pdf}
+\caption{Protocolo sigma de 5 passos}
+\label{fig:sigma}
+%\par\vspace{0.1cm}
+%{\footnotesize \raggedright Source: the author \par}
+\end{figure}
+\end{frame}
+
+\begin{frame}{Esquema CROSS de Assinatura Digital}{Transformada de Fiat-Shamir}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{images/fiat_shamir.pdf}
+\caption{Esquema de assinatura construído a partir de protocolo sigma}
+\label{fig:fiat}
+%\par\vspace{0.1cm}
+%{\footnotesize \raggedright Source: the author \par}
+\end{figure}
+\end{frame}
+
+\begin{frame}{Esquema CROSS de Assinatura Digital}{Profiling da implementação de referência}
+\begin{table}[h!]
+    \centering
+    \renewcommand{\arraystretch}{1.25}
+    \setlength{\tabcolsep}{8pt}
+    \rowcolors{3}{gray!5}{white}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{|l|c|c|l|c|c|}
+        \hline
+        \textbf{Function} & \textbf{Cumul. (\%)} & \textbf{Self (\%)} & \textbf{Function} & \textbf{Cumul. (\%)} & \textbf{Self (\%)} \\
+        \hline
+        \multicolumn{3}{|c|}{\textbf{RSDP Cat.1 (CROSS-fast corner)}} & \multicolumn{3}{c|}{\textbf{RSDP(G) Cat.1 (CROSS-fast corner)}} \\
+        \hline
+        CROSS\_sign & 59.71 & 12.45 & CROSS\_sign & 59.71 & 14.31 \\
+        CROSS\_verify & 38.09 & 7.35 & CROSS\_verify & 38.50 & 8.88 \\
+        \textbf{KeccakF1600\_StatePermute} & \textbf{31.24} & 30.99 & \textbf{KeccakF1600\_StatePermute} & \textbf{28.57} & 28.28 \\
+        \textbf{shake128\_inc\_squeeze} & \textbf{27.17} & 0.73 & \textbf{shake128\_inc\_squeeze} & \textbf{22.78} & 0.87 \\
+        keccak\_inc\_squeeze & 27.07 & 0.00 & keccak\_inc\_squeeze & 22.54 & 0.00 \\
+        \textbf{shake128\_inc\_absorb} & \textbf{19.43} & 0.17 & \textbf{shake128\_inc\_absorb} & \textbf{21.95} & 0.21 \\
+        \hline
+    \end{tabular}%
+    }
+    \caption{Resultados do profiling ordenados pela métrica \textit{cumulative time}}
+    \label{tab:CROSS_profile}
+    %\par\vspace{0.1cm}
+    %{\footnotesize \raggedright Source: the author\par}
+\end{table}
+
+Com os dados da tabela, estimamos o speed-up máximo atingir acelerando as funções SHA-3 em hardware. Para o CROSS, esse speed-up é $\frac{100\%}{100\% - 44\%} \approx 1.79\times$.
+\end{frame}
+
+\begin{frame}{Fim da Lei de Moore}{Crescimento das Domain Specific Architectures(DSAs)}
+\begin{figure}[h!]
+\centering
+\includegraphics[width=.8\textwidth]{images/mooreLaw.png}
+\caption{Evolução da Lei Moore~\cite{mooreLaw}}
+\label{fig:mooreLaw}
+%\par\vspace{0.1cm}
+%{\footnotesize \raggedright Source: \cite{mooreLaw} \par}
+\end{figure}
+\end{frame}
+
+\begin{frame}{Estratégias de aceleração em hardware}{Acoplamento forte Vs. Acoplamento fraco}
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=.75\textwidth]{images/arch.png}
+    \caption{Diferentes arquiteturas para integração de um coprocessador}
+    %\par\vspace{0.01cm}
+    %{\footnotesize \raggedright Fonte: o autor\par}
+    \label{fig:hw_acc_arqs}
+\end{figure}
+\end{frame}
+
+\section[Introdução]{Introdução}
+\subsection[Objetivos]{Objetivos}
+
+\begin{frame}{Objetivos}{}
+\begin{enumerate}[label=(\alph*)]
+    \item Análise de desempenho de código C e identificação de gargalos.
+
+    \item Projeto e implementação do coprocessador LOCO-SHA3.
+
+    \item Verificação funcional com testes aleatórios na ferramenta \textit{cocotb}.
+
+    \item Integração no \textit{System-on-Chip} RISC-V customizado LOCO-SoC.
+
+    \item Prototipação e Experimentos em FPGA.
+\end{enumerate}
+\end{frame}
+
+\section[LOCO-SHA3]{LOCO-SHA3}
+\subsection[Projeto do coprocessador]{Projeto do coprocessador}
+
+\begin{frame}{Estrutura das funções do padrão SHA-3}{Função esponja Keccak$[r,c]$}
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=.9\textwidth]{images/sponge.png}
+    \label{fig:sponge}
+    \caption{Estrutura da função esponja Keccak$[r,c]$~\cite{inside_keccak}}
+    %\par\vspace{0.01cm}
+    %{\footnotesize \raggedright Source: \cite{inside_keccak} \par}
+\end{figure}
+\end{frame}
+
+\begin{frame}{Coprocessador LOCO-SHA3}{Fluxo de Dados}
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=1.05\textwidth]{images/LOCO_SHA3_datapath.pdf}
+    \caption{Fluxo de dados em 3 estágios do coprocessador LOCO-SHA3}
+    \label{fig:loco_sha3_datapath}
+    %\par\vspace{0.1cm}
+    %{\footnotesize \raggedright Source: the author\par}
+\end{figure}
+\end{frame}
+
+\begin{frame}{Coprocessador LOCO-SHA3}{Unidade de Controle}
+\begin{figure}[h!]
+\centering
+\includegraphics[width=\textwidth]{images/FSM.pdf}
+\caption{Máquina de estados implementada pela unidade de controle}
+\label{fig:loco_sha3_fsm}
+%\par\vspace{0.1cm}
+%{\footnotesize \raggedright Source: the author\par}
+\end{figure}
+\end{frame}
+
+%\section[LOCO-SHA3]{LOCO-SHA3}
+\subsection[Verificação funcional]{Verificação functional}
+
+\begin{frame}{Coprocessador LOCO-SHA3}{Verificação com \textit{cocotb}}
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\textwidth]{images/cocotb_waves.png}
+    \caption{Formas de onda de uma execução bem sucedida do testbench \textit{cocotb}}
+    \label{fig:cocotb_waves}
+    %\par\vspace{0.1cm}
+    %{\footnotesize \raggedright Source: the author\par}
+\end{figure}
+\end{frame}
+
+%\section[LOCO-SoC]{LOCO-SoC}
+\subsection[Projeto do sistema]{Projeto do sistema}
+
+\begin{frame}{Sistema LOCO-SoC}
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[height=.65\paperheight]{images/LOCO_SoC.pdf}
+    \caption{Organização dos módulos do sistema LOCO-SoC}
+    \label{fig:LOCO_SoC}
+    %\par\vspace{0.01cm}
+    %{\footnotesize \raggedright Source: the author\par}
+\end{figure}
+\end{frame}
+
+%\section[LOCO-SoC]{LOCO-SoC}
+\subsection[Implementação em FPGA]{Implementação em FPGA}
+
+\begin{frame}{Sistema LOCO-SoC}{Resultados da implementação no Vivado}
+\begin{table}[h!]
+    \centering
+    \label{tab:timing_summary}
+    \renewcommand{\arraystretch}{1.25}
+    \setlength{\tabcolsep}{8pt}
+    \resizebox{.9\textwidth}{!}{
+    \begin{tabular}{lcccc}
+        \toprule
+        \textbf{Design} & \textbf{Clock frequency} & $\mathbf{t_{p, \text{max}}}$ & \textbf{Worst Slacks} & \textbf{Total} \\
+         & \textbf{(MHz)} & \textbf{(ns)} & \textbf{(ns)} & \textbf{Endpoints} \\
+        \midrule
+        \multirow{2}{*}{Baseline}
+            & \multirow{2}{*}{100} & \multirow{2}{*}{4.920} & 0.879 \footnotesize{(WNS)} & \multirow{2}{*}{5409} \\
+            &                      &                         & 0.044 \footnotesize{(WHS)} & \\
+        \cmidrule(lr){1-5}
+        \multirow{2}{*}{\makecell[l]{LOCO-SoC\\(small SLINK)}}
+            & \multirow{2}{*}{100} & \multirow{2}{*}{9.749}  & 0.063 \footnotesize{(WNS)} & \multirow{2}{*}{56298} \\
+            &                      &                         & 0.015 \footnotesize{(WHS)} & \\
+        \cmidrule(lr){1-5}
+        \multirow{2}{*}{\makecell[l]{LOCO-SoC\\(big SLINK)}}
+            & \multirow{2}{*}{\textbf{\textcolor{red}{80}}} & \multirow{2}{*}{11.163} & 0.898 \footnotesize{(WNS)} & \multirow{2}{*}{56660} \\
+            &                      &                         & 0.014 \footnotesize{(WHS)} & \\
+        \bottomrule
+    \end{tabular}}
+    \caption{Resultados da análise estática de temporização}
+    %\par\vspace{0.1cm}
+    %{\footnotesize \raggedright Source: the author\par}
+\end{table}
+\end{frame}
+
+\begin{frame}{Sistema LOCO-SoC}{Resultados da implementação no Vivado}
+\begin{table}[h!]
+    \centering
+    \label{tab:utilization_summary}
+    \renewcommand{\arraystretch}{1.25}
+    \setlength{\tabcolsep}{6pt}
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{lr cc cc cc}
+        \toprule
+        \multirow{2}{*}{\textbf{Resource}} & \multirow{2}{*}{\textbf{Available}} & \multicolumn{2}{c}{\textbf{Baseline}} & \multicolumn{2}{c}{\textbf{LOCO-SoC (small SLINK)}} & \multicolumn{2}{c}{\textbf{LOCO-SoC (big SLINK)}} \\
+        \cmidrule(lr){3-4} \cmidrule(lr){5-6} \cmidrule(lr){7-8}
+         & & \textbf{Used} & \textbf{Used(\%)} & \textbf{Used} & \textbf{Used(\%)} & \textbf{Used} & \textbf{Used(\%)} \\
+        \midrule
+        LUT    & 63400  & 1910 & 3.01\% & 19297 & 30.44\% & 19277 & 30.41\% \\
+        LUTRAM & 19000  & 24     & 0.13\%  & 24     & 0.13\%  & 24     & 0.13\%  \\
+        FF     & 126800 & 1496 & 1.18\% & 26730 & 21.08\% & 26731 & 21.08\% \\
+        BRAM   & 135     & 82     & 60.74\% & 88     & 65.19\% & 99     & 73.33\% \\
+        IO     & 210     & 14     & 6.67\%  & 14     & 6.67\%  & 14     & 6.67\%  \\
+        PLL    & 6       & 0      & 0.00\%  & 0      & 0.00\%  & 1      & 16.67\% \\
+        \bottomrule
+    \end{tabular}}
+    \caption{Utilização de recursos em FPGA}
+    %\par\vspace{0.1cm}
+    %{\footnotesize \raggedright Source: the author\par}
+\end{table}
+\end{frame}
+
+\begin{frame}{Sistema LOCO-SoC}{Resultados da implementação no Vivado}
+\begin{table}[h!]
+    \centering
+    \label{tab:power_summary}
+    \renewcommand{\arraystretch}{1.25}
+    \setlength{\tabcolsep}{10pt}
+    \resizebox{\paperheight}{!}{
+    \begin{tabular}{llccc}
+        \toprule
+        \textbf{Category} & \textbf{Component} & \textbf{Baseline} & \textbf{\makecell{LOCO-SoC\\(small SLINK)}} & \textbf{\makecell{LOCO-SoC\\(big SLINK)}} \\
+        \midrule
+        \multirow{5}{*}{Dynamic}
+            & PLL     & 0.000 & 0.000 & 0.101 \\
+            & Clocks  & 0.011 & 0.061 & 0.048 \\
+            & BRAM    & 0.004 & 0.018 & 0.034 \\
+            & Signals & 0.005 & 0.026 & 0.020 \\
+            & Logic   & 0.004 & 0.018 & 0.015 \\
+        \cmidrule(lr){2-5}
+            & Total & 0.024 & 0.124 & 0.218 \\
+        \midrule
+        Static & Device Static & 0.102 & 0.102 & 0.102 \\
+        \midrule
+        \multicolumn{2}{l}{\textbf{Total On-Chip Power}} & \textbf{0.126} & \textbf{0.226} & \textbf{0.320} \\
+        \bottomrule
+    \end{tabular}}
+    \caption{Estimativas de dissipação de potência (em W)}
+    %\par\vspace{0.15cm}
+    %{\footnotesize \raggedright Source: the author\par}
+\end{table}
+\end{frame}
+
+\section[Resultados]{Resultados}
+\subsection[Métricas HPM para SHAKE128 e SHAKE256]{Métricas HPM para SHAKE128 e SHAKE256}
+
+\begin{frame}{Resultados}{Funções SHAKE128 e SHAKE256 (-Os)}
+\begin{table}[h!]
+\centering
+\definecolor{gainGreen}{RGB}{210 245 210}
+\label{tab:hpms_shakes_Os}
+\resizebox{\paperheight}{!}{
+\begin{tabular}{|c|c|ccc|ccc|}
+    \hline
+    I/O String Sizes & & \multicolumn{3}{c|}{SHAKE128} & \multicolumn{3}{c|}{SHAKE256} \\
+        & HPM & Reference & Accelerated & Gain & Reference & Accelerated & Gain \\
+    \hline
+    64 bytes & \texttt{CYCLE} & 108468 & 6962 & \cellcolor{gainGreen}15.58$\times$ & 108468 & 6962 & \cellcolor{gainGreen}15.58$\times$ \\
+    & \texttt{INSTRET} & 176007 & 152883 & \cellcolor{gainGreen}1.15$\times$ & 176007 & 152886 & \cellcolor{gainGreen}1.15$\times$ \\
+    \hline
+    128 bytes & \texttt{CYCLE} & 123876 & 13682 & \cellcolor{gainGreen}9.05$\times$ & 123876 & 13682 & \cellcolor{gainGreen}9.05$\times$ \\
+    & \texttt{INSTRET} & 179218 & 158147 & \cellcolor{gainGreen}1.13$\times$ & 179218 & 158147 & \cellcolor{gainGreen}1.13$\times$ \\
+    \hline
+    256 bytes & \texttt{CYCLE} & 338077 & 27122 & \cellcolor{gainGreen}12.47$\times$ & 338077 & 27122 & \cellcolor{gainGreen}12.47$\times$ \\
+    & \texttt{INSTRET} & 215782 & 159112 & \cellcolor{gainGreen}1.36$\times$ & 215782 & 159112 & \cellcolor{gainGreen}1.36$\times$ \\
+    \hline
+    512 bytes & \texttt{CYCLE} & 766481 & 54002 & \cellcolor{gainGreen}14.19$\times$ & 766481 & 54002 & \cellcolor{gainGreen}14.19$\times$ \\
+    & \texttt{INSTRET} & 288869 & 161873 & \cellcolor{gainGreen}1.78$\times$ & 288869 & 161873 & \cellcolor{gainGreen}1.78$\times$ \\
+    \hline
+    1024 bytes & \texttt{CYCLE} & 1439903 & 107762 & \cellcolor{gainGreen}13.36$\times$ & 1623289 & 107762 & \cellcolor{gainGreen}15.06$\times$ \\
+    & \texttt{INSTRET} & 409622 & 175905 & \cellcolor{gainGreen}2.33$\times$ & 439708 & 175905 & \cellcolor{gainGreen}2.50$\times$ \\
+    \hline
+    2048 bytes & \texttt{CYCLE} & 2786747 & 215282 & \cellcolor{gainGreen}12.94$\times$ & 3336905 & 215282 & \cellcolor{gainGreen}15.50$\times$ \\
+    & \texttt{INSTRET} & 641468 & 194389 & \cellcolor{gainGreen}3.30$\times$ & 731794 & 194386 & \cellcolor{gainGreen}3.76$\times$ \\
+    \hline
+    4096 bytes & \texttt{CYCLE} & 5480435 & 430322 & \cellcolor{gainGreen}12.74$\times$ & 6580751 & 430322 & \cellcolor{gainGreen}15.29$\times$ \\
+    & \texttt{INSTRET} & 1105157 & 231310 & \cellcolor{gainGreen}4.78$\times$ & 1285787 & 231310 & \cellcolor{gainGreen}5.56$\times$ \\
+    \hline
+    8192 bytes & \texttt{CYCLE} & 10867811 & 860402 & \cellcolor{gainGreen}12.63$\times$ & 13068443 & 860402 & \cellcolor{gainGreen}15.19$\times$ \\
+    & \texttt{INSTRET} & 2037277 & 305075 & \cellcolor{gainGreen}6.68$\times$ & 2398543 & 305075 & \cellcolor{gainGreen}7.86$\times$ \\
+    \hline
+\end{tabular}}
+\caption{Métricas HPM para funções SHAKE128 e SHAKE256 (\texttt{-Os})}
+\end{table}
+\end{frame}
+
+\begin{frame}{Resultados}{Funções SHAKE128 e SHAKE256}
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=.8\linewidth]{images/py_plots/shake_performance_metrics.png}
+    %\caption{Métricas HPM para funções SHAKE128 e SHAKE256 no LOCO-SoC (configuração \texttt{-Os})}
+    \label{fig:SHAKE128_SHAKE256_experiment_plot}
+\end{figure}
+\end{frame}
+
+\begin{frame}{Resultados}{Funções SHAKE128 e SHAKE256 (-O2)}
+\begin{table}[h!]
+\centering
+\definecolor{gainGreen}{RGB}{210 245 210}
+\label{tab:hpms_shakes_O2}
+\resizebox{\paperheight}{!}{
+\begin{tabular}{|c|c|ccc|ccc|}
+    \hline
+    I/O String Sizes & & \multicolumn{3}{c|}{SHAKE128} & \multicolumn{3}{c|}{SHAKE256} \\
+        & HPM & Reference & Accelerated & Gain & Reference & Accelerated & Gain \\
+    \hline
+    64 bytes & \texttt{CYCLE} & 117600 & 6502 & \cellcolor{gainGreen}18.09$\times$ & 117600 & 6502 & \cellcolor{gainGreen}18.09$\times$ \\
+    & \texttt{INSTRET} & 177495 & 152815 & \cellcolor{gainGreen}1.16$\times$ & 177492 & 152815 & \cellcolor{gainGreen}1.16$\times$ \\
+    \hline
+    128 bytes & \texttt{CYCLE} & 129256 & 12774 & \cellcolor{gainGreen}10.12$\times$ & 129256 & 12774 & \cellcolor{gainGreen}10.12$\times$ \\
+    & \texttt{INSTRET} & 179797 & 158214 & \cellcolor{gainGreen}1.14$\times$ & 179794 & 158214 & \cellcolor{gainGreen}1.14$\times$ \\
+    \hline
+    256 bytes & \texttt{CYCLE} & 362185 & 25318 & \cellcolor{gainGreen}14.31$\times$ & 362185 & 25318 & \cellcolor{gainGreen}14.31$\times$ \\
+    & \texttt{INSTRET} & 219851 & 159384 & \cellcolor{gainGreen}1.38$\times$ & 219851 & 159384 & \cellcolor{gainGreen}1.38$\times$ \\
+    \hline
+    512 bytes & \texttt{CYCLE} & 828009 & 50406 & \cellcolor{gainGreen}16.43$\times$ & 828009 & 50406 & \cellcolor{gainGreen}16.43$\times$ \\
+    & \texttt{INSTRET} & 299842 & 162184 & \cellcolor{gainGreen}1.85$\times$ & 299842 & 162184 & \cellcolor{gainGreen}1.85$\times$ \\
+    \hline
+    1024 bytes & \texttt{CYCLE} & 1550057 & 100582 & \cellcolor{gainGreen}15.41$\times$ & 1759657 & 100582 & \cellcolor{gainGreen}17.49$\times$ \\
+    & \texttt{INSTRET} & 429231 & 176732 & \cellcolor{gainGreen}2.43$\times$ & 464623 & 176729 & \cellcolor{gainGreen}2.63$\times$ \\
+    \hline
+    2048 bytes & \texttt{CYCLE} & 2994153 & 200934 & \cellcolor{gainGreen}14.90$\times$ & 3622953 & 200934 & \cellcolor{gainGreen}18.03$\times$ \\
+    & \texttt{INSTRET} & 678344 & 196241 & \cellcolor{gainGreen}3.46$\times$ & 784447 & 196241 & \cellcolor{gainGreen}4.00$\times$ \\
+    \hline
+    4096 bytes & \texttt{CYCLE} & 5882345 & 401638 & \cellcolor{gainGreen}14.65$\times$ & 7139945 & 401638 & \cellcolor{gainGreen}17.78$\times$ \\
+    & \texttt{INSTRET} & 1176528 & 235190 & \cellcolor{gainGreen}5.00$\times$ & 1388744 & 235190 & \cellcolor{gainGreen}5.90$\times$ \\
+    \hline
+    8192 bytes & \texttt{CYCLE} & 11658729 & 803046 & \cellcolor{gainGreen}14.52$\times$ & 14173929 & 803046 & \cellcolor{gainGreen}17.65$\times$ \\
+    & \texttt{INSTRET} & 2177592 & 313067 & \cellcolor{gainGreen}6.96$\times$ & 2602005 & 313064 & \cellcolor{gainGreen}8.31$\times$ \\
+    \hline
+\end{tabular}}
+\caption{Métricas HPM para funções SHAKE128 e SHAKE256 (\texttt{-O2})}
+\end{table}
+\end{frame}
+
+%\section[Resultados]{Resultados}
+\subsection[Métricas HPM para o esquema CROSS]{Métricas HPM para o esquema CROSS}
+
+\begin{frame}{Resultados}{Funções KeyGen, Sign e Verify do CROSS — RSDP (-Os)}
+\begin{table}[h!]
+    \centering
+    \label{tab:hpms_rsdp_Os}
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{|c|c|ccc|c|}
+        \hline
+        & & KEYGEN & SIGN & VERIFY & TOTAL \\
+        \hline
+        Reference & \texttt{CYCLE} & 5323823 & 75944558 & 41929940 & 123198321 \\
+        & \texttt{INSTRET} & 1303727 & 17778922 & 9686153 & 28768802 \\
+        \hline
+        Accelerated & \texttt{CYCLE} & 2922287 & 55409950 & 28612879 & 86945116 \\
+        & \texttt{INSTRET} & 901678 & 14258336 & 7396712 & 22556726 \\
+        \hline
+        \hline
+        \rowcolor{green!5} \multicolumn{2}{|c|}{Speedup} & 1.82$\times$ & 1.37$\times$ & 1.47$\times$ & 1.42$\times$ \\
+        \rowcolor{green!5} \multicolumn{2}{|c|}{Retired Instructions Gain} & 1.45$\times$ & 1.25$\times$ & 1.31$\times$ & 1.28$\times$ \\
+        \hline
+    \end{tabular}}
+    \caption{Métricas HPM para o esquema CROSS variante RSDP (\texttt{-Os})}
+\end{table}
+\end{frame}
+
+\begin{frame}{Resultados}{Funções KeyGen, Sign e Verify do CROSS — RSDP (-O2)}
+\begin{table}[h!]
+    \centering
+    \label{tab:hpms_rsdp_O2}
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{|c|c|ccc|c|}
+        \hline
+        & & KEYGEN & SIGN & VERIFY & TOTAL \\
+        \hline
+        Reference & \texttt{CYCLE} & 4714743 & 74938203 & 41614132 & 121267078 \\
+        & \texttt{INSTRET} & 1114770 & 17501436 & 9570861 & 28187067 \\
+        \hline
+        Accelerated & \texttt{CYCLE} & 2157652 & 52432270 & 26922093 & 81512015 \\
+        & \texttt{INSTRET} & 677368 & 13630438 & 7030602 & 21338408 \\
+        \hline
+        \hline
+        \rowcolor{green!5} \multicolumn{2}{|c|}{Speedup} & 2.19$\times$ & 1.43$\times$ & 1.55$\times$ & 1.49$\times$ \\
+        \rowcolor{green!5} \multicolumn{2}{|c|}{Retired Instructions Gain} & 1.65$\times$ & 1.28$\times$ & 1.36$\times$ & 1.32$\times$ \\
+        \hline
+    \end{tabular}}
+    \caption{Métricas HPM para o esquema CROSS variante RSDP (\texttt{-O2})}
+\end{table}
+\end{frame}
+
+\begin{frame}{Resultados}{Funções KeyGen, Sign e Verify do CROSS — RSDP(G) (-Os)}
+\begin{table}[h!]
+    \centering
+    \label{tab:hpms_rsdpg_Os}
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{|c|c|ccc|c|}
+        \hline
+        & & KEYGEN & SIGN & VERIFY & TOTAL \\
+        \hline
+        Reference & \texttt{CYCLE} & 10927175 & 132209120 & 75247640 & 218383935 \\
+        & \texttt{INSTRET} & 2200637 & 25393557 & 14760516 & 42354710 \\
+        \hline
+        Accelerated & \texttt{CYCLE} & 9688010 & 116983026 & 65634768 & 192305804 \\
+        & \texttt{INSTRET} & 1987135 & 22776217 & 13107130 & 37870482 \\
+        \hline
+        \hline
+        \rowcolor{green!5} \multicolumn{2}{|c|}{Speedup} & 1.13$\times$ & 1.13$\times$ & 1.15$\times$ & 1.14$\times$ \\
+        \rowcolor{green!5} \multicolumn{2}{|c|}{Retired Instructions Gain} & 1.11$\times$ & 1.11$\times$ & 1.13$\times$ & 1.12$\times$ \\
+        \hline
+    \end{tabular}}
+    \caption{Métricas HPM para o esquema CROSS variante RSDP(G) (\texttt{-Os})}
+\end{table}
+\end{frame}
+
+\begin{frame}{Resultados}{Funções KeyGen, Sign e Verify do CROSS — RSDP(G) (-O2)}
+\begin{table}[h!]
+    \centering
+    \label{tab:hpms_rsdpg_O2}
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{|c|c|ccc|c|}
+        \hline
+        & & KEYGEN & SIGN & VERIFY & TOTAL \\
+        \hline
+        Reference & \texttt{CYCLE} & 9701683 & 128066175 & 72989957 & 210757815 \\
+        & \texttt{INSTRET} & 1969581 & 24547993 & 14293050 & 40810624 \\
+        \hline
+        Accelerated & \texttt{CYCLE} & 2864893 & 111388685 & 62341692 & 176595270 \\
+        & \texttt{INSTRET} & 721501 & 21680632 & 12451068 & 34853201 \\
+        \hline
+        \hline
+        \rowcolor{green!5} \multicolumn{2}{|c|}{Speedup} & 3.39$\times$ & 1.15$\times$ & 1.17$\times$ & 1.19$\times$ \\
+        \rowcolor{green!5} \multicolumn{2}{|c|}{Retired Instructions Gain} & 2.73$\times$ & 1.13$\times$ & 1.15$\times$ & 1.17$\times$ \\
+        \hline
+    \end{tabular}}
+    \caption{Métricas HPM para o esquema CROSS variante RSDP(G) (\texttt{-O2})}
+\end{table}
+\end{frame}
+
+\begin{frame}{Resultados}{Trade-off entre Desempenho e Tamanho do Executável (-Os vs. -O2)}
+\begin{table}[h!]
+    \centering
+    \label{tab:comp_Os_O2}
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{|c|c|cc|cc|cc|}
+        \hline
+        \multirow{2}{*}{\textbf{Variant}} & \multirow{2}{*}{\textbf{Setup}} & \multicolumn{2}{c|}{\textbf{Executable Size}} & \multicolumn{2}{c|}{\textbf{Overall Gains}} & \multicolumn{2}{c|}{\textbf{-Os $\rightarrow$ -O2}} \\
+        \cline{3-8}
+        & & Reference & Accelerated & \texttt{CYCLE} & \texttt{INSTRET} & Size Overhead & Speedup Gain \\
+        \hline
+        \multirow{2}{*}{RSDP} & \texttt{-Os} & \cellcolor{green!10} 45 kB & \cellcolor{green!10} 41 kB & 1.42$\times$ & 1.28$\times$ & \multirow{2}{*}{\textcolor{red}{+9 kB (+22.0\%)}} & \multirow{2}{*}{\textcolor{green!50!black}{+4.9\%}} \\
+        & \texttt{-O2} & 54 kB & 50 kB & \cellcolor{green!10} 1.49$\times$ & \cellcolor{green!10} 1.32$\times$ & & \\
+        \hline
+        \multirow{2}{*}{RSDP(G)} & \texttt{-Os} & \cellcolor{green!10} 47 kB & \cellcolor{green!10} 42 kB & 1.14$\times$ & 1.12$\times$ & \multirow{2}{*}{\textcolor{red}{+10 kB (+23.8\%)}} & \multirow{2}{*}{\textcolor{green!50!black}{+4.4\%}} \\
+        & \texttt{-O2} & 57 kB & 52 kB & \cellcolor{green!10} 1.19$\times$ & \cellcolor{green!10} 1.17$\times$ & & \\
+        \hline
+    \end{tabular}}
+    \caption{Trade-off entre as configurações \texttt{-Os} e \texttt{-O2}}
+\end{table}
+\end{frame}
+
+\section[Conclusões]{Conclusões}
+%\subsection[Métricas HPM para funções SHAKE128 e SHAKE256]{Métricas HPM para funções SHAKE128 e SHAKE256}
+
+\begin{frame}{Conclusão}{}
+\begin{enumerate}[label=(\alph*)]
+    \item \textcolor{green}{Análise de desempenho de código C e identificação de gargalos}
+
+    \item \textcolor{green}{Projeto e implementação do coprocessador LOCO-SHA3}
+
+    \item \textcolor{green}{Verificação funcional com testes aleatórios na ferramenta \textit{cocotb}}
+
+    \item \textcolor{green}{Integração no \textit{System-on-Chip} RISC-V customizado LOCO-SoC}
+
+    \item \textcolor{green}{Prototipação e Experimentos em FPGA}
+\end{enumerate}
+\end{frame}
+
+\begin{frame}[plain]
+\vfill
+\centerline{Obrigado pela sua atenção!}
+\vfill\vfill
+\end{frame}
+
+\section{\bibname}
+\begin{frame}[t, allowframebreaks]{\bibname}
+\printbibliography[heading=none]
+\end{frame}
+
+%\makeoutro
+
+\end{document}
