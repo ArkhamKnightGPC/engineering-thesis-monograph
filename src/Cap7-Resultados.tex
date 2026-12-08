@@ -1,6 +1,6 @@
 \chapter{Results} \label{cap:resultados}
 
-The NEORV32 address space has a reserved read-only \texttt{BOOTROM} region that contains a compiled binary for a bootloader program. The NEORV32 bootloader allows programs to loaded into the instruction memory at run time using the NEORV32 UART module as shown in Figure~\ref{fig:TeraTermTransfer}.
+The NEORV32 address space has a reserved read-only \texttt{BOOTROM} region that contains a compiled binary for a bootloader program. The NEORV32 bootloader allows programs to be loaded into the instruction memory at run time using the NEORV32 UART module as shown in Figure~\ref{fig:TeraTermTransfer}.
 
 \begin{figure}[htbp]
     \centering
@@ -22,7 +22,7 @@ Using the bootloader program makes the experimental procedure a lot simpler. The
 Results reported here cover two different sets of experiments corresponding to a total of ten compiled binaries that are provided in the project's repository and can be loaded via the NEORV32 bootloader.
 
 \begin{enumerate}[label=(\alph*)]
-    \item \textbf{SHAKE128 and SHAKE256 experiment}: this experiment tests SHAKE128 and SHAKE256 executions across eight input/output string sizes up to 8192 bytes. The goal of this experiment is to check the functional correctness of the LOCO-SHAKE drive and also to isolate the accelerated function to HPM metrics obtained by LOCO-SHAKE as a hardware accelerator for different input/output sizes.
+    \item \textbf{SHAKE128 and SHAKE256 experiment}: this experiment tests SHAKE128 and SHAKE256 executions across eight input/output string sizes up to 8192 bytes. The goal of this experiment is to check the functional correctness of the LOCO-SHAKE driver and also to isolate the accelerated function to HPM metrics obtained by LOCO-SHAKE as a hardware accelerator for different input/output sizes.
     \item \textbf{CROSS experiments}: these experiments assess HPM metrics for the three functions in the CROSS signature scheme (\texttt{KeyGen}, \texttt{Sign} and \texttt{Verify}) for both the \texttt{RSDP} and \texttt{RSDP(G)} variants under the NIST Category 1 \texttt{CROSS-fast} parameter sets.
 \end{enumerate}
 
@@ -129,7 +129,7 @@ The plotted data in Figure~\ref{fig:SHAKE128_SHAKE256_experiment_plot} shows tha
 
 The difference in clock cycle counts for the reference SHAKE128 and SHAKE256 implementations as input and output sizes increase come from the fact that SHAKE256 uses a smaller bitrate $r$. This means that during the absorbing phase more messages blocks of size $r$ are formed from the input stream and more Keccak-$f$ runs are triggered. And during the squeezing phase because the output is formed by taking $r$ bits from each Keccak-$f$ output it again takes more iterations to build the SHAKE256 output.
 
-However, note that the cycle count is the same in the LOCO-SHAKE accelerated versions of SHAKE128 and SHAKE256. This result shows that SLINK latency dominates the LOCO-SHAKE latency that, like the reference implementation, varies for with the different bitrate $r$. The SLINK buffer delays to receive and transmit fixed input and output sizes are the dominant factor in the \texttt{CYCLE} counter values observed.
+However, note that the cycle count is the same in the LOCO-SHAKE accelerated versions of SHAKE128 and SHAKE256. This result shows that SLINK latency dominates the LOCO-SHAKE latency that, like the reference implementation, varies with the different bitrate $r$. The SLINK buffer delays to receive and transmit fixed input and output sizes are the dominant factor in the \texttt{CYCLE} counter values observed.
 
 This observation shows an important weakness in using programmed I/O data transfer on the shared system bus to integrate a loosely-coupled accelerator.
 
@@ -147,7 +147,7 @@ Unfortunately, a currently unresolved issue was discovered during the experiment
 
 At the current stage of the project, when processing SHA-3 intensive workloads, after a sufficient number of calls to hardware-accelerated SHA-3 functions errors start to appear in LOCO-SHAKE outputs. This is a strong indication of synchronization problems on the CFS memory-mapped control signals or overflow problems on the SLINK buffers in LOCO-SoC.
 
-This undesired behavior could not be reproduced in the LOCO-SHAKE cocotb testbench for debugging. This leads to the conclusion that the problem in9686153 not caused by a bug in the LOCO-SHAKE architecture, but by a bug in the LOCO-SoC setup that integrates LOCO-SHAKE to the NEORV32 CPU.
+This undesired behavior could not be reproduced in the LOCO-SHAKE cocotb testbench for debugging. This leads to the conclusion that the problem is not caused by a bug in the LOCO-SHAKE architecture, but by a bug in the LOCO-SoC setup that integrates LOCO-SHAKE to the NEORV32 CPU.
 
 Ideally, compiled binaries can be loaded into IMEM memory to run at boot for debugging with a GHDL-based testbench. Unfortunately, GHDL-based simulations are computationally expensive to run for the LOCO-SoC system and the waveform files generated are prohibitively big (tens of GB in size). This makes debugging this issue very difficult.
 
@@ -256,7 +256,7 @@ For all seed values tested, LOCO-SHAKE accelerated code produce correct outputs 
 
 The \texttt{CYCLE} and \texttt{INSTRET} counter data for the CROSS RSDP and RSDP(G) variants were obtained for both the -Os setup in Table~\ref{tab:hpms_rsdp_Os} and Table~\ref{tab:hpms_rsdpg_Os}, and the -O2 setup in Table~\ref{tab:hpms_rsdp_O2} and Table~\ref{tab:hpms_rsdpg_O2}.
 
-Note that gains are smaller for the RSDP(G) variant because the compressed representation of vectors used in the RSDP(G) variant introduces an overhead for matrix and vector computations that dillute the gains from the accelerated SHA-3 functions.
+Note that gains are smaller for the RSDP(G) variant because the compressed representation of vectors used in the RSDP(G) variant introduces an overhead for matrix and vector computations that dilute the gains from the accelerated SHA-3 functions.
 
 The maximal gain prediction from the profiling data in Chapter~\ref{cap:introducao} using Amdahl's law was $1.79\times$. Considering the impact of system bus communication delays in the coprocessor's performance and the optimistic assumption that the latency of SHA-3 functions would go to zero, the obtained results seem in line with our initial prediction.
 

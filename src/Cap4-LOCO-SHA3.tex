@@ -139,7 +139,7 @@ The implementations covered in Chapter~\ref{cap:relatedWorks} for the Keccak tak
 
 Unless we can match the same latency on the Keccak permutation stage for each SHA-3 function, it is inevitable to have throughput issues either at the input or the output of the Keccak permutation stage.
 
-Because the four SHA-3 hash functions do not perform Keccak-$f$ permutations at the squeezing stage, the design decision was to make the input processing stage slower than the Keccak stage so there are virtually no data throughput issues at the input of the Keccak permutation stage. Note that because the last message block from the input stream can be arbitrarily small. Therefore, the last message message can arrive in the clock cycle immediately after the penultimate block if it contains only one 8-bit word. It is possible to prevent stalling the input processing stage by adding a simpler decoupling buffer at the output of the input stage, with only two flip-flops.
+Because the four SHA-3 hash functions do not perform Keccak-$f$ permutations at the squeezing stage, the design decision was to make the input processing stage slower than the Keccak stage so there are virtually no data throughput issues at the input of the Keccak permutation stage. Note that because the last message block from the input stream can be arbitrarily small. Therefore, the last message can arrive in the clock cycle immediately after the penultimate block if it contains only one 8-bit word. It is possible to prevent stalling the input processing stage by adding a simpler decoupling buffer at the output of the input stage, with only two flip-flops.
 
 However, we do need to solve the throughput problem at the output of the Keccak permutation stage for the SHAKE128 and SHAKE256 functions. We do this by introducing a customized buffer between the two modules, implemented with a linked-list of flip-flops. In Figure~\ref{fig:loco_sha3_datapath}, the decoupling buffer modules can be seen in between the main three LOCO-SHA3 stages.
 
@@ -200,7 +200,7 @@ Similarly, the \texttt{ready\_to\_receive\_data} output in LOCO-SHA3 represents 
 
 The AXI4-stream protocol also defines an optional flag \texttt{TLAST} that signals the last word in the transmitter's data stream. In LOCO-SHA3, this flag is mapped to the \texttt{din\_valid} input port and is used to mark the end of the input message stream so that padding can be performed and the absorbing phase of the Keccak sponge function can be terminated. For the LOCO-SHA3 output stream, this flag is not implemented.
 
-It is interesting to note that there is another implementation technique to selective disable updates to a group of registers called clock gating. For clock gating, the enable signal is applied to an external non-inverting buffer as shown in Figure~\ref{fig:enable_vs_gating}. Almost all FPGA architectures have a dedicated clock enable pin, so adding a clock enable to RTL code has no additional cost on resource utilization \cite{maxfield2004design}.
+It is interesting to note that there is another implementation technique to selectively disable updates to a group of registers called clock gating. For clock gating, the enable signal is applied to an external non-inverting buffer as shown in Figure~\ref{fig:enable_vs_gating}. Almost all FPGA architectures have a dedicated clock enable pin, so adding a clock enable to RTL code has no additional cost on resource utilization \cite{maxfield2004design}.
 
 \begin{figure}[htbp]
     \centering
@@ -244,7 +244,7 @@ Similarly, in the output stage, a 1600-bit parallel Keccak state block must be t
 
 These functionalities are implemented by two different types of shift registers, namely the Serial-Input-Parallel-Output (SIPO) register and the Parallel-Input-Serial-Output (PISO) register shown in Figure~\ref{fig:sipo_reg} and Figure~\ref{fig:piso_reg}, respectively.
 
-Both the SIPO and PISO shift registers can be seen as linked-lists of flip-flops where to output of each flip-flop in the list is provided as input to its adjacent flip-flop. The difference between the two structures is on how the input and output formats are provided to the chain.
+Both the SIPO and PISO shift registers can be seen as linked-lists of flip-flops where the output of each flip-flop in the list is provided as input to its adjacent flip-flop. The difference between the two structures is on how the input and output formats are provided to the chain.
 
 To control when data is shifted to the right in this linked-list, a synchronous dedicated shift signal is used as a clock enable. If there is not a valid handshake between the transmitter and receiver modules of the shift register, no shift can be performed.
 
@@ -263,7 +263,7 @@ In the PISO shift register, the parallel input, in this case a 1600-bit Keccak s
 
 \subsection{Padding Module}
 
-To complete the discussion about the input processing stage, we present the padding module at the output of the SIPO register. The padding module has an effect only on the last message block, all previous block have length exactly equal to the bitrate $r$ and need no padding. It is important to mention that in the implementations presented in Chapter~\ref{cap:relatedWorks} there is no consensus about the inclusion or not of the padding module for the hardware implementations of the Keccak sponge function or SHA-3 functions.
+To complete the discussion about the input processing stage, we present the padding module at the output of the SIPO register. The padding module has an effect only on the last message block, all previous blocks have length exactly equal to the bitrate $r$ and need no padding. It is important to mention that in the implementations presented in Chapter~\ref{cap:relatedWorks} there is no consensus about the inclusion or not of the padding module for the hardware implementations of the Keccak sponge function or SHA-3 functions.
 
 After adopting the 8-bit data stream width, as discussed earlier in this chapter, the design choice made for this work is to perform padding only partially in hardware. And this choice was a direct consequence of how domain separation constants are applied in software. As presented in Table~\ref{tab:sha3_par}, the domain separation constants for SHA-3 hash functions and XOFs are $\texttt{10}$ and $\texttt{1111}$, respectively. Because the input stream words are 8-bits wide, this means that the last word in the input stream must contain not only the domain separation bits but also start padding.
 
@@ -290,7 +290,7 @@ To determine the values of $\mathrm{padded\_message}(i)$ for each $i \in [0, r-1
     \item and finally if $\mathrm{message\_length} \leq i = r$, then $\mathrm{padded\_message}(i) = 1$.
 \end{enumerate}
 
-The implementation for this logic is shown in Figure~\ref{fig:padding_mux}. For the LOCO-SHAKE variant, where \texttt{sha3\_mode} is a single bit, the 6-to-1 multiplexer shown can be simplified to a smaller 2-to-1 multiplexer. There is a good argument not to perform padding in hardware because the padding circuit is only used once per message stream and the circuit's size is not negligible. In Figure~\ref{fig:padding_mux}, we have two 11-bit comparators per index $i$. Of course, there is a performance gain when compared to transmitting padding bits over the system bus, but for large input message streams this gains gets more and more diluted.
+The implementation for this logic is shown in Figure~\ref{fig:padding_mux}. For the LOCO-SHAKE variant, where \texttt{sha3\_mode} is a single bit, the 6-to-1 multiplexer shown can be simplified to a smaller 2-to-1 multiplexer. There is a good argument not to perform padding in hardware because the padding circuit is only used once per message stream and the circuit's size is not negligible. In Figure~\ref{fig:padding_mux}, we have two 11-bit comparators per index $i$. Of course, there is a performance gain when compared to transmitting padding bits over the system bus, but for large input message streams this gain gets more and more diluted.
 
 \subsection{Decoupling Buffers}
 
@@ -305,15 +305,15 @@ The decoupling buffer is a linked list of flip-flops similar to the PISO and SIP
     {\footnotesize \raggedright Source: the author\par}
 \end{figure}
 
-As shown in Figure~\ref{fig:decoupling_buffer}, we represent each flip-flop in the list by two values: $\mathrm{valid\_d}$ and $\mathrm{valid\_q}$ that indicate if the data currently in the input and outputs ports of the flip-flop, respectively, are relevant producer data or just irrelevant zeros sitting in the buffer. Note that the $\mathrm{valid\_d}$ value at a flip-flop is equal to the $\mathrm{valid\_q}$ value of the preceding flip-flop in the list, except fo the first flip-flop in the buffer where its internal state is updated by the producer module. We define \textbf{bubbles} as adjacent blocks of asserted $\mathrm{valid\_d}$ and $\mathrm{valid\_q}$ values. In Figure~\ref{fig:decoupling_buffer}, the bubbles are colored in gray.
+As shown in Figure~\ref{fig:decoupling_buffer}, we represent each flip-flop in the list by two values: $\mathrm{valid\_d}$ and $\mathrm{valid\_q}$ that indicate if the data currently in the input and outputs ports of the flip-flop, respectively, are relevant producer data or just irrelevant zeros sitting in the buffer. Note that the $\mathrm{valid\_d}$ value at a flip-flop is equal to the $\mathrm{valid\_q}$ value of the preceding flip-flop in the list, except for the first flip-flop in the buffer where its internal state is updated by the producer module. We define \textbf{bubbles} as adjacent blocks of asserted $\mathrm{valid\_d}$ and $\mathrm{valid\_q}$ values. In Figure~\ref{fig:decoupling_buffer}, the bubbles are colored in gray.
 
 There are two events that can cause data to move in the decoupling buffer. First, the consumer module can request new data which forces the rightmost register in the chain to be updated until it receives new valid data. Because this event will necessarily create new space in the buffer, since the content of the rightmost register is dropped this means we can enable all flip-flops in the chain. There is no possibility, in this case, of overwriting older valid data in some flip-flop with newer data. Note that the shifts caused by this event are responsible for introducing irrelevant zeros in the buffer, which is why in the initial state shown in Figure~\ref{fig:decoupling_buffer} we can identify several bubbles in the buffer with small blocks of zeros in between them.
 
-In the second event, the producer module can request to load new data. This event is a lot trickier, because there is a risk of overwritting old data in the buffer which would cause the LOCO-SHA3 output to be incorrect. There are three strategies to help mitigate this problem:
+In the second event, the producer module can request to load new data. This event is a lot trickier, because there is a risk of overwriting old data in the buffer which would cause the LOCO-SHA3 output to be incorrect. There are three strategies to help mitigate this problem:
 
 \begin{enumerate}[label=(\alph*)]
     \item the buffer can reject the request if the data already loaded by the producer is enough to reach the desired output length requested by the SHA-3 function;
-    \item the buffer can selectively enable the flip-flops in the linked-list so that bubbles are propagated in a way that reduces the number of irrelevant zeros currently in the buffer without overwritting any valid data;
+    \item the buffer can selectively enable the flip-flops in the linked-list so that bubbles are propagated in a way that reduces the number of irrelevant zeros currently in the buffer without overwriting any valid data;
     \item and we increase the number of flip-flops in the buffer, configurable via a VHDL generic. For any buffer size, there is a sufficiently large output length such that eventually there will be no irrelevant zeros in the buffer and a producer load will cause valid data to be lost. However, for a given target application, we can define a number of flip-flops that is sufficient such that data loss never happens.
 \end{enumerate}
 
@@ -323,9 +323,9 @@ Let $N$ denote the number of flip-flops in the decoupling buffer. We define flip
 \end{align*}
 where the $\mathrm{wants\_to\_load}$ and $\mathrm{consumer\_wants\_new\_data}$ flags are inputs from the producer and consumer modules, respectively. The $\mathrm{should\_load}$ flag is provided by an internal counter that checks if the loads from the Keccak permutation stage are already enough to reach the desired output length or not. And the $\mathrm{should\_be\_shifted}(i)$ values implement the selectively bubble propagation strategy to reduce the number of irrelevant zeros in the buffer.
 
-The list $\mathrm{should\_be\_shifted}[0..N-1]$ is defined recursively. We also define an auxiliary recursion $\mathrm{is\_in\_bubble}[0..N-1]$. First, we investigate how to decide if flip-flop $i$ is in a bubble or not. Note that a bubble starts with an asserted $\mathrm{valid\_q}$ in its leftmost flip flop and ends at an asserted $\mathrm{valid\_d}$ in its rightmost flip-flop with both values asserted for the flip-flops in between.
+The list $\mathrm{should\_be\_shifted}[0..N-1]$ is defined recursively. We also define an auxiliary recursion $\mathrm{is\_in\_bubble}[0..N-1]$. First, we investigate how to decide if flip-flop $i$ is in a bubble or not. Note that a bubble starts with an asserted $\mathrm{valid\_q}$ in its leftmost flip-flop and ends at an asserted $\mathrm{valid\_d}$ in its rightmost flip-flop with both values asserted for the flip-flops in between.
 
-Consequently, the beggining and ending of a bubble are indicated by a deasserted $\mathrm{valid\_d}$ and a deasserted $\mathrm{valid\_q}$ in its in its leftmost and rightmost flip-flops, respectively. We have
+Consequently, the beginning and ending of a bubble are indicated by a deasserted $\mathrm{valid\_d}$ and a deasserted $\mathrm{valid\_q}$ in its leftmost and rightmost flip-flops, respectively. We have
 
 \begin{align*}
 \begin{cases}
@@ -334,7 +334,7 @@ Consequently, the beggining and ending of a bubble are indicated by a deasserted
 \end{cases}
 \end{align*}
 
-where the base case, set in the rightmost $N-1$ register, checks if it is the end a potential bubble. Note that $\mathrm{valid\_d}(N-1) = 1$ implies that $\mathrm{valid\_q}(N-2) = 1$, which is the zig-zag pattern we observe in Figure~\ref{fig:decoupling_buffer}. Also note that if $\mathrm{valid\_q}(N-1) = 1$ we do not want to enable updates at this flop flop to prevent data from being dropped before the consumer data has been able to read it.
+where the base case, set in the rightmost $N-1$ register, checks if it is the end of a potential bubble. Note that $\mathrm{valid\_d}(N-1) = 1$ implies that $\mathrm{valid\_q}(N-2) = 1$, which is the zig-zag pattern we observe in Figure~\ref{fig:decoupling_buffer}. Also note that if $\mathrm{valid\_q}(N-1) = 1$ we do not want to enable updates at this flop flop to prevent data from being dropped before the consumer data has been able to read it.
 
 For the recursion, note that if flip-flop $i+1$ is in a bubble, then $\mathrm{valid\_d(i+1)} = 1 \implies \mathrm{valid\_q}(i) = 1$. So to extend the current bubble to the left, it is sufficient to check if $\mathrm{valid\_d}(i) = 1$. Now, if flip-flop $i+1$ is not in a bubble, then the only way for flip-flop $i$ to be in a bubble is by starting a new bubble as its rightmost flip-flop. In this case, we check the same condition as in the base case.
 
@@ -347,7 +347,7 @@ Now to define the $\mathrm{should\_be\_shifted}[0..N-1]$ values for bubble propa
 \end{cases}
 \end{align*}
 
-where $\mathrm{is\_in\_bubble}(i+1)$ indicates that the valid output at register $i$ will overwrite the contents of register $i+1$, so to prevent duplicates in the buffer we must update it as well regardless of it's $\mathrm{valid\_d}$ value. Now, if flip-flop $i+1$ is not in a bubble, then we can overwrite flip-flop $i$ safely as long as $\mathrm{valid\_q(i)} = 0$. In this case, we check for $\mathrm{valid\_d}(i)=1$ only to prevent unnecessary updates.
+where $\mathrm{is\_in\_bubble}(i+1)$ indicates that the valid output at register $i$ will overwrite the contents of register $i+1$, so to prevent duplicates in the buffer we must update it as well regardless of its $\mathrm{valid\_d}$ value. Now, if flip-flop $i+1$ is not in a bubble, then we can overwrite flip-flop $i$ safely as long as $\mathrm{valid\_q(i)} = 0$. In this case, we check for $\mathrm{valid\_d}(i)=1$ only to prevent unnecessary updates.
 
 To see how effective this bubble propagation strategy is, we look back to Figure~\ref{fig:decoupling_buffer}. After the consumer stage requests new data, we have a total of 5 irrelevant zeros in the decoupling buffer. After the first producer load, note that this number is reduced to 4 irrelevant zeros and after the second producer load it is reduced to 3.
 
@@ -355,7 +355,7 @@ It is important to note that all the values for $\mathrm{is\_in\_bubble}$ and $\
 
 This exact situation also happens in the classical carry look-ahead adder circuit. Because the recursion expressions need to be unrolled, as the value of $N$ grows, the circuit size can scale significantly. Unlike the adder circuit, we cannot opt for a smaller multi-cycle approach here. For this reason, it is not a good idea to use a large number of flip-flops with this decoupling buffer design. Not only can a large buffer cause a considerable area overhead, the recursion expressions are purely combinational and can become the largest combinational path in the circuit. In the final version of the RISC-V system used for experimentation in Chapter~\ref{cap:resultados}, the second decoupling buffer has 10 flip-flops.  % require a lower clock frequency to operate harming the data-throughput the resulting speed-up of the coprocessor.
 
-The bubble propagation logic, helps minimize the number of stalls issued by the buffer, however it is still necessary to have a stall mechanism for situations where the buffer will inevitably get full to prevent overflow problems. The decoupling buffer implements a $\mathrm{tx\_ready}$ output flag that can stall the Keccak permutation stage when the buffer's full and cannot receive new loads, exactly like the handshake mechanism in the AXI-4 stream interface with valid and ready signals. The \texttt{tx\_ready} flag is computed with the expression
+The bubble propagation logic, helps minimize the number of stalls issued by the buffer, however it is still necessary to have a stall mechanism for situations where the buffer will inevitably get full to prevent overflow problems. The decoupling buffer implements a $\mathrm{tx\_ready}$ output flag that can stall the Keccak permutation stage when the buffer is full and cannot receive new loads, exactly like the handshake mechanism in the AXI-4 stream interface with valid and ready signals. The \texttt{tx\_ready} flag is computed with the expression
 $$
 \mathrm{tx\_ready} = \texttt{NOT} \left(\mathrm{valid\_q}(0) \texttt{ AND } \mathrm{valid\_q}(0) \texttt{ AND } \ldots \texttt{ AND } \mathrm{valid\_q}(N-1)\right)
 $$
@@ -409,7 +409,7 @@ To consume each message block, the Keccak permutation stage needs to select, for
     {\footnotesize \raggedright Source: the author\par}
 \end{sidewaysfigure}
 
-Note that the LOCO-SHA3 VSX module shown in Figure~\ref{fig:VSX} first consumes the message block and constructs the update Keccak state value for all possible bitrate $r$ values. Then, it cascades 2-to-1 multiplexers that gradually differentiate between the 6 different \texttt{sha3\_mode} values defined in Table~\ref{tab:sha3_mode}.
+Note that the LOCO-SHA3 VSX module shown in Figure~\ref{fig:VSX} first consumes the message block and constructs the updated Keccak state value for all possible bitrate $r$ values. Then, it cascades 2-to-1 multiplexers that gradually differentiate between the 6 different \texttt{sha3\_mode} values defined in Table~\ref{tab:sha3_mode}.
 
 At the output of the VSX module, there is another 2-to-1 multiplexer using the Keccak permutation stage's $\mathrm{busy}$ flag as a selector. When $\mathrm{busy} = 0$ the stage is starting the first round of a Keccak-$f$ permutation, so we use the state output from the VSX module that just consumed a message block. For the next 23 rounds of the permutation, when $\mathrm{busy} = 1$, we use the Keccak state register's feedback value to simply continue operating on the current Keccak state.
 
@@ -473,7 +473,7 @@ The round constants generation module implements the optimization presented by W
 
 \section{Control Unit}
 
-Finally, we present LOCO-SHA3's centralized control-unit responsible for emitting the control signals that orchestrate the different datapath modules we covered. The control uni implements a six-state Finite State Machine (FSM), as shown in Figure~\ref{fig:loco_sha3_fsm}.
+Finally, we present LOCO-SHA3's centralized control-unit responsible for emitting the control signals that orchestrate the different datapath modules we covered. The control unit implements a six-state Finite State Machine (FSM), as shown in Figure~\ref{fig:loco_sha3_fsm}.
 
 \begin{sidewaysfigure}[p]
 \centering
@@ -500,7 +500,7 @@ This data arrives at the leftmost register of the decoupling buffer. Note that i
 
 The $\mathrm{keccak\_input\_valid}=1$ transitions LOCO-SHA3 to the \state{ABSORBING_PROCESSING_MESSAGE_BLOCK} state. Note that in this state the $\mathrm{trigger\_permutation}$ flag goes high, causing the round counter in the Keccak permutation stage to start counting the 24 round numbers that the round function module needs to perform a Keccak-$f$ permutation. The counter's done signal then triggers a write on the Keccak state register to update the Keccak state value.
 
-Note that the Keccak permutation stage stops shifting the decoupling buffer to request for new data while a Keccak-$f$ permutation is happening. Only after the $\mathrm{done\_counter}$ flag is assert does the transition back to the \state{ABSORBING_WAIT_FOR_MESSAGE_BLOCK} occur. Because the Keccak permutation stage takes only 48 clock cycles to complete a Keccak-$f$ permutation, no full message block of size $r$ can be formed while in the \state{ABSORBING_PROCESSING_MESSAGE_BLOCK} state. Only a partial block, signaling the end of the stream with the $\mathrm{last\_block=1}$ marker can be formed. For this reason, we have 2 flip-flops in the decoupling buffer to have space available for this partial last block to be loaded.
+Note that the Keccak permutation stage stops shifting the decoupling buffer to request for new data while a Keccak-$f$ permutation is happening. Only after the $\mathrm{done\_counter}$ flag is asserted does the transition back to the \state{ABSORBING_WAIT_FOR_MESSAGE_BLOCK} occur. Because the Keccak permutation stage takes only 48 clock cycles to complete a Keccak-$f$ permutation, no full message block of size $r$ can be formed while in the \state{ABSORBING_PROCESSING_MESSAGE_BLOCK} state. Only a partial block, signaling the end of the stream with the $\mathrm{last\_block=1}$ marker can be formed. For this reason, we have 2 flip-flops in the decoupling buffer to have space available for this partial last block to be loaded.
 
 The absorbing phase of the Keccak-$[r,c]$ sponge function is marked by successive transitions between the states \state{ABSORBING_WAIT_FOR_MESSAGE_BLOCK} and \state{ABSORBING_PROCESSING_MESSAGE_BLOCK}. This loop is broken when the $\mathrm{absorb\_stage\_over}$ flag from the LOCO-SHA3 datapath signals that all blocks formed in the input processing stage have been processed by the Keccak permutation stage. This is done by comparing counters at the input and output of the small decoupling buffer.
 
@@ -508,7 +508,7 @@ The structure of the squeezing phase is very similar, with a loop between the st
 
 The \state{SQUEEZING_SEND_STATE_TO_PERMUTE_TO_OUTPUT} is a transitory state, after entering it the state machine leaves it on the next clock cycle. Its function is to generate a pulse on the $\mathrm{trigger\_flush}$ flag that load the outer part of the internal Keccak state into the decoupling buffer. Only after triggering this load, we transition to the \state{SQUEEZING_PERMUTE_STATE} state that will assert the $\mathrm{trigger\_permutation}$ flag exactly like the \state{ABSORBING_PROCESSING_MESSAGE_BLOCK} in the absorbing phase.
 
-To break the squeezing phase loop, the $\mathrm{done\_output\_buffer}$ flag needs to be asserted to reach the terminal \state{DONE} state. This happens when the desired output length is reached by a counter at the output of the output processing stage. Note that it is not possible to add to the $\mathrm{output\_length}$ parameter here to continue squeezing. If we want to map successive calls to the incremental squeeze function with SHAKE128 or SHAKE256 in software to hardware accelerated code with LOCO-SHA3 or LOCO-SHAKE it necessary to compute the total number of bytes to be squeezed in advance. It is not a problem to retrieve these values incrementally from the LOCO-SHA3 output stream because the handshake mechanism allows us to stall the output stream, but the total output length needs to be set at the \state{IDLE} state.
+To break the squeezing phase loop, the $\mathrm{done\_output\_buffer}$ flag needs to be asserted to reach the terminal \state{DONE} state. This happens when the desired output length is reached by a counter at the output of the output processing stage. Note that it is not possible to add to the $\mathrm{output\_length}$ parameter here to continue squeezing. If we want to map successive calls to the incremental squeeze function with SHAKE128 or SHAKE256 in software to hardware accelerated code with LOCO-SHA3 or LOCO-SHAKE it is necessary to compute the total number of bytes to be squeezed in advance. It is not a problem to retrieve these values incrementally from the LOCO-SHA3 output stream because the handshake mechanism allows us to stall the output stream, but the total output length needs to be set at the \state{IDLE} state.
 
 \section{Constrained-Random Verification}
 
@@ -523,22 +523,22 @@ To break the squeezing phase loop, the $\mathrm{done\_output\_buffer}$ flag need
 
 Before collecting any performance metrics for the LOCO-SHA3 design presented in this chapter, it is important to verify that the designed hardware architecture matches the expected behavior for all six SHA-3 functions.
 
-In a normal RTL design flow, the expected behavior in defined in some specification document and RTL designers and verification engineers develop two representations of the same specification and compare them.
+In a normal RTL design flow, the expected behavior is defined in a specification document and RTL designers and verification engineers develop two representations of the same specification and compare them.
 
 There are different types of verification flows that build different types of verifications of the specification to compare against the RTL design. Here we focus on simulation-based verification, where a number of test runs for the Design Under Test(DUT) are performed and the output is collect and compared against the output from a golden model.
 
-For LOCO-SHA3, we use the the C implementation of the SHA-3 standard from the CROSS reference implementation as a golden model. As we discussed, the LOCO-SHA3 input and output interfaces use data types compatible with the C function signatures so the same stimulus can be provide to both and the collected outputs can be compared directly. The goal of verification flow presented here is to verify LOCO-SHA3 compliance with this golden model.
+For LOCO-SHA3, we use the C implementation of the SHA-3 standard from the CROSS reference implementation as a golden model. As we discussed, the LOCO-SHA3 input and output interfaces use data types compatible with the C function signatures so the same stimulus can be provided to both and the collected outputs can be compared directly. The goal of verification flow presented here is to verify LOCO-SHA3 compliance with this golden model.
 
 Similar to software, verification is an ambiguous and unbounded problem.
 
 First, it is possible that the specification is ambiguous or incomplete so the set of specification-based assertions checked during verification can ignore some undesired behavior.
 
-Second, even for modest circuits, testing all possible stimulus patterns can be unfeasible. In LOCO-SHA3, the set of possible input streams and output lengths is infinite so checking all possible $(\mathrm{input}, \mathrm{expected\_output})$ pairs is not possible. For this reason, coverage metrics can be defined to quantify to define achievable simulation goals, for example which percentage of the RTL code is simulated or which percentage of the testbench assertions are checked and many more.
+Second, even for modest circuits, testing all possible stimulus patterns can be unfeasible. In LOCO-SHA3, the set of possible input streams and output lengths is infinite so checking all possible $(\mathrm{input}, \mathrm{expected\_output})$ pairs is not possible. For this reason, coverage metrics can be defined to quantify achievable simulation goals, for example which percentage of the RTL code is simulated or which percentage of the testbench assertions are checked and many more.
 
 A popular approach to tackle both of these problems is the use of constrained-random stimulus. Using random stimulus can reveal bugs that directed tests written based on the specification document or expected use-case scenarios would never reveal. They can also help explore the stimulus space more effectively helping coverage metrics improve over time. Note that a golden model to automate the prediction of expected outputs is necessary in a constrained-random testbench, but in a directed testbench with a pre-defined set of tests a table of expected output values can be sufficient.
 
 For LOCO-SHA3, verification was conducted using a constrained-random testbench built with the \texttt{cocotb} Python verification framework. The testbench compiles the reference C routines from the CROSS reference implementation into a golden-model library loaded via Python's \texttt{ctypes} foreign-function interface, computing the expected outputs values dynamically for every randomized stimulus vector.
 
-During the development of LOCO-SHA3, multiple runs of the cocotb testbench were performed to test the design as thoroughly as possible. The final version of LOCO-SHA3 and LOCO-SHAKE presented in this project passed several runs of their respective cocotb testbenchs. Waveforms for a successful test run on LOCO-SHA3 are shown in FIgure~\ref{fig:cocotb_waves}. The tests performed were considered sufficient evidence to move on to integration with the RISC-V system covered in the next chapter.
+During the development of LOCO-SHA3, multiple runs of the cocotb testbench were performed to test the design as thoroughly as possible. The final version of LOCO-SHA3 and LOCO-SHAKE presented in this project passed several runs of their respective cocotb testbenches. Waveforms for a successful test run on LOCO-SHA3 are shown in FIgure~\ref{fig:cocotb_waves}. The tests performed were considered sufficient evidence to move on to integration with the RISC-V system covered in the next chapter.
 
 A more rigorous verification procedure would require using a verification methodology tool such as the Universal VHDL Verification Methodology (UVVM) \cite{tallaksen2019uvvm} to collect coverage metrics from this testbench and provide numerical evidence for the quality of the tests performed.

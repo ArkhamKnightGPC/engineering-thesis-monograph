@@ -7,7 +7,7 @@ As mentioned before, the choice of implementing a SHA-3 coprocessor was motivate
 
 In this work, we collected and analyzed profiling data for several parameter sets in the CROSS reference benchmark. We estimated the computational overhead of SHA-3 routines and established empirical speedup upper bounds using Amdahl's law. Using a top-down approach and the VHDL language, we designed and implemented a loosely-coupled hardware coprocessor architecture supporting the full SHA-3 family and to reduce resource utilization on the LOCO-SoC system, a specialized LOCO-SHAKE variant supporting only the SHAKE128 and SHAKE256 functions used in CROSS. Constrained-random testbenches using the \texttt{cocotb} Python framework were developed to verify the correctness of the LOCO-SHA3 and LOCO-SHAKE coprocessors against a C reference implementation of the SHA-3 functions. We integrated the LOCO-SHAKE coprocessor into the 32-bit LOCO-SoC RISC-V system instrumented with HPM to collect performance data on both the reference and hardware-accelerated implementations of CROSS. To provide a physical demonstration of the project, we prototyped the LOCO-SoC platform on a Digilent Nexys4 DDR development board (Xilinx Artix-7 FPGA), executing both reference and hardware-accelerated C implementations of CROSS for -Os and -O2 GCC compiler setups.
 
-Unfortunately, as mentioned in Chapter~\ref{cap:resultados}, a few integrations issues between LOCO-SHAKE and the NEORV32 SLINK buffers impose limitations on the use of the LOCO-SoC system. Because of the size of the compiled binary being executed, a cycle-accurate GHDL simulations was not feasible to debug the problem that remains an unsolved issue in the project.
+Unfortunately, as mentioned in Chapter~\ref{cap:resultados}, an integration issue between LOCO-SHAKE and the NEORV32 SLINK buffers impose limitations on the use of the LOCO-SoC system. Because of the size of the compiled binary being executed, a cycle-accurate GHDL simulation was not feasible to debug the problem that remains an unsolved issue in the project.
 
 \section{Contributions}
 %Apresentar as contribuições do trabalho, ressaltando o que foi efetivamente da sua autoria!
@@ -17,11 +17,11 @@ There are three main artifacts for this project: the LOCO-SHA3 and LOCO-SHAKE co
 \section{Future work}
 %Descrever os trabalhos que podem ser realizados como continuação do projeto de formatura!
 
-An immediate possiblity for future work is the analysis of the unsolved integration issue between LOCO-SHAKE and the NEORV32 SLINK buffers.
+An immediate possibility for future work is the analysis of the unsolved integration issue between LOCO-SHAKE and the NEORV32 SLINK buffers.
 
 Another possibility is the extension of this work to accelerate other post-quantum cryptographic algorithms. The SHA-3 standard is a very common primitive in many cryptographic algorithms and is very important to guarantee secure hashing and efficient cryptographically secure pseudorandom number generators in a post-quantum world.
 
-In the final stages of this work work, an attempt was made to accelerate another post-quantum digital signature scheme: the SLH-DSA open-standard, a digital signature scheme selected during the NIST's first call for proposals. The SLH-DSA algorithm is a hash-based signature and provides parameter sets based on SHA-2 and SHA-3.
+In the final stages of this work, an attempt was made to accelerate another post-quantum digital signature scheme: the SLH-DSA open-standard, a digital signature scheme selected during the NIST's first call for proposals. The SLH-DSA algorithm is a hash-based signature and provides parameter sets based on SHA-2 and SHA-3.
 
 In the SHA-3 based parameter sets, as shown in Table~\ref{tab:SLHDSA_profile}, the \texttt{keccak\_f1600} routine alone accounts for over 90\% of the total execution cycles across all variants. Supposing a hardware acceleration like LOCO-SHAKE could reduce the footprint of SHA-3 related functions to approximately 0\% of the cumulative execution time, the maximal speed-up possible is $\frac{100\%}{100\% - 90\%} = 10\times$ which is much larger than the $1.8\times$ upper bound we calculated for CROSS.
 

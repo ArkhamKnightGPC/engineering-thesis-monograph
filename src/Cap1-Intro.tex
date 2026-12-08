@@ -2,7 +2,7 @@
 
 Cryptographic schemes are essential for the security of digital data, encompassing both the protection of communications over a network with potentially unreliable channels and the protection of sensitive data stored in dedicated digital systems. The Internet Engineering Task Force (IETF), in RFC 4949 \cite{rfc4949}, defines cryptography as the mathematical science that deals with transforming data to hide its semantic content, prevent its undetected alteration, or prevent its unauthorized use.
 
-In the basic communication model for a cryptographic scheme, we have two parties called Alice and Bob, and a potentially insecure two-sided communication channel they can use to exchange messages. To vary the transformations in their cryptographic algorithms, each party mantains input parameters called keys. Alice and Bob can mantain a shared key or not. This classification defines the two main classes of cryptographic schemes:
+In the basic communication model for a cryptographic scheme, we have two parties called Alice and Bob, and a potentially insecure two-sided communication channel they can use to exchange messages. To vary the transformations in their cryptographic algorithms, each party maintains input parameters called keys. Alice and Bob can maintain a shared key or not. This classification defines the two main classes of cryptographic schemes:
 
 \begin{enumerate}[label=(\alph*)]
     \item \textbf{Private-key (or symmetric) schemes}: algorithms that use the same key $sk$ for both parties. In this case, the security of these systems rely on keeping the shared key $sk$ secret to all other entities, requiring the existence of a secure channel to conduct key exchanges.
@@ -25,7 +25,7 @@ These classical public-key schemes, relying on the Integer Factorization Problem
 
 In contrast, sufficiently powerful quantum computers will break the security assumptions of classical public-key cryptosystems. On classical computers, polynomial-time algorithms for the Integer Factorization Problem and the Discrete Logarithm Problem are not known. However, in 1994, Peter Shor published a paper describing two randomized algorithms that allow a quantum computer to find discrete logarithms and factor integers in expected subpolynomial time \cite{shor}.
 
-Still, quantum computers today face significant size limitations. In a 2025 report by Google Quantum AI \cite{GoogleQuantum}, it is estimated that 2048-bit RSA encryption could be broken by a quantum computer with 1 million qubits in a one week time period. However, as of april 2026, the largest array of coherent qubits is an experimental device at Caltech with 6100 qubits of size \cite{qubits}. The quantum decoherence phenomena makes qubits very unstable, and makes measurements errors in hardware propagate and grow exponentially.
+Still, quantum computers today face significant size limitations. In a 2025 report by Google Quantum AI \cite{GoogleQuantum}, it is estimated that 2048-bit RSA encryption could be broken by a quantum computer with 1 million qubits in a one week time period. However, as of April 2026, the largest array of coherent qubits is an experimental device at Caltech with 6100 qubits of size \cite{qubits}. The quantum decoherence phenomena makes qubits very unstable, and makes measurements errors in hardware propagate and grow exponentially.
 
 However, there is a reason for the urgency in the transition to quantum-safe systems. First, encrypted data today can be stored and decrypted later once a quantum computer with enough computing power is available. In the literature, this attack is called Harvest Now, Decrypt Later (HNDL). Second, cryptographic transition can take a long time. For example, migration from RSA to the more efficient elliptic curve algorithms proposed in 1985 is still ongoing \cite{nist_standard}.
 
@@ -42,7 +42,7 @@ The transition to post-quantum cryptography is a highly relevant engineering cha
 
 \subsection{NIST PQC Standardization Process}
 
-The field of Post-Quantum Cryptography (PQC) studies the development of cryptosystems, implemented on a classical computer infrastructure, secure against attacks by both classical and quantum computers. In response to advances in PQC research, the NIST initiated a standardization process for post-quantum cryptographic algorithms in December 2016 \cite{nist_timeline}. The standardization process is a competition, encouraging researchers all over the world to submit proposals for two classes of assymetric cryptographic schemes: Key Encapsulation Mechanisms (KEMs) and Digital Signature Algorithms (DSAs).
+The field of Post-Quantum Cryptography (PQC) studies the development of cryptosystems, implemented on a classical computer infrastructure, secure against attacks by both classical and quantum computers. In response to advances in PQC research, the NIST initiated a standardization process for post-quantum cryptographic algorithms in December 2016 \cite{nist_timeline}. The standardization process is a competition, encouraging researchers all over the world to submit proposals for two classes of asymmetric cryptographic schemes: Key Encapsulation Mechanisms (KEMs) and Digital Signature Algorithms (DSAs).
 
 Each PQC scheme can be categorized based on the mathematical problem used in its construction. There are six major classes of post-quantum cryptographic algorithms:
 
@@ -81,7 +81,7 @@ In May 2026, after two rounds of selection several of these new candidates were 
 
 The diversity in the types of mathematical problems used to design PQC schemes is important. The NIST call for proposals \cite{NISTcriteria} highlights that different PQC schemes may have completely different design attributes and mathematical foundations, so a direct comparison of candidates is very difficult in a general setting because each algorithm offers different trade-offs in performance, key sizes, ciphertext size, side-channel resistance. Also, in case an efficient attack is discovered that breaks a security assumption for a certain scheme, then systems can migrate to another algorithm using different security assumptions.
 
-To support applications with different computational resources and security requirements, the specification for a PQC scheme describes variants each targetting a different NIST security level, also commonly referred to as NIST category. The NIST categories $\lambda \in \{1,2,3,4,5\}$ are based on the range of security strenghts offered by previously existing NIST symmetric cryptography standards \cite{NISTcriteria}. In other words, an attack to break the security of a PQC scheme variant with parameters at security level $\lambda$ must require computational resources equivalent to a brute-force attack to the set symmetric cryptography standards that define security level $\lambda$ as shown in Table~\ref{tab:security_levels}. Following the NIST call for proposals \cite{NISTcriteria}, the digital signature candidate schemes in the standardization process must provide tunable parameter sets for $\lambda \in \{1, 3, 5\}$.
+To support applications with different computational resources and security requirements, the specification for a PQC scheme describes variants each targeting a different NIST security level, also commonly referred to as NIST category. The NIST categories $\lambda \in \{1,2,3,4,5\}$ are based on the range of security strengths offered by previously existing NIST symmetric cryptography standards \cite{NISTcriteria}. In other words, an attack to break the security of a PQC scheme variant with parameters at security level $\lambda$ must require computational resources equivalent to a brute-force attack to the set symmetric cryptography standards that define security level $\lambda$ as shown in Table~\ref{tab:security_levels}. Following the NIST call for proposals \cite{NISTcriteria}, the digital signature candidate schemes in the standardization process must provide tunable parameter sets for $\lambda \in \{1, 3, 5\}$.
 
 \begin{table}[h!]
     \centering
@@ -185,7 +185,7 @@ In the model, we introduce a security parameter $\lambda \in \mathbb{N}$ that qu
     \item $\texttt{Verify}(pk, \mathrm{msg}, \mathrm{sgn})$: verification algorithm is run by the verifier Bob (or any third party). It takes the public key $pk$, the message $\mathrm{msg}$, and the signature $\mathrm{sgn}$. It outputs $1$ if the signature is valid, and $0$ otherwise.
 \end{enumerate}
 
-It is important to observe that a digital signature scheme relies on the secure distribution of the public key $pk$ to potential verifiers. In our model, Bob must be confident that $pk$ belongs to Alice and malicious attempts to impersonate Alice and distribute a public key must be rejected. However, note that once $pk$ is distributed, the digital signaure scheme guarantees the security of an unlimited number of messages and can even be used to ensure the reliable distribution of other public keys in the future.
+It is important to observe that a digital signature scheme relies on the secure distribution of the public key $pk$ to potential verifiers. In our model, Bob must be confident that $pk$ belongs to Alice and malicious attempts to impersonate Alice and distribute a public key must be rejected. However, note that once $pk$ is distributed, the digital signature scheme guarantees the security of an unlimited number of messages and can even be used to ensure the reliable distribution of other public keys in the future.
 
 \subsection{The Trend of Domain Specific Architectures}
 
@@ -195,7 +195,7 @@ In general, hardware implementations are more energy efficient, which is particu
 
 There are also disadvantages to fully hardware-based implementations. They require a significant design and verification effort, increase the area overhead for the physical design and have limited flexibility for design updates. Historically, these trade-offs favored general-purpose processors because of two trends in semiconductor technologies: Moore's law and Dennard scaling \cite{hennessy2017}.
 
-Moore's law is an empirical observation stating that the number of transistors on a dense integrated circuit doubles approximately every two years \cite{moore}. In 1965, in the early years of the semiconductor industry, Moore's law gave markets a prediction for the computing power that could be expected from chips in the years to come. This allowed new products to drive the development of process node technologies, making chips cheaper for large scale production which turned Moore's law into a self-fullfiling prophecy \cite{isaacson2014innovators}.
+Moore's law is an empirical observation stating that the number of transistors on a dense integrated circuit doubles approximately every two years \cite{moore}. In 1965, in the early years of the semiconductor industry, Moore's law gave markets a prediction for the computing power that could be expected from chips in the years to come. This allowed new products to drive the development of process node technologies, making chips cheaper for large scale production which turned Moore's law into a self-fulfilling prophecy \cite{isaacson2014innovators}.
 
 \begin{figure}[h!]
 \centering
@@ -206,7 +206,7 @@ Moore's law is an empirical observation stating that the number of transistors o
 {\footnotesize \raggedright Source: \cite{mooreLaw} \par}
 \end{figure}
 
-Dennard scaling is also an empirical observation, stating that as transistor shrinked, supply voltage and current scaled down proportionally with transistor size so that power density in chips remained constant.
+Dennard scaling is also an empirical observation, stating that as transistor shrank, supply voltage and current scaled down proportionally with transistor size so that power density in chips remained constant.
 
 Together, these two trends meant that shrinking transistors allowed chips to pack more logic with higher clock frequencies and without increasing the system's power consumption. However, by the early 2000s, Dennard scaling was no longer true. The expected increase in power density as transistors continued to get smaller proved to be prohibitively large for practical applications, as shown in Figure~\ref{fig:gelsinger}.
 
@@ -342,7 +342,7 @@ Note that this idea is closely related to Amdahl's law, which states that the pe
     \label{fig:hw_acc_arqs}
 \end{figure}
 
-Approaches in the literature for hardware accelerator implementations can be split into two classed: loosely-coupled to the CPU and tightly-coupled to the CPU \cite{riscv_integration}.
+Approaches in the literature for hardware accelerator implementations can be split into two classes: loosely-coupled to the CPU and tightly-coupled to the CPU \cite{riscv_integration}.
 
 In the loosely-coupled accelerator approach, the selected performance bottlenecks are implemented as memory-mapped peripheral components connected to the CPU via the system bus. When the CPU needs to execute one of these bottlenecks, it sends a request over the bus to the accelerator, which performs the necessary calculations and sends back the result. For operations with large operands, loosely-coupled accelerators can implement a Direct Memory Access (DMA) controller to perform load/store operations on the system's memory without the CPU. From a design point of view, loosely-coupled components favor modularity and flexibility (designs are isolated and can be reused). Loosely-coupled systems are also less likely to exhibit unexpected behaviors in physical hardware than tightly coupled systems \cite{keating2011}. A drawback in this approach is the communication overhead due to communication over the system bus, a resource that is shared with other peripherals.
 
@@ -497,7 +497,7 @@ The main goal of this work is to design, implement, and evaluate a LOosely-COupl
 %Lembre-se de colocar rótulos nos capítulos e seções (com label{} ) e depois utilizar o ref{}
 %Por exemplo, o Capítulo \ref{cap:conceitos} apresenta conceitos....
 
-Chapter~\ref{cap:sha3Background} presents a constructions of the various algorithms defined in the open SHA-3 standard needed to understand and implement a SHA-3 coprocessor.
+Chapter~\ref{cap:sha3Background} presents the construction of the various algorithms defined in the open SHA-3 standard needed to understand and implement a SHA-3 coprocessor.
 
 Chapter~\ref{cap:relatedWorks} presents an overview of state-of-the-art SHA-3 hardware implementations, comparing architectural design trade-offs such as combinational loop folding, loop unrolling, inter-round pipelining, and intra-round sub-pipelining in the context of the works analyzed.
 
@@ -509,7 +509,7 @@ Chapter~\ref{cap:vivadoResults} presents post-implementation results for three \
 
 Chapter~\ref{cap:resultados} presents the experimental methodology used to evaluate the speed-ups provided by the LOCO-SHAKE coprocessor in the LOCO-SoC system. To do this, we evaluate standalone SHA-3 function calls to evaluate the pure performance of LOCO-SHAKE and then we present CROSS as a real-world application of the system and evaluate the hardware performance monitor gains for the RSDP and RSDP(G) variants of CROSS.
 
-Chapter~\ref{cap:consideracoes} presents presents the final conclusions of this work, summarizing the objectives achieved, limitations of the project and possibilities for future contributions.
+Chapter~\ref{cap:consideracoes} presents the final conclusions of this work, summarizing the objectives achieved, limitations of the project and possibilities for future contributions.
 
 Appendix~\ref{cap:CROSSbackground} presents a detailed construction of the CROSS signature scheme. The goal of this discussion is to provide more context on the application targeted for hardware acceleration in this work, to explain what are the parameters that define each CROSS parameter set and present how the SHA-3 functions implemented by the coprocessor are used in the CROSS signature scheme.
 

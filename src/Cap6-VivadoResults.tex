@@ -12,7 +12,7 @@ To allow for comparison, 3 variations of the LOCO-SoC design were implemented:
     \item and the final LOCO-SoC variant used for the experiments in Chapter~\ref{cap:resultados} where the SLINK buffer depths are fixed to their maximal capacity of 32768 words.
 \end{enumerate}
 
-The goal of implementing these 3 variants in Vivado is to determine the resource utilization overhead when LOCO-SHAKE is introduced to the base NEORV32 setup, and the analyse the impact of using big SLINK buffers on implementation metrics.
+The goal of implementing these 3 variants in Vivado is to determine the resource utilization overhead when LOCO-SHAKE is introduced to the base NEORV32 setup, and to analyze the impact of using big SLINK buffers on implementation metrics.
 
 \section{Static Timing Analysis}
 
@@ -87,7 +87,7 @@ To solve this issue, a Phase-Locked Loop (PLL) from the Vivado IP Catalog was in
 
 Note that after the insertion of the PLL into the design, the final version of the LOCO-SoC system presents no setup or hold violations.
 
-The total endpoints count in the table shows the total number of synchronous destination pins check by the static timing analysis Vivado tool. This includes flip-flop data inputs, clock enable pins, inputs to BRAM primitives and any other synchronous primitives in the FPGA used to implement the design.
+The total endpoints count in the table shows the total number of synchronous destination pins checked by the static timing analysis Vivado tool. This includes flip-flop data inputs, clock enable pins, inputs to BRAM primitives and any other synchronous primitives in the FPGA used to implement the design.
 
 \section{FPGA Resource Utilization}
 

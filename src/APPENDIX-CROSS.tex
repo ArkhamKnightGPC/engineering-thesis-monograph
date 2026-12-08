@@ -18,7 +18,7 @@ We call vectors $\mathbf{c} = (c_1, ..., c_n) \in C$ codewords, and let $\mathca
 \mathcal{D}(\mathbf{x}) = \mathrm{arg min}_{c \in C}\left( d_H(\mathbf{x},\mathbf{c}) \right).
 \]
 
-It can be proved that for an error $\mathbf{e} = x - c \in \mathbb{F}_q^n$ with a sufficiently small Hamming norm $\lvert \mathbf{e} \rvert \leq t_C \in \mathbb{Z}$, the closest codeword $\mathbf{c} \in C$ is unique. The maximal norm $t_C$ is called the error correction capability of the code $C$. This represents the maximum number of errors that can be correct by the code during decoding.
+It can be proved that for an error $\mathbf{e} = x - c \in \mathbb{F}_q^n$ with a sufficiently small Hamming norm $\lvert \mathbf{e} \rvert \leq t_C \in \mathbb{Z}$, the closest codeword $\mathbf{c} \in C$ is unique. The maximal norm $t_C$ is called the error correction capability of the code $C$. This represents the maximum number of errors that can be corrected by the code during decoding.
 
 To clarify on the terminology, error correcting codes are built using specific classes of the $[n,k]$-linear codes described here.
 
@@ -74,7 +74,7 @@ In this section, we present two important concepts in cryptography, Zero-Knowled
 
 \subsection{Zero-Knowledge Proofs}
 
-In the setup for a ZK proof, Alice (the prover) wishes to demonstrate to Bob (the verifier) that a statement dependant on some secret information is true, without revealing anything about this secret information itself. Formally, a ZK proof must satisfy three main properties:
+In the setup for a ZK proof, Alice (the prover) wishes to demonstrate to Bob (the verifier) that a statement dependent on some secret information is true, without revealing anything about this secret information itself. Formally, a ZK proof must satisfy three main properties:
 
 \begin{enumerate}[label=(\alph*)]
     \item \textbf{Completeness}: if the prover follows the protocol correctly and possesses the secret, the verifier will accept the proof with overwhelming probability.
@@ -227,7 +227,7 @@ If Bob repeats $t$ rounds of this protocol, he will accept the falsified proof w
 
 \subsection{Zero-Knowledge Identification Protocols}
 
-In a cryptosystem, Alice's identity is represented by the key pair $(sk, pk)$, satisfying a specific mathematical relation. In a ZK-ID protocol, we assume that Bob's given access to the public key $pk$ and needs to verify that Alice posesses the corresponding private key $sk$. For security, Alice uses a ZK proof to demonstrate to Bob that she posesses her private key $pk$ without providing any information about the value of the private key.
+In a cryptosystem, Alice's identity is represented by the key pair $(sk, pk)$, satisfying a specific mathematical relation. In a ZK-ID protocol, we assume that Bob's given access to the public key $pk$ and needs to verify that Alice possesses the corresponding private key $sk$. For security, Alice uses a ZK proof to demonstrate to Bob that she possesses her private key $pk$ without providing any information about the value of the private key.
 
 A classical example of a digital signature scheme obtained by applying the Fiat-Shamir transform on a ZK-ID protocol is the Schnorr signature \cite{schnorr1990}, shown in Figure~\ref{fig:ZK_SchnorrID}. We begin by presenting the Schnorr identification protocol to illustrate the construction of a ZK-ID protocol. We will return to this protocol after presenting the Fiat Shamir transform.
 
@@ -284,13 +284,13 @@ A classical example of a digital signature scheme obtained by applying the Fiat-
     {\footnotesize \raggedright Source: the author\par}
 \end{figure}
 
-We quickly recall the definitions for order and primitive roots modulo $p$. We say that $\alpha \in \mathbb{Z}_p^\ast$ has order $q$ if $q$ is the smallest natural exponent such that $\alpha^q \equiv 1 \pmod{p}$ and we say that $\alpha$ is a primitive root modulo $p$ if its order $q = \phi(p) = p-1$. In order words, primitive roots have maximal order modulo $p$ since Fermat's little theorem guarantees $a^{p-1} \equiv 1 \pmod{p}$ for all $a \in \mathbb{Z}_p^\ast$.
+We quickly recall the definitions for order and primitive roots modulo $p$. We say that $\alpha \in \mathbb{Z}_p^\ast$ has order $q$ if $q$ is the smallest natural exponent such that $\alpha^q \equiv 1 \pmod{p}$ and we say that $\alpha$ is a primitive root modulo $p$ if its order $q = \phi(p) = p-1$. In other words, primitive roots have maximal order modulo $p$ since Fermat's little theorem guarantees $a^{p-1} \equiv 1 \pmod{p}$ for all $a \in \mathbb{Z}_p^\ast$.
 
 The construction of the Schnorr Identification Protocol uses the following parameters: two prime numbers $p$ and $q$ such that $q \mid p-1$, an integer $\alpha \in \mathbb{Z}_p^\ast$ with order $q$, a security parameter $\lambda \in \mathbb{N}$, the secret key $sk \in \mathbb{Z}_q^\ast$ and the public key $pk \in \mathbb{Z}_p^\ast$ satisfying $pk \equiv \alpha^{-sk} \pmod{p}$.
 
 The security of the proof relies on the one-way property of the function $w \mapsto w^u \pmod{p}$ where $u \in \mathbb{Z}_q^\ast$, in other words, we rely on the fact that discrete logarithms modulo $p$ are difficult to compute.
 
-In the setup for the proof, we suppose that both Alice and Bob are given the parameters $(p,q,\alpha,\lambda,h)$ and the public key $pk$ and Alice posesses the secret $sk$.
+In the setup for the proof, we suppose that both Alice and Bob are given the parameters $(p,q,\alpha,\lambda,h)$ and the public key $pk$ and Alice possesses the secret $sk$.
 
 The message chart for the Schnorr Identification Protocol is shown in Figure~\ref{fig:ZK_SchnorrID}. The algorithm for the ZK proof follows the 3-pass Sigma protocol structure, with an integer challenge $\mathrm{chall} \in \mathcal{C} = [0, 2^\lambda-1]$.
 
@@ -304,7 +304,7 @@ This means Bob will accept the falsified proof with probability $\epsilon = \fra
 
 \subsection{Fiat-Shamir Transform}
 
-The Fiat-Shamir transform, introduced in a paper by Amos Fiat and Adi Shamir \cite{FiatShamir}, is a heuristic technique that converts an interactive ZK-ID protocol into a non-interactive digital signature scheme. To construct to a digital signature scheme we need to transform the interactive Sigma protocol in a ZK-ID protocol into a non-interactive $\texttt{Sign}$ algorithm with a signature that is both message-dependent and prover-dependant.
+The Fiat-Shamir transform, introduced in a paper by Amos Fiat and Adi Shamir \cite{FiatShamir}, is a heuristic technique that converts an interactive ZK-ID protocol into a non-interactive digital signature scheme. To construct a digital signature scheme we need to transform the interactive Sigma protocol in a ZK-ID protocol into a non-interactive $\texttt{Sign}$ algorithm with a signature that is both message-dependent and prover-dependent.
 
 It is important to note that the verifier's role in the ZK-ID protocol is important, but passive. The random challenge $\mathrm{chall}$ contains no information, but its unpredictability prevents cheating by a malicious third party that is forced to send the commitment $\mathrm{cmt}$ without any knowledge of the challenge $\mathrm{chall}$. In the Fiat-Shamir transform we replace Bob's verifier role by a function $\mathrm{Hash}: (\mathrm{cmt}, \mathrm{msg}) \mapsto \mathrm{chall} \in \mathcal{C}$ called a random oracle. A random oracle is a function with a random response for every unique query, this is a formal abstraction to represent an idealised cryptographic hash function. The security of the signature scheme relies on the one-way property of the random oracle.
 
@@ -417,7 +417,7 @@ Let $p \in \mathbb{N}$ be a prime number and $g \in \mathbb{F}_q$ be a generator
 
 The private key $sk$ for CROSS is an error vector $\mathbf{e} \in \mathbb{F}_p^n$. To be more precise, in the R-SDP formulation, we have $\mathbf{e} \in E^n = \{g, \dots, g^z\}^n$ and, in the R-SDP(G) formulation, we have $\mathbf{e} \in \mathcal{G} = \langle \mathbf{a_1}, \dots, \mathbf{a_m} \rangle$. The entries of $\mathbf{e}$ are sampled deterministically from the output of a SHA-3 XOF with a small private random key.
 
-To sample a vector $\mathbf{e} \in E^n$, the SHA-3 XOF is used to sample coefficientes $\bar{e_1}, \dots, \bar{e_n} \in \mathbb{F}_z$ and then we set $\mathbf{e} = (g^{e_1}, \dots, g^{e_n})$. Now, in the R-SDP(G) formulation, to sample $\mathbf{e} \in \mathcal{G} = \langle \mathbf{a_1}, \dots, \mathbf{a_m} \rangle$, the SHA-3 XOF is used to sample a vector $\mathbf{u} = (u_1, \dots, u_m) \in \mathbb{F}_z^m$ and then we set $\mathbf{e} = \odot_{i=1}^m \mathbf{a_i}^{u_i} = \odot_{i=1}^m g^{u_i \cdot \bar{\mathbf{a_i}}} = g^{\mathbf{u} \cdot \bar{M}}$.
+To sample a vector $\mathbf{e} \in E^n$, the SHA-3 XOF is used to sample coefficients $\bar{e_1}, \dots, \bar{e_n} \in \mathbb{F}_z$ and then we set $\mathbf{e} = (g^{e_1}, \dots, g^{e_n})$. Now, in the R-SDP(G) formulation, to sample $\mathbf{e} \in \mathcal{G} = \langle \mathbf{a_1}, \dots, \mathbf{a_m} \rangle$, the SHA-3 XOF is used to sample a vector $\mathbf{u} = (u_1, \dots, u_m) \in \mathbb{F}_z^m$ and then we set $\mathbf{e} = \odot_{i=1}^m \mathbf{a_i}^{u_i} = \odot_{i=1}^m g^{u_i \cdot \bar{\mathbf{a_i}}} = g^{\mathbf{u} \cdot \bar{M}}$.
 
 To simplify notation of these sampling procedures, we establish the notation $(a, b) \gets \mathrm{XOF}_{\mathrm{seed}}(\mathcal{A}, \mathcal{B})$ to denote the sequential deterministic sampling of objects $a \in \mathcal{A}$ and $b \in \mathcal{B}$ using an underlying SHA3-XOF.
 
@@ -431,7 +431,7 @@ The CROSS-ID zero-knowledge identification protocol is a 5-pass protocol with tr
 \[
 T = (\mathrm{cmt}, \mathrm{chall}_1, \mathrm{rsp}_1, \mathrm{chall}_2, \mathrm{rsp}_2)
 \]
-where each message in the transcript is a vector os size $t$. This is done to reduce the soundness error $\epsilon = \frac{1}{2}$ to $\epsilon^t = \left(\frac{1}{2}\right)^t$ by perfoming $t \in \mathbb{N}$ parallel iterations of the ZK proof procedure where typically, we have $t=\lambda$ \cite{cross_security}. Note that increasing the size $t$ of commitment and response vectors will also increase the signature size generated by applying the Fiat-Shamir transform.
+where each message in the transcript is a vector of size $t$. This is done to reduce the soundness error $\epsilon = \frac{1}{2}$ to $\epsilon^t = \left(\frac{1}{2}\right)^t$ by performing $t \in \mathbb{N}$ parallel iterations of the ZK proof procedure where typically, we have $t=\lambda$ \cite{cross_security}. Note that increasing the size $t$ of commitment and response vectors will also increase the signature size generated by applying the Fiat-Shamir transform.
 
 Without loss of generality, we present the algorithm with $t=1$ to simplify notation.
 
