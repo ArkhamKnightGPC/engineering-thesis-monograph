@@ -19,50 +19,93 @@ It is possible to modify VHDL generics in the RTL code to boot a custom compiled
 
 Using the bootloader program makes the experimental procedure a lot simpler. The design is implemented and loaded on the FPGA only once and multiple compiled binaries can be generated and loaded into LOCO-SoC with the design already running on the FPGA.
 
-Results reported here cover two different sets of experiments corresponding to a total of five compiled binaries that are provided in the project's repository and can be loaded via the NEORV32 bootloader.
+Results reported here cover two different sets of experiments corresponding to a total of ten compiled binaries that are provided in the project's repository and can be loaded via the NEORV32 bootloader.
 
 \begin{enumerate}[label=(\alph*)]
     \item \textbf{SHAKE128 and SHAKE256 experiment}: this experiment tests SHAKE128 and SHAKE256 executions across eight input/output string sizes up to 8192 bytes. The goal of this experiment is to check the functional correctness of the LOCO-SHAKE drive and also to isolate the accelerated function to HPM metrics obtained by LOCO-SHAKE as a hardware accelerator for different input/output sizes.
-    \item \textbf{CROSS experiments}: these experiments assess HPM metrics for the three functions in the CROSS signature scheme (\texttt{KeyGen} \texttt{Sign} and \texttt{Verify}) for both the \texttt{RSDP} and \texttt{RSDP(G)} variants under the NIST Category 1 \texttt{CROSS-fast} parameter sets.
-    %\item \textbf{SLH-DSA experiments}: these experiments assess HPM metrics for the \texttt{KeyGen} \texttt{Sign} and \texttt{Verify} functions in SLH-DSA for the \texttt{shake-128f} parameter set.
+    \item \textbf{CROSS experiments}: these experiments assess HPM metrics for the three functions in the CROSS signature scheme (\texttt{KeyGen}, \texttt{Sign} and \texttt{Verify}) for both the \texttt{RSDP} and \texttt{RSDP(G)} variants under the NIST Category 1 \texttt{CROSS-fast} parameter sets.
 \end{enumerate}
+
+It is important to note that GCC compilation flags have an impact on the hardware performance counters measured in the experiments, so the results shown here are linked to our Makefile configuration. Considering the use case of resource constrained embedded systems, a very logical choice is to use the -Os effort flag to minimize executable size. Additionally, size optimization and dead code elimination flags such as \texttt{-ffunction-sections}, \texttt{-fdata-sections} and \texttt{-flto} were also used.
+
+Having said that, these size optimizations do have a negative impact on performance. So results are also presented on a setup using the -O2 effort flag to optimize for speed.
 
 \section{HPM Metrics for SHAKE128 and SHAKE256}
 
 \begin{table}[h!]
 \centering
 \definecolor{gainGreen}{RGB}{210 245 210}
-\caption{HPM metrics and speedup for SHAKE128 and SHAKE256 runs}
-\label{tab:hpms_shakes}
+\caption{HPM metrics for SHAKE128 and SHAKE256 experiments (-Os setup)}
+\label{tab:hpms_shakes_Os}
 \resizebox{\textwidth}{!}{
 \begin{tabular}{|c|c|ccc|ccc|}
     \hline
     I/O String Sizes & & \multicolumn{3}{c|}{SHAKE128} & \multicolumn{3}{c|}{SHAKE256} \\
         & HPM & Reference & Accelerated & Gain & Reference & Accelerated & Gain \\
     \hline
-    64 bytes & \texttt{CYCLE} & 108468 & 6956 & \cellcolor{gainGreen}15.59$\times$ & 108468 & 6958 & \cellcolor{gainGreen}15.59$\times$ \\
-    & \texttt{INSTRET} & 176007 & 152891 & \cellcolor{gainGreen}1.15$\times$ & 176007 & 152895 & \cellcolor{gainGreen}1.15$\times$ \\
+    64 bytes & \texttt{CYCLE} & 108468 & 6962 & \cellcolor{gainGreen}15.58$\times$ & 108468 & 6962 & \cellcolor{gainGreen}15.58$\times$ \\
+    & \texttt{INSTRET} & 176007 & 152883 & \cellcolor{gainGreen}1.15$\times$ & 176007 & 152886 & \cellcolor{gainGreen}1.15$\times$ \\
     \hline
-    128 bytes & \texttt{CYCLE} & 123876 & 13676 & \cellcolor{gainGreen}9.06$\times$ & 123876 & 13678 & \cellcolor{gainGreen}9.06$\times$ \\
-    & \texttt{INSTRET} & 179221 & 158161 & \cellcolor{gainGreen}1.13$\times$ & 179218 & 158162 & \cellcolor{gainGreen}1.13$\times$ \\
+    128 bytes & \texttt{CYCLE} & 123876 & 13682 & \cellcolor{gainGreen}9.05$\times$ & 123876 & 13682 & \cellcolor{gainGreen}9.05$\times$ \\
+    & \texttt{INSTRET} & 179218 & 158147 & \cellcolor{gainGreen}1.13$\times$ & 179218 & 158147 & \cellcolor{gainGreen}1.13$\times$ \\
     \hline
-    256 bytes & \texttt{CYCLE} & 338077 & 27116 & \cellcolor{gainGreen}12.47$\times$ & 338077 & 27118 & \cellcolor{gainGreen}12.47$\times$ \\
-    & \texttt{INSTRET} & 215782 & 159120 & \cellcolor{gainGreen}1.36$\times$ & 215782 & 159118 & \cellcolor{gainGreen}1.36$\times$ \\
+    256 bytes & \texttt{CYCLE} & 338077 & 27122 & \cellcolor{gainGreen}12.47$\times$ & 338077 & 27122 & \cellcolor{gainGreen}12.47$\times$ \\
+    & \texttt{INSTRET} & 215782 & 159112 & \cellcolor{gainGreen}1.36$\times$ & 215782 & 159112 & \cellcolor{gainGreen}1.36$\times$ \\
     \hline
-    512 bytes & \texttt{CYCLE} & 766481 & 53996 & \cellcolor{gainGreen}14.20$\times$ & 766481 & 53998 & \cellcolor{gainGreen}14.19$\times$ \\
-    & \texttt{INSTRET} & 288869 & 161885 & \cellcolor{gainGreen}1.78$\times$ & 288869 & 161883 & \cellcolor{gainGreen}1.78$\times$ \\
+    512 bytes & \texttt{CYCLE} & 766481 & 54002 & \cellcolor{gainGreen}14.19$\times$ & 766481 & 54002 & \cellcolor{gainGreen}14.19$\times$ \\
+    & \texttt{INSTRET} & 288869 & 161873 & \cellcolor{gainGreen}1.78$\times$ & 288869 & 161873 & \cellcolor{gainGreen}1.78$\times$ \\
     \hline
-    1024 bytes & \texttt{CYCLE} & 1439903 & 107756 & \cellcolor{gainGreen}13.36$\times$ & 1623289 & 107758 & \cellcolor{gainGreen}15.06$\times$ \\
-    & \texttt{INSTRET} & 409622 & 175913 & \cellcolor{gainGreen}2.33$\times$ & 439708 & 175914 & \cellcolor{gainGreen}2.50$\times$ \\
+    1024 bytes & \texttt{CYCLE} & 1439903 & 107762 & \cellcolor{gainGreen}13.36$\times$ & 1623289 & 107762 & \cellcolor{gainGreen}15.06$\times$ \\
+    & \texttt{INSTRET} & 409622 & 175905 & \cellcolor{gainGreen}2.33$\times$ & 439708 & 175905 & \cellcolor{gainGreen}2.50$\times$ \\
     \hline
-    2048 bytes & \texttt{CYCLE} & 2786747 & 215276 & \cellcolor{gainGreen}12.94$\times$ & 3336905 & 215278 & \cellcolor{gainGreen}15.50$\times$ \\
-    & \texttt{INSTRET} & 641465 & 194400 & \cellcolor{gainGreen}3.30$\times$ & 731794 & 194398 & \cellcolor{gainGreen}3.76$\times$ \\
+    2048 bytes & \texttt{CYCLE} & 2786747 & 215282 & \cellcolor{gainGreen}12.94$\times$ & 3336905 & 215282 & \cellcolor{gainGreen}15.50$\times$ \\
+    & \texttt{INSTRET} & 641468 & 194389 & \cellcolor{gainGreen}3.30$\times$ & 731794 & 194386 & \cellcolor{gainGreen}3.76$\times$ \\
     \hline
-    4096 bytes & \texttt{CYCLE} & 5480435 & 430316 & \cellcolor{gainGreen}12.74$\times$ & 6580751 & 430318 & \cellcolor{gainGreen}15.29$\times$ \\
-    & \texttt{INSTRET} & 1105160 & 231318 & \cellcolor{gainGreen}4.78$\times$ & 1285787 & 231319 & \cellcolor{gainGreen}5.56$\times$ \\
+    4096 bytes & \texttt{CYCLE} & 5480435 & 430322 & \cellcolor{gainGreen}12.74$\times$ & 6580751 & 430322 & \cellcolor{gainGreen}15.29$\times$ \\
+    & \texttt{INSTRET} & 1105157 & 231310 & \cellcolor{gainGreen}4.78$\times$ & 1285787 & 231310 & \cellcolor{gainGreen}5.56$\times$ \\
     \hline
-    8192 bytes & \texttt{CYCLE} & 10867811 & 860396 & \cellcolor{gainGreen}12.63$\times$ & 13068443 & 860398 & \cellcolor{gainGreen}15.19$\times$ \\
-    & \texttt{INSTRET} & 2037277 & 305087 & \cellcolor{gainGreen}6.68$\times$ & 2398549 & 305088 & \cellcolor{gainGreen}7.86$\times$ \\
+    8192 bytes & \texttt{CYCLE} & 10867811 & 860402 & \cellcolor{gainGreen}12.63$\times$ & 13068443 & 860402 & \cellcolor{gainGreen}15.19$\times$ \\
+    & \texttt{INSTRET} & 2037277 & 305075 & \cellcolor{gainGreen}6.68$\times$ & 2398543 & 305075 & \cellcolor{gainGreen}7.86$\times$ \\
+    \hline
+\end{tabular}}
+\par\vspace{0.1cm}
+{\footnotesize \raggedright Source: the author \par}
+\end{table}
+
+\begin{table}[h!]
+\centering
+\definecolor{gainGreen}{RGB}{210 245 210}
+\caption{HPM metrics for SHAKE128 and SHAKE256 experiments (-O2 setup)}
+\label{tab:hpms_shakes_O2}
+\resizebox{\textwidth}{!}{
+\begin{tabular}{|c|c|ccc|ccc|}
+    \hline
+    I/O String Sizes & & \multicolumn{3}{c|}{SHAKE128} & \multicolumn{3}{c|}{SHAKE256} \\
+        & HPM & Reference & Accelerated & Gain & Reference & Accelerated & Gain \\
+    \hline
+    64 bytes & \texttt{CYCLE} & 117600 & 6502 & \cellcolor{gainGreen}18.09$\times$ & 117600 & 6502 & \cellcolor{gainGreen}18.09$\times$ \\
+    & \texttt{INSTRET} & 177495 & 152815 & \cellcolor{gainGreen}1.16$\times$ & 177492 & 152815 & \cellcolor{gainGreen}1.16$\times$ \\
+    \hline
+    128 bytes & \texttt{CYCLE} & 129256 & 12774 & \cellcolor{gainGreen}10.12$\times$ & 129256 & 12774 & \cellcolor{gainGreen}10.12$\times$ \\
+    & \texttt{INSTRET} & 179797 & 158214 & \cellcolor{gainGreen}1.14$\times$ & 179794 & 158214 & \cellcolor{gainGreen}1.14$\times$ \\
+    \hline
+    256 bytes & \texttt{CYCLE} & 362185 & 25318 & \cellcolor{gainGreen}14.31$\times$ & 362185 & 25318 & \cellcolor{gainGreen}14.31$\times$ \\
+    & \texttt{INSTRET} & 219851 & 159384 & \cellcolor{gainGreen}1.38$\times$ & 219851 & 159384 & \cellcolor{gainGreen}1.38$\times$ \\
+    \hline
+    512 bytes & \texttt{CYCLE} & 828009 & 50406 & \cellcolor{gainGreen}16.43$\times$ & 828009 & 50406 & \cellcolor{gainGreen}16.43$\times$ \\
+    & \texttt{INSTRET} & 299842 & 162184 & \cellcolor{gainGreen}1.85$\times$ & 299842 & 162184 & \cellcolor{gainGreen}1.85$\times$ \\
+    \hline
+    1024 bytes & \texttt{CYCLE} & 1550057 & 100582 & \cellcolor{gainGreen}15.41$\times$ & 1759657 & 100582 & \cellcolor{gainGreen}17.49$\times$ \\
+    & \texttt{INSTRET} & 429231 & 176732 & \cellcolor{gainGreen}2.43$\times$ & 464623 & 176729 & \cellcolor{gainGreen}2.63$\times$ \\
+    \hline
+    2048 bytes & \texttt{CYCLE} & 2994153 & 200934 & \cellcolor{gainGreen}14.90$\times$ & 3622953 & 200934 & \cellcolor{gainGreen}18.03$\times$ \\
+    & \texttt{INSTRET} & 678344 & 196241 & \cellcolor{gainGreen}3.46$\times$ & 784447 & 196241 & \cellcolor{gainGreen}4.00$\times$ \\
+    \hline
+    4096 bytes & \texttt{CYCLE} & 5882345 & 401638 & \cellcolor{gainGreen}14.65$\times$ & 7139945 & 401638 & \cellcolor{gainGreen}17.78$\times$ \\
+    & \texttt{INSTRET} & 1176528 & 235190 & \cellcolor{gainGreen}5.00$\times$ & 1388744 & 235190 & \cellcolor{gainGreen}5.90$\times$ \\
+    \hline
+    8192 bytes & \texttt{CYCLE} & 11658729 & 803046 & \cellcolor{gainGreen}14.52$\times$ & 14173929 & 803046 & \cellcolor{gainGreen}17.65$\times$ \\
+    & \texttt{INSTRET} & 2177592 & 313067 & \cellcolor{gainGreen}6.96$\times$ & 2602005 & 313064 & \cellcolor{gainGreen}8.31$\times$ \\
     \hline
 \end{tabular}}
 \par\vspace{0.1cm}
@@ -71,20 +114,22 @@ Results reported here cover two different sets of experiments corresponding to a
 
 \begin{figure}[h!]
     \centering
-    \caption{HPM metrics for SHAKE128 and SHAKE256 calls on LOCO-SoC}
+    \caption{HPM metrics for SHAKE128 and SHAKE256 on LOCO-SoC (-Os setup)}
     \includegraphics[width=\linewidth]{images/py_plots/shake_performance_metrics.png}
     \label{fig:SHAKE128_SHAKE256_experiment_plot}
     \par\vspace{0.01cm}
     {\footnotesize \raggedright Source: the author \par}
 \end{figure}
 
-Table~\ref{tab:hpms_shakes} and Figure~\ref{fig:SHAKE128_SHAKE256_experiment_plot} show  Hardware Performance Monitor (HPM) measurements for standalone SHAKE128 and SHAKE256 executions across input and output string sizes ranging from 64 to 8192 bytes.
+Table~\ref{tab:hpms_shakes_Os} and Table~\ref{tab:hpms_shakes_O2} show  Hardware Performance Monitor (HPM) measurements for standalone SHAKE128 and SHAKE256 executions across input and output string sizes ranging from 64 to 8192 bytes in both the -Os setup and the -O2 setup, respectively.
 
-Figure~\ref{fig:SHAKE128_SHAKE256_experiment_plot} shows that offloading the SHAKE128 and SHAKE256 function calls to LOCO-SHAKE yields consistent latency reductions. The plotted data shows that both the \texttt{CYCLE} and \texttt{INSTRET} counters scale at a much slower rate for the LOCO-SHAKE accelerated code than for the pure software implementation.
+As expected the gain measured by both the \texttt{CYCLE} and \texttt{INSTRET} counters are higher for the -O2 setup. It is important to note that even after the design of the hardware accelerator is done, choices made in software can still have a relevant impact on the performance gain obtained.
+
+The plotted data in Figure~\ref{fig:SHAKE128_SHAKE256_experiment_plot} shows that both the \texttt{CYCLE} and \texttt{INSTRET} counters scale at a much slower rate for the LOCO-SHAKE accelerated code than for the pure software implementation. Offloading the SHAKE128 and SHAKE256 function calls to LOCO-SHAKE yields consistent latency reductions for all input and output stream sizes.
 
 The difference in clock cycle counts for the reference SHAKE128 and SHAKE256 implementations as input and output sizes increase come from the fact that SHAKE256 uses a smaller bitrate $r$. This means that during the absorbing phase more messages blocks of size $r$ are formed from the input stream and more Keccak-$f$ runs are triggered. And during the squeezing phase because the output is formed by taking $r$ bits from each Keccak-$f$ output it again takes more iterations to build the SHAKE256 output.
 
-However, note that the cycle count difference is always exactly 2 in the LOCO-SHAKE accelerated versions of SHAKE128 and SHAKE256. difference comes from the extra clock cycles necessary to set the memory-mapped $\mathrm{sha3\_mode}$ signal to 1 in the initialization of SHAKE256 runs. This result shows that SLINK latency dominates the LOCO-SHAKE latency that, like the reference implementation, varies for with the different bitrate $r$. The SLINK buffer delays to receive and transmit fixed input and output sizes are the dominant factor in the \texttt{CYCLE} counter values observed.
+However, note that the cycle count is the same in the LOCO-SHAKE accelerated versions of SHAKE128 and SHAKE256. This result shows that SLINK latency dominates the LOCO-SHAKE latency that, like the reference implementation, varies for with the different bitrate $r$. The SLINK buffer delays to receive and transmit fixed input and output sizes are the dominant factor in the \texttt{CYCLE} counter values observed.
 
 This observation shows an important weakness in using programmed I/O data transfer on the shared system bus to integrate a loosely-coupled accelerator.
 
@@ -97,19 +142,16 @@ In the first attempts to run the CROSS reference implementation on LOCO-SoC, the
 
 This also allows the compiler to estimate the program's memory footprint at compile time, which helped dimension the DMEM and IMEM memory sizes necessary for the experiments. For the CROSS signature experiments the string \textit{"test message"} was used as the message input.
 
-\begin{tcolorbox}[breakable, colframe=white, colback=red!15!white]
-\textbf{Unresolved issue}
+\begin{tcolorbox}[breakable, colframe=white, colback=yellow!15!white]
+Unfortunately, a currently unresolved issue was discovered during the experiments.
 
-Unfortunately, a currently unresolved issue was discovered during the CROSS experiments.
+At the current stage of the project, when processing SHA-3 intensive workloads, after a sufficient number of calls to hardware-accelerated SHA-3 functions errors start to appear in LOCO-SHAKE outputs. This is a strong indication of synchronization problems on the CFS memory-mapped control signals or overflow problems on the SLINK buffers in LOCO-SoC.
 
-At the current stage of the project, when executing with official parameters we still observe that after a sufficient number of calls to hardware-accelerated SHA-3 functions errors start to appear in LOCO-SHAKE outputs. This is a strong indication of synchronization or overflow problems with the SLINK buffers in LOCO-SoC.
-
-This undesired behavior could not be reproduced in the LOCO-SHAKE cocotb testbench for debugging. This leads to the conclusion that the problem in not caused by a bug in the LOCO-SHAKE architecture, but by a bug in the LOCO-SoC setup that integrates LOCO-SHAKE to the NEORV32 CPU.
+This undesired behavior could not be reproduced in the LOCO-SHAKE cocotb testbench for debugging. This leads to the conclusion that the problem in9686153 not caused by a bug in the LOCO-SHAKE architecture, but by a bug in the LOCO-SoC setup that integrates LOCO-SHAKE to the NEORV32 CPU.
 
 Ideally, compiled binaries can be loaded into IMEM memory to run at boot for debugging with a GHDL-based testbench. Unfortunately, GHDL-based simulations are computationally expensive to run for the LOCO-SoC system and the waveform files generated are prohibitively big (tens of GB in size). This makes debugging this issue very difficult.
 
 To carry on with the experiments, we made the decision to reduce the parameters in the targeted algorithms to reduce the stress on LOCO-SHAKE and the associated SLINK buffers.
-
 \end{tcolorbox}
 
 For this reason, experiment results reported here use smaller $t$ and $w$ parameters than the reference Category 1 CROSS-fast values. In the CROSS signature, the number of $\mathrm{chall_2}$ challenge iterations $t$ was reduced from $t_{\text{RSDP}} = 157$ and $t_{\text{RSDP(G)}}=147$ to $t_{exp} = 32$. And the hamming weight of the $\mathrm{chall_2}$ vector $w$ was reduced from $w_{\text{RSDP}} = 82$ and $w_{\text{RSDP(G)}}=76$ to $w_{exp} = 16$.
@@ -118,8 +160,8 @@ For all seed values tested, LOCO-SHAKE accelerated code produce correct outputs 
 
 \begin{table}[h!]
     \centering
-    \caption{HPM metrics for CROSS RSDP experiments}
-    \label{tab:hpms_rsdp}
+    \caption{HPM metrics for CROSS RSDP experiments (-Os setup)}
+    \label{tab:hpms_rsdp_Os}
     \resizebox{\textwidth}{!}{
     \begin{tabular}{|c|c|ccc|c|}
         \hline
@@ -128,8 +170,8 @@ For all seed values tested, LOCO-SHAKE accelerated code produce correct outputs 
         Reference & \texttt{CYCLE} & 5323823 & 75944558 & 41929940 & 123198321 \\
         & \texttt{INSTRET} & 1303727 & 17778922 & 9686153 & 28768802 \\
         \hline
-        Accelerated & \texttt{CYCLE} & 2922266 & 55409138 & 28612452 & 86943856 \\
-        & \texttt{INSTRET} & 901672 & 14258220 & 7396655 & 22556547 \\
+        Accelerated & \texttt{CYCLE} & 2922287 & 55409950 & 28612879 & 86945116 \\
+        & \texttt{INSTRET} & 901678 & 14258336 & 7396712 & 22556726 \\
         \hline
         \hline
         \rowcolor{green!5} \multicolumn{2}{|c|}{Speedup} & 1.82$\times$ & 1.37$\times$ & 1.47$\times$ & 1.42$\times$ \\
@@ -142,8 +184,32 @@ For all seed values tested, LOCO-SHAKE accelerated code produce correct outputs 
 
 \begin{table}[h!]
     \centering
-    \caption{HPM metrics for CROSS RSDP(G) experiments}
-    \label{tab:hpms_rsdpg}
+    \caption{HPM metrics for CROSS RSDP experiments (-O2 setup)}
+    \label{tab:hpms_rsdp_O2}
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{|c|c|ccc|c|}
+        \hline
+        & & KEYGEN & SIGN & VERIFY & TOTAL \\
+        \hline
+        Reference & \texttt{CYCLE} & 4714743 & 74938203 & 41614132 & 121267078 \\
+        & \texttt{INSTRET} & 1114770 & 17501436 & 9570861 & 28187067 \\
+        \hline
+        Accelerated & \texttt{CYCLE} & 2157652 & 52432270 & 26922093 & 81512015 \\
+        & \texttt{INSTRET} & 677368 & 13630438 & 7030602 & 21338408 \\
+        \hline
+        \hline
+        \rowcolor{green!5} \multicolumn{2}{|c|}{Speedup} & 2.19$\times$ & 1.43$\times$ & 1.55$\times$ & 1.49$\times$ \\
+        \rowcolor{green!5} \multicolumn{2}{|c|}{Retired Instructions Gain} & 1.65$\times$ & 1.28$\times$ & 1.36$\times$ & 1.32$\times$ \\
+        \hline
+    \end{tabular}}
+\par\vspace{0.1cm}
+{\footnotesize \raggedright Source: the author \par}
+\end{table}
+
+\begin{table}[h!]
+    \centering
+    \caption{HPM metrics for CROSS RSDP(G) experiments (-Os setup)}
+    \label{tab:hpms_rsdpg_Os}
     \resizebox{\textwidth}{!}{
     \begin{tabular}{|c|c|ccc|c|}
         \hline
@@ -152,8 +218,8 @@ For all seed values tested, LOCO-SHAKE accelerated code produce correct outputs 
         Reference & \texttt{CYCLE} & 10927175 & 132209120 & 75247640 & 218383935 \\
         & \texttt{INSTRET} & 2200637 & 25393557 & 14760516 & 42354710 \\
         \hline
-        Accelerated & \texttt{CYCLE} & 9687989 & 116982214 & 65634341 & 192304544 \\
-        & \texttt{INSTRET} & 1987160 & 22776093 & 13107073 & 37870326 \\
+        Accelerated & \texttt{CYCLE} & 9688010 & 116983026 & 65634768 & 192305804 \\
+        & \texttt{INSTRET} & 1987135 & 22776217 & 13107130 & 37870482 \\
         \hline
         \hline
         \rowcolor{green!5} \multicolumn{2}{|c|}{Speedup} & 1.13$\times$ & 1.13$\times$ & 1.15$\times$ & 1.14$\times$ \\
@@ -164,9 +230,59 @@ For all seed values tested, LOCO-SHAKE accelerated code produce correct outputs 
 {\footnotesize \raggedright Source: the author \par}
 \end{table}
 
-The \texttt{CYCLE} and \texttt{INSTRET} counter data for  shown in Table~\ref{tab:hpms_rsdp} and Table~\ref{tab:hpms_rsdpg}. Note that gains are smaller for the RSDP(G) variant because the compressed representation of vectors introduces a higher overhead for vector computations that dillute the gains from the accelerated SHA-3 functions.
+\begin{table}[h!]
+    \centering
+    \caption{HPM metrics for CROSS RSDP(G) experiments (-O2 setup)}
+    \label{tab:hpms_rsdpg_O2}
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{|c|c|ccc|c|}
+        \hline
+        & & KEYGEN & SIGN & VERIFY & TOTAL \\
+        \hline
+        Reference & \texttt{CYCLE} & 9701683 & 128066175 & 72989957 & 210757815 \\
+        & \texttt{INSTRET} & 1969581 & 24547993 & 14293050 & 40810624 \\
+        \hline
+        Accelerated & \texttt{CYCLE} & 2864893 & 111388685 & 62341692 & 176595270 \\
+        & \texttt{INSTRET} & 721501 & 21680632 & 12451068 & 34853201 \\
+        \hline
+        \hline
+        \rowcolor{green!5} \multicolumn{2}{|c|}{Speedup} & 3.39$\times$ & 1.15$\times$ & 1.17$\times$ & 1.19$\times$ \\
+        \rowcolor{green!5} \multicolumn{2}{|c|}{Retired Instructions Gain} & 2.73$\times$ & 1.13$\times$ & 1.15$\times$ & 1.17$\times$ \\
+        \hline
+    \end{tabular}}
+\par\vspace{0.1cm}
+{\footnotesize \raggedright Source: the author \par}
+\end{table}
 
-The maximal gain prediction from the profiling data in Chapter~\ref{cap:introducao} using Amdahl's law was $1.79\times$. Considering the impact of system bus communication delays in the coprocessor's performance and the optimistic assumption that the latency of SHA-3 functions would go to zero, the obtained results seem in line with the prediction.
+The \texttt{CYCLE} and \texttt{INSTRET} counter data for the CROSS RSDP and RSDP(G) variants were obtained for both the -Os setup in Table~\ref{tab:hpms_rsdp_Os} and Table~\ref{tab:hpms_rsdpg_Os}, and the -O2 setup in Table~\ref{tab:hpms_rsdp_O2} and Table~\ref{tab:hpms_rsdpg_O2}.
+
+Note that gains are smaller for the RSDP(G) variant because the compressed representation of vectors used in the RSDP(G) variant introduces an overhead for matrix and vector computations that dillute the gains from the accelerated SHA-3 functions.
+
+The maximal gain prediction from the profiling data in Chapter~\ref{cap:introducao} using Amdahl's law was $1.79\times$. Considering the impact of system bus communication delays in the coprocessor's performance and the optimistic assumption that the latency of SHA-3 functions would go to zero, the obtained results seem in line with our initial prediction.
+
+In Table~\ref{tab:comp_Os_O2}, we compare the executable sizes in each compiled binary and the overall speedup obtained in order to analyse the tradeoff between the small executable sizes in the -Os setup and the bigger speedups in the -O2 setup. Note that switching from \texttt{-Os} to \texttt{-O2} incurs more than a $20\%$ increase in accelerated executable size in exchange for less than a $5\%$ improvement in overall cycle speedup.
+
+\begin{table}[h!]
+    \centering
+    \caption{Tradeoff between performance and executable size for the -Os and -O2 setups}
+    \label{tab:comp_Os_O2}
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{|c|c|cc|cc|cc|}
+        \hline
+        \multirow{2}{*}{\textbf{Variant}} & \multirow{2}{*}{\textbf{Setup}} & \multicolumn{2}{c|}{\textbf{Executable Size}} & \multicolumn{2}{c|}{\textbf{Overall Gains}} & \multicolumn{2}{c|}{\textbf{-Os $\rightarrow$ -O2}} \\
+        \cline{3-8}
+        & & Reference & Accelerated & \texttt{CYCLE} & \texttt{INSTRET} & Size Overhead & Speedup Gain \\
+        \hline
+        \multirow{2}{*}{RSDP} & \texttt{-Os} & \cellcolor{green!10} 45 kB & \cellcolor{green!10} 41 kB & 1.42$\times$ & 1.28$\times$ & \multirow{2}{*}{\textcolor{red}{+9 kB (+22.0\%)}} & \multirow{2}{*}{\textcolor{green!50!black}{+4.9\%}} \\
+        & \texttt{-O2} & 54 kB & 50 kB & \cellcolor{green!10} 1.49$\times$ & \cellcolor{green!10} 1.32$\times$ & & \\
+        \hline
+        \multirow{2}{*}{RSDP(G)} & \texttt{-Os} & \cellcolor{green!10} 47 kB & \cellcolor{green!10} 42 kB & 1.14$\times$ & 1.12$\times$ & \multirow{2}{*}{\textcolor{red}{+10 kB (+23.8\%)}} & \multirow{2}{*}{\textcolor{green!50!black}{+4.4\%}} \\
+        & \texttt{-O2} & 57 kB & 52 kB & \cellcolor{green!10} 1.19$\times$ & \cellcolor{green!10} 1.17$\times$ & & \\
+        \hline
+    \end{tabular}}
+\par\vspace{0.1cm}
+{\footnotesize \raggedright Source: the author \par}
+\end{table}
 
 %\section{HPM Metrics for SLH-DSA functions}
 %For SLH-DSA experiments on LOCO-SoC, we selected the SHAKE128-f parameter set minimal memory footprint. Note that 128 refers to the security level in this parameter set. All CSPRNGs and hash functions used are constructed with the SHAKE256 function.
